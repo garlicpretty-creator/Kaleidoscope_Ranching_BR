@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_carcass_cutter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "IHI",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "H": {
+        "item": "kaleidoscope_ranching:carcass_hook_rack"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:carcass_cutter",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:carcass_cutter"
+      }
+    ]
+  }
+}

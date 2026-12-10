@@ -254,6 +254,12 @@ item.kaleidoscope_ranching:spray_dryer.name=Spray Dryer\n§9§oKaleidoscope Ranc
 item.kaleidoscope_ranching:freezer.name=Freezer\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:aging_cellar.name=Aging Cellar\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:milk_crate.name=Crate of Fresh Milk\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:carcass_cutter.name=Carcass Cutter\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:powered_grinder.name=Powered Grinder\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:sausage_filler.name=Sausage Filler\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:smokehouse.name=Smokehouse\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:egg_conveyor.name=Egg Conveyor\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:egg_sorter.name=Egg Sorter\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:cream_stew.name=Cream Stew\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:bone_broth.name=Bone Broth\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:old_duck_soup.name=Old Duck Soup\n§9§oKaleidoscope Ranching§r\n§5Placeable Food§r
@@ -445,6 +451,12 @@ tile.kaleidoscope_ranching:spray_dryer.name=Spray Dryer\n§9§oKaleidoscope Ranc
 tile.kaleidoscope_ranching:freezer.name=Freezer\n§9§oKaleidoscope Ranching§r
 tile.kaleidoscope_ranching:aging_cellar.name=Aging Cellar\n§9§oKaleidoscope Ranching§r
 tile.kaleidoscope_ranching:milk_crate.name=Crate of Fresh Milk\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:carcass_cutter.name=Carcass Cutter\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:powered_grinder.name=Powered Grinder\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:sausage_filler.name=Sausage Filler\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:smokehouse.name=Smokehouse\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:egg_conveyor.name=Egg Conveyor\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:egg_sorter.name=Egg Sorter\n§9§oKaleidoscope Ranching§r
 
 ## catalog
 kaleidoscope_ranching:itemGroup.name.ranching_facilities=Ranch Facilities

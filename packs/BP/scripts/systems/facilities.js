@@ -189,6 +189,14 @@ function storeHooks(block, hooks) {
   block.setPermutation(permutation);
 }
 
+/** 1.2 M18: the carcass cutter takes down the first hook's carcass, as it hangs (cut into or not). */
+export function takeHook(block) {
+  const hooks = hooksOf(block);
+  const hook = hooks.shift();
+  if (hook) storeHooks(block, hooks);
+  return hook;
+}
+
 /** Gives a hook's carcass back whole, or what is left of it once cut into. */
 function giveHook(player, hook) {
   if (isUncut(hook)) giveStack(player, carcassStack(hook));

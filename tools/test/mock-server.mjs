@@ -453,8 +453,9 @@ export class Block {
     return this.dimension.redstone.get(this.key) ?? 0;
   }
   getComponent(id) {
-    if (id === "minecraft:inventory" && this.typeId === "minecraft:hopper") {
-      if (!this.dimension.containers.has(this.key)) this.dimension.containers.set(this.key, new Container(5));
+    const size = { "minecraft:hopper": 5, "minecraft:chest": 27, "minecraft:barrel": 27 }[this.typeId];
+    if (id === "minecraft:inventory" && size) {
+      if (!this.dimension.containers.has(this.key)) this.dimension.containers.set(this.key, new Container(size));
       return { container: this.dimension.containers.get(this.key) };
     }
     return undefined;
@@ -631,6 +632,8 @@ export const system = {
 
 /** Test helper: places a block with the given states. */
 export function __place(dimension, location, typeId, states = {}) {
+  const key = `${location.x},${location.y},${location.z}`;
+  if (dimension.blocks.get(key)?.type?.id !== typeId) dimension.containers?.delete(key); // a new block: a new inventory
   dimension.blocks.set(`${location.x},${location.y},${location.z}`, new BlockPermutation(typeId, states));
   return dimension.getBlock(location);
 }

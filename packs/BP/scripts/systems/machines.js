@@ -52,7 +52,9 @@ const scaled = (list, times) => list.map(({ item, count }) => ({ item: rid(item)
 export function machineRecipes(id) {
   const machine = MACHINES[id];
   if (machine.recipes) return machine.recipes;
-  return recipesForStation(machine.from).map((recipe) => ({
+  return recipesForStation(machine.from)
+    .filter((recipe) => (!machine.only || machine.only.includes(recipe.id)) && !machine.except?.includes(recipe.id))
+    .map((recipe) => ({
     id: `${id}/${recipe.id}`,
     inputs: recipe.inputs.map((input) => {
       const swap = input.item && machine.swap?.[rid(input.item)];

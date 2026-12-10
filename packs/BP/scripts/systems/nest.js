@@ -182,6 +182,17 @@ function emptyNest() {
   return { eggs: {}, hatching: [] };
 }
 
+/** 1.2 M18: the egg conveyor takes every egg stored in the box ({ item id: count }). */
+export function takeStoredEggs(block) {
+  const data = getBlockData(block, emptyNest());
+  const eggs = data.eggs;
+  if (!Object.keys(eggs).length) return {};
+  data.eggs = {};
+  setBlockData(block, data);
+  showNest(block, data);
+  return eggs;
+}
+
 function storedCount(data) {
   return Object.values(data.eggs).reduce((sum, n) => sum + n, 0);
 }

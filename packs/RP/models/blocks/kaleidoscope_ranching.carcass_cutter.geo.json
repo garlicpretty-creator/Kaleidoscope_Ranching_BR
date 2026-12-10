@@ -1,0 +1,312 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaleidoscope_ranching.carcass_cutter",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3.0,
+        "visible_bounds_height": 3.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "cutter",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                0,
+                -7
+              ],
+              "size": [
+                14,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                7,
+                6,
+                -1
+              ],
+              "size": [
+                0.95,
+                2,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    58,
+                    2
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    56,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    61,
+                    2
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    59,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    58,
+                    0
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    59,
+                    2
+                  ],
+                  "uv_size": [
+                    1,
+                    -2
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -2,
+                14,
+                3
+              ],
+              "size": [
+                4,
+                2,
+                2
+              ],
+              "uv": [
+                0,
+                28
+              ]
+            }
+          ]
+        },
+        {
+          "name": "busy",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                14,
+                -6
+              ],
+              "size": [
+                2,
+                2,
+                2
+              ],
+              "uv": [
+                12,
+                28
+              ]
+            }
+          ],
+          "parent": "cutter"
+        },
+        {
+          "name": "m_0",
+          "pivot": [
+            8,
+            7,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.5,
+                2,
+                -5
+              ],
+              "size": [
+                0.5,
+                10,
+                10
+              ],
+              "uv": [
+                20,
+                28
+              ],
+              "rotation": [
+                0.0,
+                0,
+                0
+              ],
+              "pivot": [
+                8,
+                7,
+                0
+              ]
+            }
+          ],
+          "parent": "cutter"
+        },
+        {
+          "name": "m_1",
+          "pivot": [
+            8,
+            7,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.5,
+                2,
+                -5
+              ],
+              "size": [
+                0.5,
+                10,
+                10
+              ],
+              "uv": [
+                20,
+                28
+              ],
+              "rotation": [
+                22.5,
+                0,
+                0
+              ],
+              "pivot": [
+                8,
+                7,
+                0
+              ]
+            }
+          ],
+          "parent": "cutter"
+        },
+        {
+          "name": "m_2",
+          "pivot": [
+            8,
+            7,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.5,
+                2,
+                -5
+              ],
+              "size": [
+                0.5,
+                10,
+                10
+              ],
+              "uv": [
+                20,
+                28
+              ],
+              "rotation": [
+                45.0,
+                0,
+                0
+              ],
+              "pivot": [
+                8,
+                7,
+                0
+              ]
+            }
+          ],
+          "parent": "cutter"
+        },
+        {
+          "name": "m_3",
+          "pivot": [
+            8,
+            7,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.5,
+                2,
+                -5
+              ],
+              "size": [
+                0.5,
+                10,
+                10
+              ],
+              "uv": [
+                20,
+                28
+              ],
+              "rotation": [
+                67.5,
+                0,
+                0
+              ],
+              "pivot": [
+                8,
+                7,
+                0
+              ]
+            }
+          ],
+          "parent": "cutter"
+        }
+      ]
+    }
+  ]
+}

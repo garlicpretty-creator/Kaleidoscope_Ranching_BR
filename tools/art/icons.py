@@ -638,6 +638,23 @@ def draw(item_id):
         c.fill(rect(2, 2, 14, 15), (104, 68, 40))
         c.fill(rect(3, 3, 13, 7) | rect(3, 9, 13, 14), (60, 40, 26))
         c.fill(rect(4, 5, 7, 7) | rect(9, 5, 12, 7) | rect(4, 12, 7, 14), (240, 200, 92))
+    # 1.2 M18 meat and egg plant: stand-ins until a RetroDiffusion icon is picked.
+    elif base in ("carcass_cutter", "powered_grinder", "sausage_filler", "egg_sorter"):
+        body = {"egg_sorter": (82, 120, 84)}.get(base, (112, 116, 124))
+        c.fill(rect(3, 4, 13, 13), body)
+        c.fill(rect(2, 13, 14, 15), (70, 72, 80))
+        mark = {"carcass_cutter": (232, 190, 40), "egg_sorter": (255, 196, 80)}.get(base, (196, 92, 96))
+        c.fill(rect(6, 7, 10, 10), mark)
+    elif base == "smokehouse":
+        c.fill(rect(2, 4, 14, 6), (96, 70, 52))
+        c.fill(rect(3, 6, 13, 12), (80, 60, 46))
+        c.fill(rect(3, 12, 13, 15), (156, 78, 58))
+        c.fill(rect(6, 13, 10, 14), (236, 120, 40))
+        c.fill(rect(10, 1, 12, 4), (46, 44, 46))
+    elif base == "egg_conveyor":
+        c.fill(rect(1, 9, 15, 11), (60, 58, 60))
+        c.fill(rect(1, 11, 15, 13), (104, 68, 40))
+        c.fill(rect(4, 6, 7, 9) | rect(9, 6, 12, 9), (240, 228, 204))
     elif base == "milk_crate":
         c.fill(rect(2, 8, 14, 14), (176, 124, 78))
         c.fill(rect(2, 10, 14, 11), (60, 120, 200))

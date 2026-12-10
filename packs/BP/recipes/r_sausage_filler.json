@@ -1,0 +1,38 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_sausage_filler"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "PGP"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "P": {
+        "item": "minecraft:piston"
+      },
+      "G": {
+        "item": "kaleidoscope_ranching:meat_grinder"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:sausage_filler",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:sausage_filler"
+      }
+    ]
+  }
+}

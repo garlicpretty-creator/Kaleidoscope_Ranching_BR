@@ -65,6 +65,8 @@ SOUNDS = {
     "water_wheel": "wood", "windmill": "wood", "steam_boiler": "metal", "treadmill": "wood",
     "powered_churn": "wood", "powered_separator": "metal", "pasteurizer": "metal", "bottler": "metal",
     "spray_dryer": "metal", "freezer": "metal", "aging_cellar": "wood", "milk_crate": "wood",
+    "carcass_cutter": "metal", "powered_grinder": "metal", "sausage_filler": "metal", "smokehouse": "wood",
+    "egg_conveyor": "metal", "egg_sorter": "metal",
 }
 
 

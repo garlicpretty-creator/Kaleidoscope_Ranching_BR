@@ -1,0 +1,45 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_smokehouse"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "KCK",
+      "PRP",
+      "BFB"
+    ],
+    "key": {
+      "K": {
+        "item": "minecraft:brick"
+      },
+      "C": {
+        "item": "minecraft:campfire"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "R": {
+        "item": "kaleidoscope_ranching:butcher_rack"
+      },
+      "B": {
+        "item": "minecraft:bricks"
+      },
+      "F": {
+        "item": "minecraft:furnace"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:smokehouse",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:smokehouse"
+      }
+    ]
+  }
+}

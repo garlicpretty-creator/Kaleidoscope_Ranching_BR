@@ -254,6 +254,12 @@ item.kaleidoscope_ranching:spray_dryer.name=噴霧乾燥塔\n§9§o森羅物語�
 item.kaleidoscope_ranching:freezer.name=冷凍機\n§9§o森羅物語樂牧§r
 item.kaleidoscope_ranching:aging_cellar.name=自動熟成庫\n§9§o森羅物語樂牧§r
 item.kaleidoscope_ranching:milk_crate.name=整箱鮮乳\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:carcass_cutter.name=屠體分切機\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:powered_grinder.name=動力絞肉機\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:sausage_filler.name=灌腸機\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:smokehouse.name=煙燻房\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:egg_conveyor.name=集蛋輸送帶\n§9§o森羅物語樂牧§r
+item.kaleidoscope_ranching:egg_sorter.name=照蛋機\n§9§o森羅物語樂牧§r
 item.kaleidoscope_ranching:cream_stew.name=奶油燉菜\n§9§o森羅物語樂牧§r
 item.kaleidoscope_ranching:bone_broth.name=大骨高湯\n§9§o森羅物語樂牧§r
 item.kaleidoscope_ranching:old_duck_soup.name=老鴨湯\n§9§o森羅物語樂牧§r\n§5可放置的食物§r
@@ -445,6 +451,12 @@ tile.kaleidoscope_ranching:spray_dryer.name=噴霧乾燥塔\n§9§o森羅物語�
 tile.kaleidoscope_ranching:freezer.name=冷凍機\n§9§o森羅物語樂牧§r
 tile.kaleidoscope_ranching:aging_cellar.name=自動熟成庫\n§9§o森羅物語樂牧§r
 tile.kaleidoscope_ranching:milk_crate.name=整箱鮮乳\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:carcass_cutter.name=屠體分切機\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:powered_grinder.name=動力絞肉機\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:sausage_filler.name=灌腸機\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:smokehouse.name=煙燻房\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:egg_conveyor.name=集蛋輸送帶\n§9§o森羅物語樂牧§r
+tile.kaleidoscope_ranching:egg_sorter.name=照蛋機\n§9§o森羅物語樂牧§r
 
 ## catalog
 kaleidoscope_ranching:itemGroup.name.ranching_facilities=牧場設施

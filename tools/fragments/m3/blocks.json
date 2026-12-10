@@ -200,5 +200,23 @@
   },
   "kaleidoscope_ranching:milk_crate": {
     "sound": "wood"
+  },
+  "kaleidoscope_ranching:carcass_cutter": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:powered_grinder": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:sausage_filler": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:smokehouse": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:egg_conveyor": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:egg_sorter": {
+    "sound": "metal"
   }
 }

@@ -270,6 +270,13 @@ const RECIPES = [
   shaped("freezer", ["ISI", "PBP", "III"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, P: { item: "minecraft:packed_ice" }, B: { item: rid("ice_cream_churn") } }, "freezer"),
   shaped("aging_cellar", ["PSP", "PRP", "PPP"], { P: planks, S: { item: rid("shaft") }, R: { item: rid("aging_rack") } }, "aging_cellar"),
   // The crate opens back into its eight bottles.
+  // 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js)
+  shaped("carcass_cutter", ["ISI", "IHI", "III"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, H: { item: rid("carcass_hook_rack") } }, "carcass_cutter"),
+  shaped("powered_grinder", ["ISI", " G "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, G: { item: rid("meat_grinder") } }, "powered_grinder"),
+  shaped("sausage_filler", ["ISI", "PGP"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, P: { item: "minecraft:piston" }, G: { item: rid("meat_grinder") } }, "sausage_filler"),
+  shaped("smokehouse", ["KCK", "PRP", "BFB"], { K: { item: "minecraft:brick" }, C: { item: "minecraft:campfire" }, P: planks, R: { item: rid("butcher_rack") }, B: { item: "minecraft:bricks" }, F: { item: "minecraft:furnace" } }, "smokehouse"),
+  shaped("egg_conveyor", ["LLL", "ISI"], { L: { item: "minecraft:leather" }, I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") } }, "egg_conveyor", 4),
+  shaped("egg_sorter", ["ICI", "ISI"], { I: { item: "minecraft:iron_ingot" }, C: { item: rid("egg_candler") }, S: { item: rid("shaft") } }, "egg_sorter"),
   shapeless("milk_crate_open", [{ item: rid("milk_crate") }], "pasteurized_milk", 8),
   shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
   shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 5),

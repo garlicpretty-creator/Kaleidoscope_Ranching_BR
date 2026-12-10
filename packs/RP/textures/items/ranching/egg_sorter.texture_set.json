@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "egg_sorter",
+    "metalness_emissive_roughness_subsurface": "egg_sorter_mers",
+    "normal": "egg_sorter_normal"
+  }
+}
