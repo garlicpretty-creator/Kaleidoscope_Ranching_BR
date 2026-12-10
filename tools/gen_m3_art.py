@@ -69,6 +69,7 @@ SOUNDS = {
     "egg_conveyor": "metal", "egg_sorter": "metal",
     "powered_chaff_cutter": "wood", "pellet_mill": "metal", "feed_pipe": "metal", "manure_scraper": "metal",
     "biogas_digester": "stone", "biogas_engine": "metal", "sprinkler": "metal",
+    "powered_spinning_wheel": "wood", "powered_loom": "wood", "tanning_vat": "wood", "shearing_station": "wood",
 }
 
 

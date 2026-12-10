@@ -39,6 +39,16 @@ function colorOf(sheep) {
   }
 }
 
+// Shears on an unsheared adult: the sheep gives 1–3 wool of its colour, the alpaca (1.1 追加) 1–2 of its fleece.
+// 1.2 M20: the shearing station (systems/textileMill.js) shears with these too.
+export const fleeceOf = {
+  [SHEEP]: (entity) => new ItemStack(`minecraft:${COLORS[colorOf(entity) & 15]}_wool`, 1 + Math.floor(Math.random() * 3)),
+  [ALPACA]: () => new ItemStack(ALPACA_WOOL, 1 + Math.floor(Math.random() * 2)),
+};
+
+/** Whether shears would shear this animal now. */
+export const shearable = (entity) => Boolean(fleeceOf[entity.typeId]) && !isBaby(entity) && !entity.hasComponent("minecraft:is_sheared");
+
 export function startVanillaParity() {
   registerEntityInteraction({
     id: "m1:dye_sheep",
@@ -50,16 +60,11 @@ export function startVanillaParity() {
     },
   });
 
-  // Shears on an unsheared adult: the sheep gives 1–3 wool of its colour, the alpaca (1.1 追加) 1–2 of its fleece.
-  const fleeceOf = {
-    [SHEEP]: (entity) => new ItemStack(`minecraft:${COLORS[colorOf(entity) & 15]}_wool`, 1 + Math.floor(Math.random() * 3)),
-    [ALPACA]: () => new ItemStack(ALPACA_WOOL, 1 + Math.floor(Math.random() * 2)),
-  };
   registerEntityInteraction({
     id: "m1:shear",
     priority: 60,
     match: ({ entity, item }) =>
-      Boolean(fleeceOf[entity.typeId]) && item?.typeId === "minecraft:shears" && !isBaby(entity) && !entity.hasComponent("minecraft:is_sheared"),
+      item?.typeId === "minecraft:shears" && shearable(entity),
     handle: ({ player, entity }) => {
       entity.dimension.spawnItem(fleeceOf[entity.typeId](entity), entity.location);
       entity.triggerEvent("kaleidoscope_ranching:shear");

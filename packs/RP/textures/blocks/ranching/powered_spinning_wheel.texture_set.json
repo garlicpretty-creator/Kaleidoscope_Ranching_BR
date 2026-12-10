@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "powered_spinning_wheel",
+    "metalness_emissive_roughness_subsurface": "powered_spinning_wheel_mers",
+    "normal": "powered_spinning_wheel_normal"
+  }
+}

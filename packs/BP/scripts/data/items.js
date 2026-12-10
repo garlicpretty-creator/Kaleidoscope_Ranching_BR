@@ -335,6 +335,11 @@ const FACILITIES = [
   ["biogas_digester", "沼氣池", "Biogas Digester", "facility"],
   ["biogas_engine", "沼氣機", "Biogas Engine", "facility"],
   ["sprinkler", "灑水器", "Sprinkler", "facility"],
+  // 1.2 M20 紡織廠 (systems/textileMill.js)
+  ["powered_spinning_wheel", "動力紡紗機", "Powered Spinning Wheel", "facility"],
+  ["powered_loom", "動力織布機", "Powered Loom", "facility"],
+  ["tanning_vat", "鞣製槽", "Tanning Vat", "facility"],
+  ["shearing_station", "剪毛站", "Shearing Station", "facility"],
 ];
 
 export const ITEMS = [

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_tanning_vat"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PSP",
+      "PRP",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "R": {
+        "item": "kaleidoscope_ranching:tanning_rack"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:tanning_vat",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:tanning_vat"
+      }
+    ]
+  }
+}

@@ -340,8 +340,14 @@
     "kr_powered_grinder": {
       "textures": "textures/blocks/ranching/powered_grinder"
     },
+    "kr_powered_loom": {
+      "textures": "textures/blocks/ranching/powered_loom"
+    },
     "kr_powered_separator": {
       "textures": "textures/blocks/ranching/powered_separator"
+    },
+    "kr_powered_spinning_wheel": {
+      "textures": "textures/blocks/ranching/powered_spinning_wheel"
     },
     "kr_rug": {
       "textures": "textures/blocks/ranching/rug"
@@ -403,6 +409,9 @@
     "kr_shaft": {
       "textures": "textures/blocks/ranching/shaft"
     },
+    "kr_shearing_station": {
+      "textures": "textures/blocks/ranching/shearing_station"
+    },
     "kr_silage_barrel": {
       "textures": "textures/blocks/ranching/silage_barrel"
     },
@@ -426,6 +435,9 @@
     },
     "kr_tanning_rack": {
       "textures": "textures/blocks/ranching/tanning_rack"
+    },
+    "kr_tanning_vat": {
+      "textures": "textures/blocks/ranching/tanning_vat"
     },
     "kr_treadmill": {
       "textures": "textures/blocks/ranching/treadmill"

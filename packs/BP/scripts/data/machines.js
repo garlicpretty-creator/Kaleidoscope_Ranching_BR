@@ -79,6 +79,13 @@ export const MACHINES = {
       { id: "pellet/calcium", inputs: [{ item: "calcium_feed", count: 3 }], outputs: [{ item: "calcium_pellets", count: 2 }], passes: 2 },
     ],
   },
+  // 1.2 M20 紡織廠 (docs/1.2_企劃書.md 六)
+  // 動力紡紗機: the spinning wheel's recipes, four at once, twice as fast.
+  powered_spinning_wheel: { demand: 2, batch: 4, from: "spinning_wheel", speed: 2 },
+  // 動力織布機: the weaving loom's, four at once, twice as fast.
+  powered_loom: { demand: 2, batch: 4, from: "weaving_loom", speed: 2 },
+  // 鞣製槽: the tanning rack's, eight hides at once, in the rack's time.
+  tanning_vat: { demand: 2, batch: 8, from: "tanning_rack", speed: 1 },
 };
 
 /** 自動熟成庫: holds AGING_SLOTS batches of the aging rack's recipes, each aging on its own. */
@@ -140,4 +147,13 @@ export const BIOGAS = {
  *  up to `regrow` bare dirt blocks turn back to grass, and every alfalfa plant grows a stage. */
 export const SPRINKLER = { demand: 1, radius: 4, regrow: 8 };
 
-export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter", "manure_scraper", "sprinkler"];
+/** 剪毛站: each clock pass with power, shears the adults within `radius` blocks of it, into the
+ *  container below. Sheep and alpacas as with shears (they regrow by grazing); goats, yaks and
+ *  rabbits give `daily` once a day each. */
+export const SHEARING_STATION = {
+  demand: 2,
+  radius: 2,
+  daily: { goat: "goat_cashmere", yak: "yak_hair", rabbit: "rabbit_fur" },
+};
+
+export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter", "manure_scraper", "sprinkler", "shearing_station"];

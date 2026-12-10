@@ -76,7 +76,11 @@
               "kaleidoscope_ranching:manure_scraper",
               "kaleidoscope_ranching:biogas_digester",
               "kaleidoscope_ranching:biogas_engine",
-              "kaleidoscope_ranching:sprinkler"
+              "kaleidoscope_ranching:sprinkler",
+              "kaleidoscope_ranching:powered_spinning_wheel",
+              "kaleidoscope_ranching:powered_loom",
+              "kaleidoscope_ranching:tanning_vat",
+              "kaleidoscope_ranching:shearing_station"
             ]
           },
           {

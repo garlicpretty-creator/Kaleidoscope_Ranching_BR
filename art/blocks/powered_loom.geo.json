@@ -1,0 +1,294 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaleidoscope_ranching.powered_loom",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3.0,
+        "visible_bounds_height": 3.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "loom",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -6
+              ],
+              "size": [
+                2,
+                14,
+                2
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                6,
+                0,
+                -6
+              ],
+              "size": [
+                2,
+                14,
+                2
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                4
+              ],
+              "size": [
+                2,
+                10,
+                2
+              ],
+              "uv": [
+                8,
+                0
+              ]
+            },
+            {
+              "origin": [
+                6,
+                0,
+                4
+              ],
+              "size": [
+                2,
+                10,
+                2
+              ],
+              "uv": [
+                8,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                12,
+                -6
+              ],
+              "size": [
+                16,
+                2,
+                2
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                8,
+                4
+              ],
+              "size": [
+                16,
+                2,
+                2
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                9,
+                -5
+              ],
+              "size": [
+                12,
+                0.5,
+                10
+              ],
+              "uv": [
+                0,
+                16
+              ]
+            },
+            {
+              "origin": [
+                7.5,
+                6,
+                -1
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                44,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "name": "busy",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                9.5,
+                1
+              ],
+              "size": [
+                10,
+                0.5,
+                3
+              ],
+              "uv": [
+                0,
+                27
+              ]
+            }
+          ],
+          "parent": "loom"
+        },
+        {
+          "name": "m_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                9,
+                -3.0
+              ],
+              "size": [
+                12,
+                4,
+                1
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            }
+          ],
+          "parent": "loom"
+        },
+        {
+          "name": "m_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                9,
+                -1.5
+              ],
+              "size": [
+                12,
+                4,
+                1
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            }
+          ],
+          "parent": "loom"
+        },
+        {
+          "name": "m_2",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                9,
+                0.0
+              ],
+              "size": [
+                12,
+                4,
+                1
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            }
+          ],
+          "parent": "loom"
+        },
+        {
+          "name": "m_3",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                9,
+                -1.5
+              ],
+              "size": [
+                12,
+                4,
+                1
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            }
+          ],
+          "parent": "loom"
+        }
+      ]
+    }
+  ]
+}

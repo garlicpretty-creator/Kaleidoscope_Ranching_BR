@@ -644,6 +644,18 @@
     "kr_sprinkler": {
       "textures": "textures/items/ranching/sprinkler"
     },
+    "kr_powered_spinning_wheel": {
+      "textures": "textures/items/ranching/powered_spinning_wheel"
+    },
+    "kr_powered_loom": {
+      "textures": "textures/items/ranching/powered_loom"
+    },
+    "kr_tanning_vat": {
+      "textures": "textures/items/ranching/tanning_vat"
+    },
+    "kr_shearing_station": {
+      "textures": "textures/items/ranching/shearing_station"
+    },
     "kr_cream_stew": {
       "textures": "textures/items/ranching/cream_stew"
     },

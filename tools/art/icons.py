@@ -680,6 +680,12 @@ def draw(item_id):
         c.fill(rect(4, 5, 12, 15), bag)
         pel = {"mixed_feed_pellets": (150, 176, 72), "concentrate_pellets": (186, 150, 92)}.get(base, (240, 230, 200))
         c.fill({(x, y) for x in range(5, 11) for y in range(3, 6) if (x + y) % 2}, pel)
+    # 1.2 M20 textile mill: stand-ins until a RetroDiffusion icon is picked.
+    elif base in ("powered_spinning_wheel", "powered_loom", "tanning_vat", "shearing_station"):
+        c.fill(rect(3, 5, 13, 13), (104, 68, 40))
+        c.fill(rect(2, 13, 14, 15), (70, 72, 80))
+        mark = {"powered_spinning_wheel": (236, 228, 210), "powered_loom": (196, 66, 60), "tanning_vat": (120, 74, 40)}.get(base, (240, 238, 232))
+        c.fill(rect(5, 7, 11, 11), mark)
     elif base == "milk_crate":
         c.fill(rect(2, 8, 14, 14), (176, 124, 78))
         c.fill(rect(2, 10, 14, 11), (60, 120, 200))

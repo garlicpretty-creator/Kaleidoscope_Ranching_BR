@@ -618,6 +618,19 @@ export const GUIDE_TEXT = {
   sprinkler: [
     ["耗 1 轉，旁邊要有水。每天澆一次周圍 9×9：最多 8 格光禿的泥土長回草，每株苜蓿長一階。", "Uses 1 power and needs water beside it. Once a day it waters the 9×9 round it: up to 8 bare dirt blocks grow back to grass, and every alfalfa plant grows a stage."],
   ],
+  // --- 1.2 M20 紡織廠 (systems/textileMill.js) --------------------------------------------
+  powered_spinning_wheel: [
+    ["耗 2 轉。從上方容器拿羊毛或毛料，做紡車的東西，一次 4 份，比紡車快一倍，紗線放進下方容器。", "Uses 2 power. It spins what the spinning wheel spins from the container above, four at a time and twice as fast, into the container below."],
+  ],
+  powered_loom: [
+    ["耗 2 轉。紗線織成布，做織布機的東西，一次 4 份，比織布機快一倍。", "Uses 2 power. It weaves yarn into cloth as the weaving loom does, four at a time and twice as fast."],
+  ],
+  tanning_vat: [
+    ["耗 2 轉。做鞣皮架的東西，一次 8 張：生皮、豬皮、羊皮、羊駝皮、兔皮都能放，也能上油做油鞣皮革。時間和鞣皮架一樣。", "Uses 2 power. It does what the tanning rack does, eight at a time: hides, pig, sheep and alpaca skins, rabbit hides, and oiling leather. It takes the rack's time."],
+  ],
+  shearing_station: [
+    ["耗 2 轉，下方要放容器。動物走上來或拴在旁邊（2 格內）就自動剪：綿羊、羊駝和用剪刀一樣，吃草後長回來；山羊、氂牛、兔每天各梳一次，出羊絨、氂牛毛、兔毛。", "Uses 2 power, with a container below. It shears the adults that walk onto it or are tied up beside it (within 2 blocks): sheep and alpacas as shears do, regrowing by grazing; goats, yaks and rabbits once a day each, for cashmere, yak hair and rabbit fur."],
+  ],
   mixed_feed_pellets: [
     ["製粒機壓的混合飼料，放進飼料槽 1 份抵 2 份。", "Mixed feed from the pellet mill: each counts as two in a trough."],
   ],

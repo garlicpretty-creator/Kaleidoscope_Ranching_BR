@@ -250,6 +250,9 @@ const MACHINE_DEFS = {
   // The scraper is low: animals walk over it, piles lie in front of it.
   manure_scraper: machineDef("manure_scraper", { bones: {}, collision: box(-8, 0, -8, 16, 4, 16), selection: box(-8, 0, -8, 16, 8, 16) }),
   sprinkler: machineDef("sprinkler", { bones: {}, collision: box(-4, 0, -4, 8, 14, 8) }),
+  // 1.2 M20 紡織廠 (systems/textileMill.js, art_src/m4_scripts/blocks_m20.py). The station is a low
+  // platform the animal steps onto; only its frame collides.
+  shearing_station: machineDef("shearing_station", { bones: {}, collision: box(-8, 0, -8, 16, 3, 16), selection: box(-8, 0, -8, 16, 12, 16) }),
   // `gas` 0..BIOGAS.gaugeSteps: the dome rises with the gas in the tank (bones dome_<n>).
   biogas_digester: {
     component: "biogas_digester",
