@@ -1,0 +1,219 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaleidoscope_ranching.placed_cheesecake",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2.0,
+        "visible_bounds_height": 2.0,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "plate",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -6
+              ],
+              "size": [
+                12,
+                1,
+                12
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "piece_1",
+          "pivot": [
+            0,
+            1,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                1,
+                0
+              ],
+              "size": [
+                5,
+                3,
+                5
+              ],
+              "uv": [
+                0,
+                13
+              ]
+            },
+            {
+              "origin": [
+                2,
+                4,
+                2
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                20,
+                13
+              ]
+            }
+          ],
+          "parent": "plate"
+        },
+        {
+          "name": "piece_2",
+          "pivot": [
+            0,
+            1,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                1,
+                -5
+              ],
+              "size": [
+                5,
+                3,
+                5
+              ],
+              "uv": [
+                24,
+                13
+              ]
+            },
+            {
+              "origin": [
+                2,
+                4,
+                -3
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                44,
+                13
+              ]
+            }
+          ],
+          "parent": "plate"
+        },
+        {
+          "name": "piece_3",
+          "pivot": [
+            0,
+            1,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                1,
+                0
+              ],
+              "size": [
+                5,
+                3,
+                5
+              ],
+              "uv": [
+                0,
+                21
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                4,
+                2
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                20,
+                21
+              ]
+            }
+          ],
+          "parent": "plate"
+        },
+        {
+          "name": "piece_4",
+          "pivot": [
+            0,
+            1,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                1,
+                -5
+              ],
+              "size": [
+                5,
+                3,
+                5
+              ],
+              "uv": [
+                24,
+                21
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                4,
+                -3
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                44,
+                21
+              ]
+            }
+          ],
+          "parent": "plate"
+        }
+      ]
+    }
+  ]
+}

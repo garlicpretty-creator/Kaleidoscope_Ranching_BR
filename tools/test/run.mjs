@@ -4940,6 +4940,19 @@ test("milking stall: a row of stalls shares one bottle and one milk container", 
   noText(player, "milking stall");
 });
 
+// --- 1.2 料理擴充 ---------------------------------------------------------------
+
+test("1.2 dishes: a crafting slot with alternatives makes one recipe each; the platter takes cooked meats by tag", () => {
+  const recipe = (name) => JSON.parse(readFileSync(new URL(`../../packs/BP/recipes/${name}.json`, import.meta.url), "utf8"))["minecraft:recipe_shapeless"];
+  const sundaes = ["r_m5_ice_cream_sundae", "r_m5_ice_cream_sundae_1", "r_m5_ice_cream_sundae_2"].map(recipe);
+  equal(sundaes.map((r) => r.ingredients[0].item).join(), ["vanilla", "berry", "chocolate"].map((k) => `${NS}:${k}_ice_cream`).join(), "one sundae per ice cream");
+  equal(sundaes.every((r) => r.result.item === `${NS}:ice_cream_sundae`), true, "all make the sundae");
+  const platter = recipe("r_m5_roast_meat_platter");
+  equal(platter.ingredients.map((i) => i.tag).join(), [1, 2, 3].map(() => `${NS}:cooked_meat`).join(), "three cooked meats by tag");
+  const item = JSON.parse(readFileSync(new URL("../../packs/BP/items/r_cooked_alpaca_meat.json", import.meta.url), "utf8"))["minecraft:item"];
+  equal(Object.keys(item.components).filter((k) => k === `tag:${NS}:cooked_meat`).length + (item.components["minecraft:tags"]?.tags ?? []).filter((t) => t === `${NS}:cooked_meat`).length, 1, "cooked alpaca meat carries the tag");
+});
+
 // --- Report ---------------------------------------------------------------
 
 const failed = results.filter((result) => !result.ok);

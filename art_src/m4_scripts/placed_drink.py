@@ -216,7 +216,26 @@ def milk_skin_tea():
     m.save()
 
 
+def hot_cocoa():
+    """1.2: a squat glass mug of hot cocoa with a wide handle, two marshmallows floating on top."""
+    m = Model("placed_hot_cocoa")
+    g = glass(COCOA, 6)
+    m.bone("cup")
+    m.box("cup", [-3, 0, -3], [6, 1, 6], g)
+    ring(m, "cup", -3, 3, -3, 3, 1, 7, g)
+    m.box("cup", [3, 2, -1], [2, 1, 2], g)  # the handle
+    m.box("cup", [4, 3, -1], [1, 2, 2], g)
+    m.box("cup", [3, 5, -1], [2, 1, 2], g)
+    m.bone("piece_1", "cup")
+    m.box("piece_1", [-2, 1, -2], [4, 5, 4], plain(COCOA))
+    m.box("piece_1", [-2, 6, -2], [4, 1, 4], surface(mix(COCOA, (255, 255, 255), 0.2), DUST, 5, 20))
+    m.box("piece_1", [-2, 7, -1], [2, 2, 2], plain((250, 248, 244), (230, 226, 220)))  # marshmallows
+    m.box("piece_1", [0, 7, 0], [2, 1, 2], plain((250, 248, 244), (230, 226, 220)))
+    m.save()
+
+
 def main():
+    hot_cocoa()
     milk_wine()
     yak_milk_wine()
     cream_cocoa()

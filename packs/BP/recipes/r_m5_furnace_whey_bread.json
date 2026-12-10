@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_furnace_whey_bread"
+    },
+    "tags": [
+      "furnace",
+      "smoker"
+    ],
+    "input": "kaleidoscope_ranching:raw_whey_bread",
+    "output": "kaleidoscope_ranching:whey_bread"
+  }
+}

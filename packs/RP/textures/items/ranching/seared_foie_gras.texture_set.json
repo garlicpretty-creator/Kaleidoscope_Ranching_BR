@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "seared_foie_gras",
+    "metalness_emissive_roughness_subsurface": "seared_foie_gras_mers",
+    "normal": "seared_foie_gras_normal"
+  }
+}

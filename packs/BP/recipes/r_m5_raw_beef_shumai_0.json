@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_raw_beef_shumai_0"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:beef_mince"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:raw_beef_shumai",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:raw_beef_shumai"
+      }
+    ]
+  }
+}

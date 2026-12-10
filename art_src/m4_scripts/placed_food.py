@@ -313,6 +313,7 @@ POTATO, CARROT, GREENS, CHILI = (228, 202, 132), (228, 132, 52), (88, 150, 70), 
 DUCK, BAMBOO, GOJI = (172, 118, 76), (236, 224, 176), (206, 56, 44)
 BEEF, YAK, RADISH, GOOSE = (98, 48, 32), (84, 44, 34), (238, 232, 214), (208, 150, 84)
 MEATBALL, MEATBALL_DK = (134, 72, 46), (96, 50, 34)
+SAUSAGE, CHICKEN, TOMATO, PEA = (150, 52, 40), (226, 190, 140), (214, 60, 44), (110, 170, 70)
 
 
 def skin_on(meat, skin, edge):
@@ -348,6 +349,14 @@ STEWS = {
     "placed_goose_stew": (wok, (164, 104, 56), (132, 78, 40), [
         (-4, -4, 3, 3, skin_on((220, 176, 130), GOOSE, (160, 104, 56))), (1, 0, 3, 3, skin_on((220, 176, 130), GOOSE, (160, 104, 56))),
         (1, -4, 2, 2, POTATO), (-4, 1, 2, 2, POTATO), (-1, 3, 2, 1, GREENS)]),
+    # 1.2 番茄臘腸燉馬鈴薯 in an earthenware casserole: red tomato broth, sausage rounds and potato
+    "placed_chorizo_potato_stew": (casserole, (186, 64, 44), (150, 44, 32), [
+        (-4, -3, 2, 2, SAUSAGE), (2, -4, 2, 2, SAUSAGE), (-1, 2, 2, 2, SAUSAGE),
+        (-1, -2, 3, 3, POTATO), (-4, 1, 2, 2, POTATO), (2, 1, 2, 3, POTATO)]),
+    # 1.2 paella in an iron wok: saffron rice, chicken, sausage rounds, tomato and peas
+    "placed_paella": (wok, (232, 180, 64), (204, 146, 44), [
+        (-4, -4, 3, 2, CHICKEN), (2, 1, 3, 2, CHICKEN), (1, -4, 2, 2, SAUSAGE), (-4, 2, 2, 2, SAUSAGE),
+        (-1, -1, 2, 2, TOMATO), (3, -2, 1, 1, PEA), (-2, 3, 1, 1, PEA)]),
 }
 
 
@@ -558,7 +567,33 @@ def roast_turkey():
     m.save()
 
 
+CAKE, CAKE_TOP, CAKE_TOP_DK, BISCUIT = (248, 236, 196), (230, 186, 96), (204, 150, 70), (176, 120, 66)
+PLATE, PLATE_DK = (240, 240, 236), (206, 206, 200)
+
+
+def cheesecake():
+    """1.2: a baked cheesecake on a white plate in four quarters: a biscuit base, pale cream filling
+    and a golden top, a red berry on every quarter."""
+    m = Model("placed_cheesecake")
+    m.bone("plate")
+    m.box("plate", [-6, 0, -6], [12, 1, 12], lambda f, x, y, z: PLATE if f == "top" else PLATE_DK)
+
+    def filling(f, x, y, z):
+        if f == "top":
+            return CAKE_TOP_DK if rnd(x, 3, z) < 22 else CAKE_TOP
+        if y < 2:
+            return BISCUIT
+        return CAKE if y < 4.5 else CAKE_TOP
+
+    for n, sx, sz in QUARTERS:
+        m.bone(f"piece_{n}", "plate", (0, 1, 0))
+        m.box(f"piece_{n}", *qbox(sx, sz, (0, 5, 0, 5), 1, 4), filling)
+        m.box(f"piece_{n}", *qbox(sx, sz, (2, 3, 2, 3), 4, 5), lump((190, 30, 50), (140, 20, 36), n))
+    m.save()
+
+
 def main():
+    cheesecake()
     roast_turkey()
     pizza()
     fondue()

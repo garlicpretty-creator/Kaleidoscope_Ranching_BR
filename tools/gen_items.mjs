@@ -353,8 +353,10 @@ const m5 = (recipe) => {
   data[key].description.identifier = rid(`m5_${id}`);
   return [`m5_${id}`, data];
 };
+// 1.2: a slot listing alternatives makes one recipe per alternative (dish id, then _1, _2...).
+const combos = (slots) => slots.reduce((acc, slot) => acc.flatMap((done) => slot.map((option) => [...done, option])), [[]]);
 for (const dish of DISHES.filter((d) => d.station === "crafting")) {
-  RECIPES.push(m5(shapeless(dish.id, dish.slots.map((slot) => ingredient(slot[0])), dish.id)));
+  combos(dish.slots).forEach((pick, i) => RECIPES.push(m5(shapeless(i ? `${dish.id}_${i}` : dish.id, pick.map(ingredient), dish.id))));
 }
 for (const prep of DISH_PREPS) {
   prep.makes.forEach((slots, i) => {

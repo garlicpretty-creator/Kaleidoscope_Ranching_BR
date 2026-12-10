@@ -19,6 +19,7 @@ import { DISHES } from "../data/dishes.js";
 import { GUIDE_TEXT_KEYS, guideCategories, guideEntries, guideName } from "../data/guidebook.js";
 import { NAMESPACE } from "../data/items.js";
 import { WOK_MEATS } from "../data/processing.js";
+import { TAGGED } from "../data/tags.js";
 import { toSimplified } from "../data/zh_cn.js";
 
 const SOURCE = NAMESPACE;
@@ -112,7 +113,9 @@ const METHOD = { stockpot: "Stockpot", wok: "Wok", steamer: "Steamer", crafting:
 function dishRecipe(dish) {
   const method = METHOD[dish.station];
   if (!method) return [];
-  const ingredients = dish.station === "steamer" ? [rid(dish.input)] : dish.slots.map((slot) => rid(slot[0]));
+  // A tag slot (1.2: the roast meat platter's cooked meats) shows the first item carrying the tag.
+  const shown = (option) => rid(option.tag ? TAGGED[option.tag.split(":")[1]][0] : option);
+  const ingredients = dish.station === "steamer" ? [rid(dish.input)] : dish.slots.map((slot) => shown(slot[0]));
   return [{ method, ingredients, count: 1, time: dish.time ?? 0, result: rid(dish.id), ...(dish.station === "stockpot" ? { base: "minecraft:water" } : {}) }];
 }
 
@@ -161,7 +164,7 @@ export function guidebookPayload() {
   return {
     api: 1,
     id: GUIDEBOOK_ID,
-    version: "1.5.0",
+    version: "1.2.0",
     order: 200,
     icon: "textures/ui/kr_guidebook", // the series star, as every Kaleidoscope add-on shows in the guidebook list
     titleKey: "title",

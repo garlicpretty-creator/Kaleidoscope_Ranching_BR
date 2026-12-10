@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "raw_alpaca_skewers",
+    "metalness_emissive_roughness_subsurface": "raw_alpaca_skewers_mers",
+    "normal": "raw_alpaca_skewers_normal"
+  }
+}

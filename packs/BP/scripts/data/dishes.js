@@ -349,6 +349,222 @@ export const DISHES = [
     slots: [[r("rabbit_leg")], [r("rabbit_leg")], ["minecraft:carrot"], ["minecraft:sugar"]],
     look: ["bowl", [140, 70, 40]],
   },
+
+  // --- 1.2 料理擴充: dishes for rarely used ingredients (docs/材料用量統計.md) ------------
+  // Cooked meats of the Ranching animals: any three make a platter (tag cooked_meat, data/tags.js).
+  {
+    id: "turkey_rice", zh: "火雞肉飯", en: "Turkey Rice", food: [9, 0.75], station: "wok", carrier: BOWL, time: 200,
+    slots: [[r("cooked_turkey_meat")], [KC("cooked_rice")], [r("pork_fat")]],
+    look: ["bowl", [236, 214, 170]],
+  },
+  {
+    id: "goose_rice", zh: "鵝肉飯", en: "Goose Rice", food: [9, 0.75], station: "wok", carrier: BOWL, time: 200,
+    slots: [[r("cooked_goose_meat")], [KC("cooked_rice")], [KC("lettuce")]],
+    look: ["bowl", [220, 190, 140]],
+  },
+  {
+    id: "roast_duck_wrap", zh: "烤鴨捲餅", en: "Roast Duck Wrap", food: [8, 0.75], station: "crafting", carrier: "",
+    slots: [[r("cooked_duck_meat")], ["minecraft:bread"], [KC("lettuce")]],
+    look: ["plate", [210, 150, 90]],
+  },
+  {
+    id: "roast_meat_platter", zh: "什錦燒肉拼盤", en: "Roast Meat Platter", food: [12, 0.8], station: "crafting", carrier: "",
+    slots: [[{ tag: `${NS}:cooked_meat` }], [{ tag: `${NS}:cooked_meat` }], [{ tag: `${NS}:cooked_meat` }]],
+    look: ["plate", [170, 100, 60]],
+  },
+  // Milk tofu
+  {
+    id: "candied_milk_tofu", zh: "拔絲奶豆腐", en: "Candied Milk Tofu", food: [7, 0.7], station: "wok", carrier: "", time: 200,
+    slots: [[r("milk_tofu")], [r("milk_tofu")], ["minecraft:sugar"]],
+    look: ["plate", [240, 200, 120]],
+  },
+  {
+    id: "milk_tofu_eggs", zh: "奶豆腐炒蛋", en: "Milk Tofu Scrambled Eggs", food: [7, 0.7], station: "wok", carrier: BOWL, time: 200,
+    slots: [[r("milk_tofu")], ["minecraft:egg"]],
+    look: ["bowl", [246, 226, 150]],
+  },
+  {
+    id: "milk_tofu_tea", zh: "奶豆腐奶茶", en: "Milk Tofu Tea", food: [5, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 300,
+    slots: [[KC("dried_tea_leaves")], [r("milk_tofu")], ANY_MILK],
+    look: ["bottle", [214, 184, 140]],
+  },
+  // Beef jerky
+  {
+    id: "jerky_fried_rice", zh: "牛肉乾炒飯", en: "Jerky Fried Rice", food: [10, 0.8], station: "wok", carrier: BOWL, time: 200,
+    slots: [[r("beef_jerky")], [KC("cooked_rice")], ["minecraft:egg"]],
+    look: ["bowl", [210, 160, 100]],
+  },
+  {
+    id: "jerky_stew", zh: "牛肉乾燉菜", en: "Jerky Stew", food: [11, 0.8], station: "stockpot", carrier: BOWL, time: 600,
+    slots: [[r("beef_jerky")], [r("beef_jerky")], ["minecraft:potato"], ["minecraft:carrot"]],
+    look: ["bowl", [140, 80, 50]],
+  },
+  {
+    id: "herder_rations", zh: "牧人乾糧", en: "Herder's Rations", food: [9, 0.8], station: "crafting", carrier: "",
+    slots: [[r("beef_jerky")], ["minecraft:bread"], ["minecraft:sweet_berries"]],
+    look: ["plate", [170, 110, 70]],
+  },
+  // Goose liver
+  {
+    id: "seared_foie_gras", zh: "香煎鵝肝", en: "Seared Foie Gras", food: [9, 0.85], station: "wok", carrier: "", time: 200,
+    slots: [[r("goose_liver")], [r("butter")]],
+    look: ["plate", [200, 140, 90]],
+  },
+  {
+    id: "foie_gras_risotto", zh: "鵝肝燉飯", en: "Foie Gras Risotto", food: [11, 0.85], station: "stockpot", carrier: BOWL, time: 400,
+    slots: [[r("goose_liver")], [KC("rice")], [r("cream")]],
+    look: ["bowl", [236, 210, 160]],
+  },
+
+  // --- 1.2 料理擴充: steamer dim sum (wrapped first, DISH_PREPS) ------------------------
+  {
+    id: "char_siu_bao", zh: "叉燒包", en: "Char Siu Bao", food: [8, 0.75], station: "steamer", carrier: "", time: 300,
+    input: r("raw_char_siu_bao"),
+    look: ["plate", [246, 238, 220]],
+  },
+  {
+    id: "xiaolongbao", zh: "鮮肉小籠包", en: "Soup Dumplings", food: [8, 0.75], station: "steamer", carrier: "", time: 300,
+    input: r("raw_xiaolongbao"),
+    look: ["plate", [240, 232, 210]],
+  },
+  {
+    id: "beef_shumai", zh: "牛肉燒賣", en: "Beef Shumai", food: [7, 0.7], station: "steamer", carrier: "", time: 300,
+    input: r("raw_beef_shumai"),
+    look: ["plate", [230, 200, 160]],
+  },
+  {
+    id: "custard_bun", zh: "流沙包", en: "Salted Egg Custard Bun", food: [7, 0.7], station: "steamer", carrier: "", time: 300,
+    input: r("raw_custard_bun"),
+    look: ["plate", [250, 236, 200]],
+  },
+  {
+    id: "steamed_rice_ribs", zh: "粉蒸排骨", en: "Steamed Ribs in Rice Powder", food: [10, 0.8], station: "steamer", carrier: BOWL, time: 400,
+    input: r("raw_steamed_ribs"),
+    look: ["bowl", [210, 150, 110]],
+  },
+
+  // --- 1.2 料理擴充: desserts and drinks -----------------------------------------------
+  {
+    id: "cheesecake", zh: "起司蛋糕", en: "Cheesecake", food: [12, 0.8], station: "furnace", carrier: "",
+    input: r("raw_cheesecake"),
+    look: ["plate", [246, 222, 160]],
+  },
+  {
+    id: "creme_brulee", zh: "烤布蕾", en: "Crème Brûlée", food: [6, 0.7], station: "furnace", carrier: BOWL,
+    input: r("raw_creme_brulee"),
+    look: ["bowl", [214, 150, 70]],
+  },
+  {
+    id: "butter_shortbread", zh: "奶油酥餅", en: "Butter Shortbread", food: [5, 0.6], station: "furnace", carrier: "",
+    input: r("raw_shortbread"),
+    look: ["plate", [236, 200, 130]],
+  },
+  {
+    id: "panna_cotta", zh: "鮮奶酪", en: "Panna Cotta", food: [6, 0.6], station: "stockpot", carrier: BOWL, time: 400,
+    slots: [[r("cream")], ANY_MILK, ["minecraft:sugar"]],
+    look: ["bowl", [252, 248, 236]],
+  },
+  {
+    id: "ice_cream_sundae", zh: "冰淇淋聖代", en: "Ice Cream Sundae", food: [8, 0.6], station: "crafting", carrier: BOWL,
+    slots: [[r("vanilla_ice_cream"), r("berry_ice_cream"), r("chocolate_ice_cream")], ["minecraft:sweet_berries"], [r("cream")], [BOWL]],
+    look: ["bowl", [240, 180, 190]],
+  },
+  {
+    id: "hot_cocoa", zh: "熱可可牛奶", en: "Hot Cocoa", food: [5, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 300,
+    slots: [ANY_MILK, ["minecraft:cocoa_beans"], ["minecraft:sugar"]],
+    look: ["bottle", [130, 80, 50]],
+  },
+
+  // --- 1.2 料理擴充: Spanish and Latin American --------------------------------------
+  {
+    id: "spanish_omelette", zh: "西班牙馬鈴薯烘蛋", en: "Spanish Omelette", food: [9, 0.75], station: "wok", carrier: "", time: 200,
+    slots: [["minecraft:egg"], ["minecraft:egg"], ["minecraft:potato"]],
+    look: ["plate", [240, 204, 110]],
+  },
+  {
+    id: "empanada", zh: "肉餡餡餅", en: "Empanada", food: [9, 0.75], station: "furnace", carrier: "",
+    input: r("raw_empanada"),
+    look: ["plate", [220, 160, 80]],
+  },
+  {
+    id: "flan", zh: "焦糖布丁", en: "Flan", food: [7, 0.7], station: "steamer", carrier: "", time: 300,
+    input: r("raw_flan"),
+    look: ["plate", [230, 170, 80]],
+  },
+  {
+    id: "dulce_de_leche", zh: "牛奶焦糖醬", en: "Dulce de Leche", food: [5, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 600,
+    slots: [[r("condensed_milk")], [r("condensed_milk")]],
+    look: ["bottle", [176, 110, 60]],
+  },
+  {
+    id: "dulce_de_leche_toast", zh: "焦糖醬吐司", en: "Dulce de Leche Toast", food: [8, 0.7], station: "crafting", carrier: "",
+    slots: [["minecraft:bread"], [r("dulce_de_leche")]],
+    look: ["plate", [200, 140, 80]],
+  },
+  {
+    id: "chorizo_potato_stew", zh: "番茄臘腸燉馬鈴薯", en: "Sausage and Potato Stew", food: [11, 0.8], station: "stockpot", carrier: BOWL, time: 600,
+    slots: [[r("cured_sausage")], [KC("tomato")], ["minecraft:potato"], ["minecraft:potato"]],
+    look: ["bowl", [196, 80, 50]],
+  },
+  {
+    id: "quesadilla", zh: "起司餡餅", en: "Quesadilla", food: [10, 0.8], station: "wok", carrier: "", time: 200,
+    slots: [[KC("raw_dough")], [r("mozzarella"), r("cheese_slice")], [r("beef_mince")]],
+    look: ["plate", [236, 190, 100]],
+  },
+  {
+    id: "paella", zh: "臘腸雞肉燉飯", en: "Paella", food: [12, 0.85], station: "stockpot", carrier: BOWL, time: 600,
+    slots: [[KC("rice")], ["minecraft:chicken", r("chicken_leg")], [r("cured_sausage")], [KC("tomato")]],
+    look: ["bowl", [236, 180, 60]],
+  },
+
+  // --- 1.2 料理擴充: Western home cooking ----------------------------------------------
+  {
+    id: "pork_cutlet", zh: "炸豬排", en: "Pork Cutlet", food: [10, 0.8], station: "wok", carrier: "", time: 200,
+    slots: [["minecraft:porkchop"], [KC("flour")], ["minecraft:egg"]],
+    look: ["plate", [210, 150, 70]],
+  },
+  {
+    id: "cheeseburger", zh: "起司牛肉漢堡", en: "Cheeseburger", food: [13, 0.85], station: "crafting", carrier: "",
+    slots: [[r("hamburg_steak")], ["minecraft:bread"], [r("cheese_slice")], [KC("lettuce")]],
+    look: ["plate", [190, 120, 60]],
+  },
+  {
+    id: "mushroom_cream_soup", zh: "奶油蘑菇濃湯", en: "Cream of Mushroom Soup", food: [8, 0.7], station: "stockpot", carrier: BOWL, time: 400,
+    slots: [[r("cream")], ["minecraft:brown_mushroom", "minecraft:red_mushroom"], ["minecraft:brown_mushroom", "minecraft:red_mushroom"]],
+    look: ["bowl", [226, 210, 180]],
+  },
+  {
+    id: "beef_stroganoff", zh: "酸奶燉牛肉", en: "Beef Stroganoff", food: [11, 0.8], station: "stockpot", carrier: BOWL, time: 600,
+    slots: [[r("beef_sirloin"), "minecraft:beef"], [r("yogurt")], ["minecraft:brown_mushroom", "minecraft:red_mushroom"]],
+    look: ["bowl", [180, 120, 80]],
+  },
+  {
+    id: "lard_rice", zh: "豬油拌飯", en: "Lard Rice", food: [7, 0.7], station: "wok", carrier: BOWL, time: 200,
+    slots: [[r("pork_fat")], [KC("cooked_rice")]],
+    look: ["bowl", [240, 230, 200]],
+  },
+  {
+    id: "whey_bread", zh: "乳清麵包", en: "Whey Bread", food: [6, 0.6], station: "furnace", carrier: "",
+    input: r("raw_whey_bread"),
+    look: ["plate", [220, 170, 100]],
+  },
+
+  // --- 1.2 料理擴充: the new animals -------------------------------------------------
+  {
+    id: "quail_egg_salad", zh: "鵪鶉蛋沙拉", en: "Quail Egg Salad", food: [6, 0.6], station: "crafting", carrier: BOWL,
+    slots: [[r("quail_egg")], [r("quail_egg")], [KC("lettuce")], [r("yogurt")], [BOWL]],
+    look: ["bowl", [180, 210, 130]],
+  },
+  {
+    id: "turkey_breast_salad", zh: "火雞胸沙拉", en: "Turkey Breast Salad", food: [7, 0.7], station: "crafting", carrier: BOWL,
+    slots: [[r("cooked_turkey_breast")], [KC("lettuce")], [KC("tomato")], [BOWL]],
+    look: ["bowl", [170, 200, 120]],
+  },
+  {
+    id: "alpaca_skewers", zh: "羊駝肉串燒", en: "Alpaca Skewers", food: [9, 0.75], station: "furnace", carrier: "",
+    input: r("raw_alpaca_skewers"),
+    look: ["plate", [160, 90, 50]],
+  },
 ];
 
 /**
@@ -392,6 +608,23 @@ export const DISH_PREPS = [
     makes: [[r("lamb_leg"), KC("red_chili")]],
     unlock: r("lamb_leg"), // shows in the recipe book once a lamb leg is held
   },
+
+  // 1.2 料理擴充: wrapped or mixed first, as the steamer and the furnace take one input
+  { id: "raw_char_siu_bao", zh: "叉燒包生料", en: "Unsteamed Char Siu Bao", makes: [[r("pork_belly"), "minecraft:sugar", KC("raw_dough")]] },
+  { id: "raw_xiaolongbao", zh: "小籠包生料", en: "Unsteamed Soup Dumplings", makes: [[r("pork_mince"), r("large_bone"), KC("raw_dough")]] },
+  { id: "raw_beef_shumai", zh: "牛肉燒賣生料", en: "Unsteamed Beef Shumai", makes: [[r("beef_mince"), KC("raw_dough")]] },
+  { id: "raw_custard_bun", zh: "流沙包生料", en: "Unsteamed Custard Bun", makes: [[r("salted_duck_egg"), r("butter"), "minecraft:sugar", KC("raw_dough")]] },
+  { id: "raw_steamed_ribs", zh: "粉蒸排骨生料", en: "Unsteamed Ribs in Rice Powder", makes: [[r("pork_ribs"), KC("rice")]] },
+  { id: "raw_cheesecake", zh: "起司蛋糕生料", en: "Unbaked Cheesecake", makes: [
+    [r("ricotta"), "minecraft:egg", "minecraft:sugar", KC("raw_dough")],
+    [r("fresh_cheese"), "minecraft:egg", "minecraft:sugar", KC("raw_dough")],
+  ] },
+  { id: "raw_creme_brulee", zh: "烤布蕾生料", en: "Unbaked Crème Brûlée", makes: [[r("custard"), "minecraft:sugar", BOWL]] },
+  { id: "raw_shortbread", zh: "酥餅生料", en: "Unbaked Shortbread", makes: [[r("butter"), KC("flour"), "minecraft:sugar"]] },
+  { id: "raw_empanada", zh: "餡餅生料", en: "Unbaked Empanada", makes: [[r("beef_mince"), KC("raw_dough"), KC("tomato")]] },
+  { id: "raw_flan", zh: "布丁生料", en: "Unsteamed Flan", makes: [["minecraft:egg", r("condensed_milk"), "minecraft:sugar"]] },
+  { id: "raw_whey_bread", zh: "乳清麵團", en: "Whey Dough", makes: [[r("whey"), KC("flour"), KC("flour")]] },
+  { id: "raw_alpaca_skewers", zh: "羊駝肉串", en: "Raw Alpaca Skewers", makes: [[r("alpaca_meat"), r("alpaca_meat"), "minecraft:stick"]] },
 ];
 
 /** Dairy and egg products shown in the guidebook's dairy chapter. */
