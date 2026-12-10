@@ -176,6 +176,8 @@ const CHEESE_LINE = [
 // storage, sleeping and the cold rule).
 const LEATHER_LINE = [
   ["oiled_leather", "油鞣皮革", "Oiled Leather", "material"],
+  // 1.2 M16: links two belt pulleys (systems/power.js).
+  ["drive_belt", "傳動皮帶", "Drive Belt", "material"],
   ["leather_apron", "皮圍裙", "Leather Apron", "tool"],
   ["lasso", "套索", "Lasso", "tool"],
   // Worn by an adult yak (systems/packBag.js): 15 slots carried on the animal.
@@ -292,6 +294,15 @@ const FACILITIES = [
   ["nursing_trough", "幼獸飲水槽", "Nursing Trough", "facility"],
   ["carcass_hook_rack", "屠體掛勾架", "Carcass Hook Rack", "facility"],
   ["milking_stall", "多欄擠奶架", "Milking Stall", "facility"],
+  // 1.2 M16 動力系統 (systems/power.js)
+  ["water_wheel", "水車", "Water Wheel", "facility"],
+  ["windmill", "風車", "Windmill", "facility"],
+  ["steam_boiler", "蒸汽鍋爐", "Steam Boiler", "facility"],
+  ["treadmill", "踏車", "Treadmill", "facility"],
+  ["shaft", "傳動軸", "Shaft", "facility"],
+  ["gearbox", "齒輪箱", "Gearbox", "facility"],
+  ["belt_pulley", "皮帶輪", "Belt Pulley", "facility"],
+  ["clutch", "離合器", "Clutch", "facility"],
 ];
 
 export const ITEMS = [

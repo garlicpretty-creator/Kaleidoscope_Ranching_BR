@@ -18,6 +18,7 @@ import { connectCareCore } from "./systems/careBridge.js";
 import { startM3 } from "./systems/m3.js";
 import { startM4 } from "./systems/m4.js";
 import { startFacilities } from "./systems/facilities.js";
+import { startPower } from "./systems/power.js";
 
 connectToCookery();
 startCookeryContent();
@@ -46,3 +47,5 @@ startM3();
 startM4();
 // 1.5: scratching post, nursing trough, carcass hook rack, milking stall
 startFacilities();
+// 1.2 M16: power sources, transmission and power networks
+startPower();

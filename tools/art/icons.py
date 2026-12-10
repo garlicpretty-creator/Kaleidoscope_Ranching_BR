@@ -597,6 +597,40 @@ def draw(item_id):
         c.fill(rect(13, 3, 15, 15), (104, 68, 40))
         c.fill(rect(3, 5, 13, 7), (150, 100, 60))
         c.fill(rect(6, 10, 10, 15), (176, 182, 188))
+    # 1.2 M16 power blocks: stand-ins until a RetroDiffusion icon is picked.
+    elif base == "shaft":
+        c.fill({(x, y) for x in range(2, 15) for y in range(2, 15) if abs((x - y)) <= 1}, (150, 100, 60))
+        c.fill({(x, x) for x in (4, 8, 12)}, (96, 96, 104))
+    elif base == "gearbox":
+        c.fill(rect(3, 3, 13, 13), (150, 100, 60))
+        c.fill(rect(6, 1, 10, 3) | rect(6, 13, 10, 15) | rect(1, 6, 3, 10) | rect(13, 6, 15, 10), (196, 150, 60))
+        c.fill(rect(6, 6, 10, 10), (112, 116, 124))
+    elif base == "belt_pulley":
+        c.fill({(x, y) for x in range(2, 15) for y in range(2, 15) if (x - 8) ** 2 + (y - 8) ** 2 <= 36}, (124, 76, 44))
+        c.fill(rect(7, 7, 9, 9), (112, 116, 124))
+    elif base == "drive_belt":
+        c.fill({(x, y) for x in range(1, 16) for y in range(3, 14) if 16 <= (x - 8) ** 2 * 0.5 + (y - 8) ** 2 <= 30}, (124, 76, 44))
+    elif base == "clutch":
+        c.fill(rect(2, 7, 14, 11), (112, 116, 124))
+        c.fill(rect(5, 6, 11, 12), (196, 150, 60))
+        c.fill(rect(7, 1, 9, 6), (96, 96, 104))
+        c.fill(rect(6, 1, 10, 3), (200, 50, 40))
+    elif base == "water_wheel":
+        c.fill({(x, y) for x in range(1, 16) for y in range(1, 16) if 30 <= (x - 8) ** 2 + (y - 8) ** 2 <= 49}, (150, 100, 60))
+        c.fill({(8, y) for y in range(2, 15)} | {(x, 8) for x in range(2, 15)}, (104, 68, 40))
+        c.fill(rect(1, 13, 16, 16), (64, 110, 200))
+    elif base == "windmill":
+        c.fill(rect(7, 8, 9, 16), (104, 68, 40))
+        c.fill(rect(7, 1, 9, 8) | rect(2, 7, 8, 9) | rect(8, 7, 15, 9), (232, 224, 204))
+    elif base == "steam_boiler":
+        c.fill(rect(3, 4, 13, 11), (112, 116, 124))
+        c.fill(rect(3, 11, 13, 15), (156, 78, 58))
+        c.fill(rect(6, 12, 10, 14), (236, 120, 40))
+        c.fill(rect(9, 1, 11, 4), (70, 72, 80))
+    elif base == "treadmill":
+        c.fill(rect(1, 10, 15, 13), (150, 100, 60))
+        c.fill(rect(1, 4, 3, 13) | rect(1, 4, 15, 5), (104, 68, 40))
+        c.fill({(x, 11) for x in range(2, 15, 2)}, (176, 124, 78))
     else:
         raise KeyError(f"no icon template for {item_id}")
 

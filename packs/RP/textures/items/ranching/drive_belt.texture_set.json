@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "drive_belt",
+    "metalness_emissive_roughness_subsurface": "drive_belt_mers",
+    "normal": "drive_belt_normal"
+  }
+}

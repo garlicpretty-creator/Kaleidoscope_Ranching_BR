@@ -53,6 +53,7 @@ function clearWorld() {
   overworld.sounds = [];
   overworld.blocks = new Map();
   overworld.containers = new Map();
+  overworld.redstone = new Map();
 }
 function ranch(type, x, sex, z = 0) {
   const entity = overworld.spawnEntity(`kaleidoscope_ranching:${type}`, at(x, z));
@@ -4951,6 +4952,271 @@ test("1.2 dishes: a crafting slot with alternatives makes one recipe each; the p
   equal(platter.ingredients.map((i) => i.tag).join(), [1, 2, 3].map(() => `${NS}:cooked_meat`).join(), "three cooked meats by tag");
   const item = JSON.parse(readFileSync(new URL("../../packs/BP/items/r_cooked_alpaca_meat.json", import.meta.url), "utf8"))["minecraft:item"];
   equal(Object.keys(item.components).filter((k) => k === `tag:${NS}:cooked_meat`).length + (item.components["minecraft:tags"]?.tags ?? []).filter((t) => t === `${NS}:cooked_meat`).length, 1, "cooked alpaca meat carries the tag");
+});
+
+// --- 1.2 M16 動力系統 (systems/power.js) -------------------------------------------------
+
+const POWER = await import("../../packs/BP/scripts/systems/power.js");
+const POWER_DATA = await import("../../packs/BP/scripts/data/power.js");
+const TEST_MILL = `${NS}:test_mill`;
+let millWorking = true;
+POWER.registerMachine(TEST_MILL, { demand: 2, working: () => millWorking });
+const TEST_PRESS = `${NS}:test_press`;
+POWER.registerMachine(TEST_PRESS, { demand: 6 });
+/** Places a power block facing `facing` (the shaft lies along that axis). */
+function power(id, location, states = {}, facing = "north") {
+  const block = __place(overworld, location, id.includes(":") ? id : `${NS}:${id}`, {
+    "minecraft:cardinal_direction": facing,
+    ...Object.fromEntries(Object.entries(states).map(([k, v]) => [`${NS}:${k}`, v])),
+  });
+  trackBlock(block);
+  return block;
+}
+const P = (x, y, z) => ({ x, y, z });
+function freshPower() {
+  clearWorld();
+  POWER.resetPower();
+  millWorking = true;
+}
+/** A water wheel at (0, 64, 0) over flowing water, shafts along z to `length`, then `end`. */
+function wheelLine(length, end = TEST_MILL) {
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  for (let z = 1; z <= length; z++) power("shaft", P(0, 64, z), { turn: 0, vertical: false });
+  const machine = power(end, P(0, 64, length + 1));
+  return { wheel, machine };
+}
+
+test("M16 power: every power block is placed by its own item with its icon; the drive belt is made of oiled leather", () => {
+  for (const id of ["water_wheel", "windmill", "steam_boiler", "treadmill", "shaft", "gearbox", "belt_pulley", "clutch"]) {
+    assert(COMPONENTS[`${NS}:${id}`], `${id} component registered`);
+    const item = JSON.parse(readFileSync(new URL(`../../packs/BP/items/r_${id}.json`, import.meta.url), "utf8"))["minecraft:item"];
+    equal(item.components["minecraft:block_placer"]?.block, `${NS}:${id}`, `${id} places its block`);
+    const block = JSON.parse(readFileSync(new URL(`../../packs/BP/blocks/r_${id}.json`, import.meta.url), "utf8"))["minecraft:block"];
+    assert(block.description.states[`${NS}:turn`]?.length === POWER_DATA.TURN_FRAMES, `${id} has the turn state`);
+  }
+  const belt = JSON.parse(readFileSync(new URL("../../packs/BP/recipes/r_drive_belt.json", import.meta.url), "utf8"))["minecraft:recipe_shaped"];
+  equal(belt.key.L.item, `${NS}:oiled_leather`, "belt from oiled leather");
+});
+
+test("M16 power: a water wheel over flowing water drives a machine down a shaft; still water does not", () => {
+  freshPower();
+  const { wheel, machine } = wheelLine(3);
+  equal(POWER.tickSource(wheel), 4, "4 power from the wheel");
+  equal(POWER.machineSpeed(machine), 1, "the mill runs at full speed");
+  const net = POWER.networkOf(machine);
+  equal(net.keys.length, 5, "wheel, three shafts, mill");
+  __place(overworld, P(0, 63, 0), "minecraft:water");
+  __place(overworld, P(0, 62, 0), "minecraft:water");
+  equal(POWER.tickSource(wheel), 0, "still water turns nothing");
+  equal(POWER.machineSpeed(machine), 0, "no power, the mill stands");
+  __place(overworld, P(0, 62, 0), "minecraft:flowing_water");
+  equal(POWER.tickSource(wheel), 4, "flowing water two blocks down still counts");
+});
+
+test("M16 power: a shaft joins only along its axis; a gearbox turns the corner", () => {
+  freshPower();
+  const { wheel } = wheelLine(1);
+  const side = power(TEST_PRESS, P(1, 64, 1));
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(side), 0, "beside a shaft lying along z: not joined");
+  power("gearbox", P(0, 64, 1), { turn: 0 });
+  POWER.invalidate();
+  assert(POWER.machineSpeed(side) > 0, "a gearbox joins on every face");
+  // A shaft facing east lies along x: it joins the press, not the line.
+  freshPower();
+  const line = wheelLine(1);
+  power("shaft", P(0, 64, 1), { turn: 0, vertical: false }, "east");
+  POWER.tickSource(line.wheel);
+  equal(POWER.machineSpeed(line.machine), 0, "a crosswise shaft breaks the line");
+});
+
+test("M16 power: machines asking for more than the network gives all slow by the same share", () => {
+  freshPower();
+  const { wheel, machine } = wheelLine(1);
+  const press = power(TEST_PRESS, P(0, 64, 3));
+  POWER.tickSource(wheel);
+  equal(POWER.powerOf(POWER.networkOf(machine)).demand, 8, "2 + 6 asked");
+  equal(POWER.machineSpeed(machine), 0.5, "4 of 8: half speed");
+  equal(POWER.machineSpeed(press), 0.5, "the press too");
+  equal(POWER.turnSpeed(POWER.networkOf(machine)), 1, "the shaft turns slowly");
+  millWorking = false;
+  equal(POWER.machineSpeed(press), 4 / 6, "an idle mill asks for nothing: the press alone gets 4 of 6");
+});
+
+test("M16 power: a network of more than 64 blocks does not turn at all", () => {
+  freshPower();
+  const { wheel, machine } = wheelLine(POWER_DATA.NETWORK_LIMIT);
+  POWER.tickSource(wheel);
+  const net = POWER.networkOf(machine);
+  assert(net.overloaded, "over the limit");
+  equal(POWER.machineSpeed(machine), 0, "nothing turns");
+  freshPower();
+  const fits = wheelLine(POWER_DATA.NETWORK_LIMIT - 2);
+  POWER.tickSource(fits.wheel);
+  equal(POWER.networkOf(fits.machine).keys.length, POWER_DATA.NETWORK_LIMIT, "exactly 64 blocks");
+  equal(POWER.machineSpeed(fits.machine), 1, "64 still turns");
+});
+
+test("M16 power: a redstone signal on the clutch cuts the line; the lever shows it", () => {
+  freshPower();
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  const clutch = power("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  const mill = power(TEST_MILL, P(0, 64, 2));
+  POWER.tickSource(wheel);
+  POWER.tickClutch(clutch);
+  equal(POWER.machineSpeed(mill), 1, "engaged: power passes");
+  overworld.redstone.set("0,64,1", 15);
+  POWER.tickClutch(clutch);
+  equal(state(clutch, "engaged"), false, "the lever shows it cut");
+  equal(POWER.machineSpeed(mill), 0, "cut: the mill stops");
+  overworld.redstone.delete("0,64,1");
+  POWER.tickClutch(clutch);
+  equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
+});
+
+test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drops the belt", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const PULLEY = COMPONENTS[`${NS}:belt_pulley`];
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  const a = power("belt_pulley", P(0, 64, 1), { turn: 0 });
+  const far = power("belt_pulley", P(0, 64, 12), { turn: 0 });
+  const b = power("belt_pulley", P(6, 64, 1), { turn: 0 });
+  const mill = power(TEST_MILL, P(6, 64, 2));
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(mill), 0, "no belt yet");
+  hold(player, `${NS}:drive_belt`, 2);
+  use(PULLEY, a, player);
+  __advance(1);
+  use(PULLEY, far, player);
+  __advance(1);
+  refused(player, "11 blocks: too far");
+  equal(player.inventory.count(`${NS}:drive_belt`), 2, "a refused belt is kept");
+  use(PULLEY, a, player);
+  __advance(1);
+  use(PULLEY, b, player);
+  __advance(1);
+  equal(player.inventory.count(`${NS}:drive_belt`), 1, "one belt fitted");
+  equal(POWER.machineSpeed(mill), 1, "power crosses the belt");
+  PULLEY.onPlayerBreak({ block: b, brokenBlockPermutation: b.permutation, dimension: overworld });
+  overworld.setBlockType(P(6, 64, 1), "minecraft:air");
+  __advance(1);
+  assert(overworld.items.some((i) => i.item.typeId === `${NS}:drive_belt`), "the belt drops");
+  equal(POWER.machineSpeed(mill), 0, "unlinked");
+  noText(player, "belt");
+});
+
+test("M16 power: a windmill gives more the higher it stands, nothing under a roof", () => {
+  freshPower();
+  const low = power("windmill", P(0, 64, 0), { turn: 0 });
+  equal(POWER.windmillOutput(low), 2, "Y 64: 2");
+  const high = power("windmill", P(4, 100, 0), { turn: 0 });
+  equal(POWER.windmillOutput(high), 4, "Y 100: two steps higher");
+  const top = power("windmill", P(8, 200, 0), { turn: 0 });
+  equal(POWER.windmillOutput(top), POWER_DATA.WINDMILL_MAX, "capped");
+  __place(overworld, P(0, 70, 0), "minecraft:oak_planks");
+  equal(POWER.windmillOutput(low), 0, "a roof above: no wind");
+});
+
+test("M16 power: the steam boiler burns fuel beside water, by hand or from a container above", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const BOILER = COMPONENTS[`${NS}:steam_boiler`];
+  const boiler = power("steam_boiler", P(0, 64, 0), { turn: 0, lit: false, gauge: 0 });
+  hold(player, "minecraft:wheat", 1);
+  use(BOILER, boiler, player);
+  __advance(1);
+  refused(player, "not fuel");
+  hold(player, "minecraft:coal", 3);
+  use(BOILER, boiler, player);
+  __advance(1);
+  equal(player.inventory.count("minecraft:coal"), 2, "one coal in");
+  equal(POWER.tickSource(boiler), 0, "no water beside it");
+  equal(state(boiler, "lit"), false, "no fire shown");
+  __place(overworld, P(1, 64, 0), "minecraft:cauldron", { fill_level: 3, cauldron_liquid: "water" });
+  equal(POWER.tickSource(boiler), 8, "fire and water: 8");
+  equal(state(boiler, "lit"), true, "the door glows");
+  assert(state(boiler, "gauge") >= 1, "the gauge rises");
+  player.isSneaking = true;
+  use(BOILER, boiler, player);
+  __advance(1);
+  player.isSneaking = false;
+  equal(player.inventory.count("minecraft:coal"), 0, "sneak: the stack goes in");
+  for (let n = 0; n < 3 * POWER_DATA.BOILER_FUEL["minecraft:coal"] - 1; n++) POWER.tickSource(boiler);
+  equal(POWER.tickSource(boiler), 0, "three coal burnt through");
+  const above = hopperAt({ x: 0, y: 65, z: 0 });
+  hopperItems(above).addItem(new ItemStack(`${NS}:dried_yak_dung`, 2));
+  equal(POWER.tickSource(boiler), 8, "dung from the container above");
+  equal(hopperItems(above).count(`${NS}:dried_yak_dung`), 1, "one taken");
+  noText(player, "boiler");
+});
+
+test("M16 power: a treadmill walks a cared-for adult tied to it, until dusk", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const TREADMILL = COMPONENTS[`${NS}:treadmill`];
+  const mill = power("treadmill", P(0, 64, 0), { turn: 0 });
+  const pig = ranch("pig", 1, "female");
+  pig.getComponent("minecraft:leashable").leashTo(player);
+  use(TREADMILL, mill, player);
+  __advance(1);
+  refused(player, "a pig will not walk it");
+  pig.getComponent("minecraft:leashable").unleash();
+  const cow = ranch("cow", 1, "female");
+  cow.getComponent("minecraft:leashable").leashTo(player);
+  use(TREADMILL, mill, player);
+  __advance(1);
+  assert(cow.getComponent("minecraft:leashable").leashHolder !== player, "tied to the treadmill");
+  timeOfDay(1000);
+  equal(POWER.treadmillOutput(mill), 0, "not cared for today: it will not walk");
+  careFor(cow);
+  equal(POWER.treadmillOutput(mill), 2, "fed, watered and cared for: 2");
+  timeOfDay(POWER_DATA.TREADMILL_DUSK + 100);
+  equal(POWER.treadmillOutput(mill), 0, "tired after dusk");
+  use(TREADMILL, mill, player);
+  __advance(1);
+  equal(cow.getComponent("minecraft:leashable").leashHolder, player, "handed back");
+  noText(player, "treadmill");
+});
+
+test("M16 power: turning parts step near a player, slowly when short of power, not when still", () => {
+  freshPower();
+  __newPlayer(at(0));
+  const { wheel } = wheelLine(1);
+  const shaft = overworld.getBlock(P(0, 64, 1));
+  POWER.tickSource(wheel);
+  POWER.tickTransmission(shaft);
+  const before = state(shaft, "turn");
+  POWER.stepTurning();
+  POWER.stepTurning();
+  equal(state(shaft, "turn"), (before + 2) % 4, "full speed: a frame each step");
+  power(TEST_PRESS, P(0, 64, 3));
+  POWER.invalidate();
+  POWER.tickTransmission(shaft);
+  const slow = state(shaft, "turn");
+  POWER.stepTurning();
+  POWER.stepTurning();
+  equal(state(shaft, "turn"), (slow + 1) % 4, "slowed: every other step");
+  __place(overworld, P(0, 63, 0), "minecraft:air");
+  POWER.tickSource(wheel);
+  POWER.tickTransmission(shaft);
+  const still = state(shaft, "turn");
+  POWER.stepTurning();
+  POWER.stepTurning();
+  equal(state(shaft, "turn"), still, "no power: still");
+});
+
+test("M16 power: a shaft placed against a top or bottom face stands upright", () => {
+  const SHAFT = COMPONENTS[`${NS}:shaft`];
+  const event = { face: "Up", permutationToPlace: BlockPermutation.resolve(`${NS}:shaft`, { [`${NS}:vertical`]: false }) };
+  SHAFT.beforeOnPlayerPlace(event);
+  equal(event.permutationToPlace.getState(`${NS}:vertical`), true, "upright");
+  const side = { face: "North", permutationToPlace: BlockPermutation.resolve(`${NS}:shaft`, { [`${NS}:vertical`]: false }) };
+  SHAFT.beforeOnPlayerPlace(side);
+  equal(side.permutationToPlace.getState(`${NS}:vertical`), false, "lying");
 });
 
 // --- Report ---------------------------------------------------------------

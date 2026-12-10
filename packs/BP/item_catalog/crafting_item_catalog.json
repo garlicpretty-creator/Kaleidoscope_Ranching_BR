@@ -47,7 +47,15 @@
               "kaleidoscope_ranching:scratching_post",
               "kaleidoscope_ranching:nursing_trough",
               "kaleidoscope_ranching:carcass_hook_rack",
-              "kaleidoscope_ranching:milking_stall"
+              "kaleidoscope_ranching:milking_stall",
+              "kaleidoscope_ranching:water_wheel",
+              "kaleidoscope_ranching:windmill",
+              "kaleidoscope_ranching:steam_boiler",
+              "kaleidoscope_ranching:treadmill",
+              "kaleidoscope_ranching:shaft",
+              "kaleidoscope_ranching:gearbox",
+              "kaleidoscope_ranching:belt_pulley",
+              "kaleidoscope_ranching:clutch"
             ]
           },
           {
@@ -221,6 +229,7 @@
             },
             "items": [
               "kaleidoscope_ranching:oiled_leather",
+              "kaleidoscope_ranching:drive_belt",
               "kaleidoscope_ranching:yarn",
               "kaleidoscope_ranching:fine_yarn",
               "kaleidoscope_ranching:felt",

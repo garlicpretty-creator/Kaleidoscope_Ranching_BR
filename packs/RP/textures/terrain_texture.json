@@ -91,6 +91,9 @@
     "kr_auto_feeder": {
       "textures": "textures/blocks/ranching/auto_feeder"
     },
+    "kr_belt_pulley": {
+      "textures": "textures/blocks/ranching/belt_pulley"
+    },
     "kr_butcher_rack": {
       "textures": "textures/blocks/ranching/butcher_rack"
     },
@@ -148,6 +151,9 @@
     "kr_cheese_wheel": {
       "textures": "textures/blocks/ranching/cheese_wheel"
     },
+    "kr_clutch": {
+      "textures": "textures/blocks/ranching/clutch"
+    },
     "kr_compost_bin": {
       "textures": "textures/blocks/ranching/compost_bin"
     },
@@ -168,6 +174,9 @@
     },
     "kr_food_waste_bin": {
       "textures": "textures/blocks/ranching/food_waste_bin"
+    },
+    "kr_gearbox": {
+      "textures": "textures/blocks/ranching/gearbox"
     },
     "kr_hay_rack": {
       "textures": "textures/blocks/ranching/hay_rack"
@@ -337,6 +346,9 @@
     "kr_scratching_post": {
       "textures": "textures/blocks/ranching/scratching_post"
     },
+    "kr_shaft": {
+      "textures": "textures/blocks/ranching/shaft"
+    },
     "kr_silage_barrel": {
       "textures": "textures/blocks/ranching/silage_barrel"
     },
@@ -346,14 +358,26 @@
     "kr_spinning_wheel": {
       "textures": "textures/blocks/ranching/spinning_wheel"
     },
+    "kr_steam_boiler": {
+      "textures": "textures/blocks/ranching/steam_boiler"
+    },
     "kr_tanning_rack": {
       "textures": "textures/blocks/ranching/tanning_rack"
+    },
+    "kr_treadmill": {
+      "textures": "textures/blocks/ranching/treadmill"
     },
     "kr_vintage_cheese_wheel": {
       "textures": "textures/blocks/ranching/vintage_cheese_wheel"
     },
+    "kr_water_wheel": {
+      "textures": "textures/blocks/ranching/water_wheel"
+    },
     "kr_weaving_loom": {
       "textures": "textures/blocks/ranching/weaving_loom"
+    },
+    "kr_windmill": {
+      "textures": "textures/blocks/ranching/windmill"
     }
   }
 }

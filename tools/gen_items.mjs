@@ -249,6 +249,17 @@ const RECIPES = [
   shaped("nursing_trough", ["PNP", "PPP"], { P: planks, N: { item: rid("nursing_bottle") } }, "nursing_trough"),
   shaped("carcass_hook_rack", ["NNN", "SRS"], { N: { item: "minecraft:iron_nugget" }, S: { item: "minecraft:stick" }, R: { item: rid("butcher_rack") } }, "carcass_hook_rack"),
   shaped("milking_stall", ["FRF"], { F: { item: "minecraft:oak_fence" }, R: { item: rid("milking_rack") } }, "milking_stall"),
+  // 1.2 M16 動力系統 (systems/power.js). The shaft is the part every other power block is built
+  // round, so each of them holds one (or the belt), and none can match another pack's recipe.
+  shaped("shaft", ["L", "I", "L"], { L: { tag: "minecraft:logs" }, I: { item: "minecraft:iron_nugget" } }, "shaft", 4),
+  shaped("gearbox", ["PIP", "SCS", "PIP"], { P: planks, I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, C: { item: "minecraft:copper_ingot" } }, "gearbox"),
+  shaped("drive_belt", ["LLL", "S S", "LLL"], { L: { item: rid("oiled_leather") }, S: { item: "minecraft:string" } }, "drive_belt"),
+  shaped("belt_pulley", [" B ", "PSP", "PPP"], { B: { item: rid("drive_belt") }, S: { item: rid("shaft") }, P: planks }, "belt_pulley", 2),
+  shaped("clutch", [" R ", "SIS", " C "], { R: { item: "minecraft:lever" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, C: { item: "minecraft:copper_ingot" } }, "clutch"),
+  shaped("water_wheel", ["PPP", "PSP", "PPP"], { P: planks, S: { item: rid("shaft") } }, "water_wheel"),
+  shaped("windmill", ["WSW", " T ", "PFP"], { W: { tag: "minecraft:wool" }, S: { item: rid("shaft") }, T: { item: "minecraft:stick" }, P: planks, F: { item: "minecraft:oak_fence" } }, "windmill"),
+  shaped("steam_boiler", ["IBI", "ISI", "KFK"], { I: { item: "minecraft:iron_ingot" }, B: { item: "minecraft:bucket" }, S: { item: rid("shaft") }, K: { item: "minecraft:brick" }, F: { item: "minecraft:furnace" } }, "steam_boiler"),
+  shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
   shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 5),
   shapeless("smoked_cheese_slices", [{ item: rid("smoked_cheese_wheel") }], "smoked_cheese_slice", 4),
   // 1.1 皮革線、絨毛線、布料線、孵化與飼料線

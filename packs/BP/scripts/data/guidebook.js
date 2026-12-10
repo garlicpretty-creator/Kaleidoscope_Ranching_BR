@@ -41,6 +41,7 @@ export const GUIDE_CATEGORIES = [
 
   { id: "facilities_husbandry", parent: "facilities", blocks: ["husbandry"], zh: "飼養與管理", en: "Husbandry", icon: "trough" },
   { id: "facilities_processing", parent: "facilities", blocks: ["processing"], zh: "加工", en: "Processing", icon: "butter_churn" },
+  { id: "facilities_power", parent: "facilities", blocks: ["power"], zh: "動力", en: "Power", icon: "water_wheel" },
   { id: "facilities_decoration", parent: "facilities", blocks: ["decoration"], zh: "裝飾", en: "Decoration", icon: "rug" },
   { id: "meat_raw", parent: "meat", items: ["meat"], zh: "生肉與熟肉", en: "Raw and Cooked Meat", icon: "duck_meat" },
   { id: "meat_cuts", parent: "meat", items: ["cut"], zh: "部位肉", en: "Cuts", icon: "beef_brisket" },
@@ -512,6 +513,42 @@ export const GUIDE_TEXT = {
     ["和擠奶架一樣，牽著成年母牛、母山羊、母水牛或母氂牛點它綁上，一欄一隻；站在欄裡的母畜不綁也會擠。", "Like the milking rack: use it while leading an adult female cow, goat, buffalo or yak to tie her in, one per stall. A female standing in the stall is milked too."],
     ["並排放就連成一排：整排共用容器，空瓶從任何一欄上方的容器拿，奶放進任何一欄下方的容器。", "Stalls placed side by side make one row that shares its containers: bottles from a container above any stall of the row, milk into a container below any of them."],
     ["每隻每個遊戲日擠一次，和擠奶桶共用記錄。", "Each female is milked once a game day, on the same record as the pail."],
+  ],
+  // --- 1.2 M16 動力系統 (systems/power.js) -----------------------------------------------
+  water_wheel: [
+    ["下方 2 格內有流動的水就轉，出 4 轉的動力。靜止的水源不算。", "It turns while flowing water runs within 2 blocks below it, giving 4 power. Still source water does not count."],
+    ["動力方塊面對面相接就連成一個網路：網路上所有動力源的轉數加總，分給網路上的機器。", "Power blocks touching face to face make one network: the power of all its sources adds up and is shared by its machines."],
+    ["一個網路最多 64 格，超過就整個網路不轉。", "A network may hold up to 64 blocks; any bigger and the whole network stands still."],
+  ],
+  windmill: [
+    ["上方露天才轉。Y 64 以下出 2 轉，每高 16 格多 1 轉，最多 6 轉。", "It turns under open sky: 2 power at or below Y 64, one more for every 16 blocks higher, up to 6."],
+  ],
+  steam_boiler: [
+    ["手持燃料點它加 1 個，蹲下加整疊；燃料用完時也會從上方的容器拿。煤、木炭、乾氂牛糞、牛脂、羊脂、烈焰棒、煤炭塊都能燒。", "Use it holding fuel to add one, or sneak to add the stack; when it runs out it takes fuel from a container above. Coal, charcoal, dried yak dung, beef or mutton tallow, blaze rods and coal blocks all burn."],
+    ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows."],
+    ["1 個煤燒 8 分鐘，乾氂牛糞與油脂 4 分鐘。壓力錶顯示網路的需求占了多少供給。", "A coal burns for 8 minutes, dung and tallow for 4. The gauge shows how much of the network's supply its machines ask for."],
+  ],
+  treadmill: [
+    ["牽著成年的牛、水牛、氂牛或羊駝點它綁上；空手再點把牠牽回來。", "Use it while leading an adult cow, buffalo, yak or alpaca to tie it on; use it again with nothing on a lead to take it back."],
+    ["動物今天吃飽、喝足又照顧過才肯走，出 2 轉；傍晚以後累了不走，隔天早上再走。", "The animal only walks once it has been fed, watered and cared for today, giving 2 power; from dusk it is too tired, until the next morning."],
+  ],
+  shaft: [
+    ["把動力直線傳下去：只接兩端。靠著方塊的上面或下面放就直立。", "Carries power in a straight line, joining only at its two ends. Placed against the top or bottom of a block it stands upright."],
+    ["有動力時軸會轉；網路需求大於供給時轉得慢，機器也等比例變慢。", "It turns while it has power; when the machines ask for more than the network gives, it turns slowly and they all run slower by the same share."],
+  ],
+  gearbox: [
+    ["六面都能接，用來轉彎和分岔。", "Joins on all six faces, to turn corners and branch."],
+  ],
+  belt_pulley: [
+    ["手持傳動皮帶點一個皮帶輪，再點 8 格內的另一個，就用皮帶連起來，隔空傳動。", "Use a drive belt on one belt pulley, then on another within 8 blocks, to link them: power passes between them."],
+    ["每個皮帶輪只能接一條皮帶。打掉皮帶輪時皮帶會掉出來。", "Each pulley takes one belt. Breaking a pulley drops the belt."],
+  ],
+  clutch: [
+    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）就斷開，兩邊各自成網路。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it, and each side becomes a network of its own."],
+    ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
+  ],
+  drive_belt: [
+    ["用油鞣皮革做的，連起兩個皮帶輪。", "Made from oiled leather; links two belt pulleys."],
   ],
   cowbell: [
     ["搖一下，32 格內好感度 3 心以上的樂牧動物會過來，一分鐘內跟著拿牧鈴的你走。", "Ring it: Ranching animals with three hearts or more within 32 blocks come and follow you for a minute."],

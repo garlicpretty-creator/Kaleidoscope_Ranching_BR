@@ -81,4 +81,13 @@ export const BLOCKS = [
   ["nursing_trough", "幼獸飲水槽", "Nursing Trough", "husbandry"],
   ["carcass_hook_rack", "屠體掛勾架", "Carcass Hook Rack", "processing"],
   ["milking_stall", "多欄擠奶架", "Milking Stall", "husbandry"],
+  // 1.2 工業更新 M16 動力系統 (systems/power.js, data/power.js): placed by their items too.
+  ["water_wheel", "水車", "Water Wheel", "power"],
+  ["windmill", "風車", "Windmill", "power"],
+  ["steam_boiler", "蒸汽鍋爐", "Steam Boiler", "power"],
+  ["treadmill", "踏車", "Treadmill", "power"],
+  ["shaft", "傳動軸", "Shaft", "power"],
+  ["gearbox", "齒輪箱", "Gearbox", "power"],
+  ["belt_pulley", "皮帶輪", "Belt Pulley", "power"],
+  ["clutch", "離合器", "Clutch", "power"],
 ].map(([id, zh, en, group, owner = "ranching"]) => ({ id, zh, en, group, owner }));

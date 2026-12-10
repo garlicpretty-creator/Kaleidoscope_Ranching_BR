@@ -61,6 +61,8 @@ SOUNDS = {
     "nursing_trough": "wood",
     "carcass_hook_rack": "wood",
     "milking_stall": "wood",
+    "shaft": "wood", "gearbox": "wood", "belt_pulley": "wood", "clutch": "metal",
+    "water_wheel": "wood", "windmill": "wood", "steam_boiler": "metal", "treadmill": "wood",
 }
 
 

@@ -152,5 +152,29 @@
   },
   "kaleidoscope_ranching:milking_stall": {
     "sound": "wood"
+  },
+  "kaleidoscope_ranching:shaft": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:gearbox": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:belt_pulley": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:clutch": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:water_wheel": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:windmill": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:steam_boiler": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:treadmill": {
+    "sound": "wood"
   }
 }

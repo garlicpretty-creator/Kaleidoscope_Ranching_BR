@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_belt_pulley"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " B ",
+      "PSP",
+      "PPP"
+    ],
+    "key": {
+      "B": {
+        "item": "kaleidoscope_ranching:drive_belt"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:belt_pulley",
+      "count": 2
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:belt_pulley"
+      }
+    ]
+  }
+}
