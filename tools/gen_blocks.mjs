@@ -75,7 +75,10 @@ const PLACED_SHAPES = {
   dish: both(-7, 0, -5, 14, 4, 10),
   roast: both(-6, 0, -5, 12, 5, 10),
   // 1.2: the cheesecake on its plate
-  cake: both(-6, 0, -6, 12, 5, 12),
+  cake: both(-6, 0, -6, 12, 6, 12),
+  // 1.2: the stew in a shallow cazuela with ears, the paella in its two-handled pan
+  cazuela: both(-8, 0, -7, 16, 6, 14),
+  paella: both(-8, 0, -7, 16, 3, 14),
   // The fondue's forks stand over the rim of its pot.
   fondue: both(-6, 0, -6, 12, 11, 12),
   // Placed drinks (art_src/m4_scripts/placed_drink.py), each as tall as its model (tools/validate.mjs checks).
@@ -86,7 +89,7 @@ const PLACED_SHAPES = {
   bottle: both(-3, 0, -3, 6, 14, 6),
   tumbler: both(-3, 0, -3, 6, 10, 6),
   saucer_bowl: both(-4, 0, -4, 8, 7, 8),
-  cocoa_mug: both(-3, 0, -3, 8, 9, 6),
+  cocoa_mug: both(-4, 0, -4, 9, 9, 8),
 };
 const PLACED_COLORS = {
   cheese_wheel: "#e2b45a", vintage_cheese_wheel: "#c98a3c", smoked_cheese_wheel: "#8a5a32",

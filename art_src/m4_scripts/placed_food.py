@@ -349,14 +349,6 @@ STEWS = {
     "placed_goose_stew": (wok, (164, 104, 56), (132, 78, 40), [
         (-4, -4, 3, 3, skin_on((220, 176, 130), GOOSE, (160, 104, 56))), (1, 0, 3, 3, skin_on((220, 176, 130), GOOSE, (160, 104, 56))),
         (1, -4, 2, 2, POTATO), (-4, 1, 2, 2, POTATO), (-1, 3, 2, 1, GREENS)]),
-    # 1.2 番茄臘腸燉馬鈴薯 in an earthenware casserole: red tomato broth, sausage rounds and potato
-    "placed_chorizo_potato_stew": (casserole, (186, 64, 44), (150, 44, 32), [
-        (-4, -3, 2, 2, SAUSAGE), (2, -4, 2, 2, SAUSAGE), (-1, 2, 2, 2, SAUSAGE),
-        (-1, -2, 3, 3, POTATO), (-4, 1, 2, 2, POTATO), (2, 1, 2, 3, POTATO)]),
-    # 1.2 paella in an iron wok: saffron rice, chicken, sausage rounds, tomato and peas
-    "placed_paella": (wok, (232, 180, 64), (204, 146, 44), [
-        (-4, -4, 3, 2, CHICKEN), (2, 1, 3, 2, CHICKEN), (1, -4, 2, 2, SAUSAGE), (-4, 2, 2, 2, SAUSAGE),
-        (-1, -1, 2, 2, TOMATO), (3, -2, 1, 1, PEA), (-2, 3, 1, 1, PEA)]),
 }
 
 
@@ -567,33 +559,139 @@ def roast_turkey():
     m.save()
 
 
-CAKE, CAKE_TOP, CAKE_TOP_DK, BISCUIT = (248, 236, 196), (230, 186, 96), (204, 150, 70), (176, 120, 66)
-PLATE, PLATE_DK = (240, 240, 236), (206, 206, 200)
+# --- 1.2 料理擴充 --------------------------------------------------------------------
+
+CAKE, CAKE_DK, CAKE_TOP, CAKE_TOP_DK = (250, 240, 206), (232, 216, 176), (232, 184, 96), (196, 140, 64)
+BISCUIT, BISCUIT_DK = (186, 128, 70), (146, 96, 50)
+BERRY_SAUCE, BERRY_SAUCE_DK, BERRY_RED, MINT = (178, 30, 52), (128, 18, 36), (214, 44, 64), (84, 160, 80)
+PLATE, PLATE_DK, PLATE_RIM = (244, 244, 240), (208, 208, 202), (182, 196, 214)
+ROUND5 = [(0, 5, 0, 3), (0, 4, 3, 4), (0, 3, 4, 5)]  # a quarter of a 10-pixel round, stepped
+ROUND6 = [(0, 6, 0, 3), (0, 5, 3, 5), (0, 3, 5, 6)]  # a quarter of a 12-pixel round
 
 
 def cheesecake():
-    """1.2: a baked cheesecake on a white plate in four quarters: a biscuit base, pale cream filling
-    and a golden top, a red berry on every quarter."""
+    """1.2: a baked New York cheesecake on a round white plate with a blue rim, in four slices: a dark
+    biscuit base, the pale filling browned on top, berry sauce run over the middle and down the
+    sides, a berry and a mint leaf on every slice. The cut faces show the layers."""
     m = Model("placed_cheesecake")
     m.bone("plate")
-    m.box("plate", [-6, 0, -6], [12, 1, 12], lambda f, x, y, z: PLATE if f == "top" else PLATE_DK)
+    for rect in ROUND6:  # the plate: a round of 12, its rim a ring of blue
+        for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            m.box("plate", *qbox(sx, sz, rect, 0, 1),
+                  lambda f, x, y, z: (PLATE_RIM if max(abs(x), abs(z)) > 5 or abs(x) + abs(z) > 7.5 else PLATE) if f == "top" else PLATE_DK)
 
     def filling(f, x, y, z):
         if f == "top":
-            return CAKE_TOP_DK if rnd(x, 3, z) < 22 else CAKE_TOP
+            r = rnd(x, 3, z)
+            return CAKE_TOP_DK if r < 18 or max(abs(x), abs(z)) > 4 else CAKE_TOP
         if y < 2:
-            return BISCUIT
-        return CAKE if y < 4.5 else CAKE_TOP
+            return BISCUIT_DK if rnd(x, y, z, 2) < 30 else BISCUIT
+        if y > 4:
+            return CAKE_TOP_DK
+        if is_cut(f, x, z):
+            return CAKE if rnd(x, y, z, 5) > 12 else CAKE_DK
+        return mix(CAKE, CAKE_TOP, 0.35)
+
+    def sauce(f, x, y, z):
+        return BERRY_SAUCE if f == "top" and rnd(x, 1, z) > 20 else BERRY_SAUCE_DK
 
     for n, sx, sz in QUARTERS:
         m.bone(f"piece_{n}", "plate", (0, 1, 0))
-        m.box(f"piece_{n}", *qbox(sx, sz, (0, 5, 0, 5), 1, 4), filling)
-        m.box(f"piece_{n}", *qbox(sx, sz, (2, 3, 2, 3), 4, 5), lump((190, 30, 50), (140, 20, 36), n))
+        for rect in ROUND5:
+            m.box(f"piece_{n}", *qbox(sx, sz, rect, 1, 5), filling)
+        m.box(f"piece_{n}", *qbox(sx, sz, (0, 2, 0, 2), 5, 5.5), sauce)  # the pool of sauce in the middle
+        m.box(f"piece_{n}", *qbox(sx, sz, (4, 5, 1, 2) if n % 2 else (1, 2, 4, 5), 3, 5), sauce)  # a run down the side
+        m.box(f"piece_{n}", *qbox(sx, sz, (3, 4, 2, 3), 5, 6), lump(BERRY_RED, BERRY_SAUCE_DK, n))
+        m.box(f"piece_{n}", *qbox(sx, sz, (2, 3, 3, 4), 5, 5.5), solid(MINT, edge=mix(MINT, (0, 0, 0), 0.3)), raw=True)
+    m.save()
+
+
+TERRACOTTA, TERRACOTTA_DK, TERRACOTTA_LT = (176, 92, 52), (132, 64, 36), (204, 124, 78)
+GLAZE_HONEY, GLAZE_HONEY_DK = (196, 120, 44), (150, 84, 30)
+TILE_BLUE, TILE_WHITE = (52, 92, 168), (236, 236, 228)
+
+
+def cazuela(m):
+    """1.2: a Spanish cazuela, the wide, shallow terracotta dish: bare clay outside with its corners
+    rounded off, honey glaze inside and over the rim, a dark glaze drip under the rim, two small
+    ears."""
+    m.bone("pot")
+    m.box("pot", [-6, 0, -6], [12, 1, 12], vessel(TERRACOTTA, TERRACOTTA_DK, TERRACOTTA))
+    clay = lambda x, y, z: GLAZE_HONEY_DK if y > 4.5 and rnd(x, 0, z, 4) < 40 else TERRACOTTA_LT if rnd(x, y, z, 2) < 10 else TERRACOTTA
+    mat = ware(clay, GLAZE_HONEY_DK, GLAZE_HONEY, 6)
+    for z in (-7, 6):  # long walls, their ends stopping short of the corners
+        m.box("pot", [-5, 1, z], [10, 5, 1], mat)
+    for x in (-7, 6):
+        m.box("pot", [x, 1, -5], [1, 5, 10], mat)
+    for x, z in ((-6, -6), (5, -6), (-6, 5), (5, 5)):  # the rounded corners
+        m.box("pot", [x, 1, z], [1, 5, 1], mat)
+    for x in (-8, 7):
+        m.box("pot", [x, 4, -1], [1, 1, 2], solid(GLAZE_HONEY, edge=GLAZE_HONEY_DK), raw=True)
+    return 5, 1
+
+
+SAUSAGE, SAUSAGE_LT, POTATO_GOLD, PAPRIKA, PARSLEY = (148, 44, 36), (196, 92, 70), (236, 196, 110), (200, 70, 40), (70, 140, 60)
+
+
+def sausage_round(f, x, y, z):
+    """A slice of cured sausage: white flecks of fat in the cut face."""
+    if f == "top":
+        return SAUSAGE_LT if rnd(x, 2, z) < 25 else SAUSAGE
+    return mix(SAUSAGE, (60, 20, 16), 0.35)
+
+
+def chorizo_potato_stew():
+    """1.2 番茄臘腸燉馬鈴薯 in a cazuela: four levels of paprika-red tomato broth, each with rounds of
+    cured sausage, golden potato chunks and a scatter of parsley."""
+    pieces = [(-5, -5, 2, 2, sausage_round), (2, -4, 2, 2, sausage_round), (-2, 3, 2, 2, sausage_round),
+              (-1, -2, 3, 3, POTATO_GOLD), (-5, 1, 2, 2, POTATO_GOLD), (3, 1, 2, 3, POTATO_GOLD), (1, 4, 1, 1, PARSLEY),
+              (-4, -1, 1, 1, PARSLEY)]
+    stew("placed_chorizo_potato_stew", cazuela, (186, 62, 38), (146, 40, 26), pieces)
+
+
+PAN, PAN_DK, PAN_LT = (60, 62, 68), (36, 38, 44), (132, 136, 146)
+SAFFRON, SAFFRON_DK, SOCARRAT = (238, 184, 64), (212, 150, 44), (150, 90, 36)
+CHICKEN, CHICKEN_DK, PEPPER, PEA, LEMON, LEMON_DK = (222, 170, 110), (176, 118, 66), (204, 40, 36), (112, 176, 70), (246, 222, 80), (214, 184, 50)
+
+
+def paella():
+    """1.2 paella in its pan: a wide, flat steel paellera with a red-handled loop at each side, the
+    saffron rice in four quarters, its crust (socarrat) dark at the edge, topped with chicken, rounds
+    of sausage, strips of red pepper, peas and a lemon wedge on every quarter."""
+    m = Model("placed_paella")
+    m.bone("pan")
+    m.box("pan", [-6, 0, -6], [12, 1, 12], vessel(PAN, PAN_DK, PAN))
+    mat = ware(speckle(PAN, PAN_LT, 6), PAN_DK, PAN_LT, 6)
+    walls(m, "pan", 6, 0, 3, mat)
+    for x in (-8, 7):
+        m.box("pan", [x, 2, -1.5], [1, 1, 3], solid(PEPPER, edge=mix(PEPPER, (0, 0, 0), 0.35)), raw=True)
+
+    def rice_mat(f, x, y, z):
+        if f == "top":
+            if max(abs(x), abs(z)) > 5:
+                return SOCARRAT
+            return SAFFRON_DK if rnd(x, 7, z) < 25 else SAFFRON
+        return SOCARRAT if y < 1.5 else SAFFRON_DK
+
+    tops = {
+        1: [((1, 3, 1, 3), lump(CHICKEN, CHICKEN_DK, 1)), ((4, 5, 1, 2), sausage_round), ((1, 4, 4, 5), solid(PEPPER, edge=SOCARRAT)), ((5, 6, 4, 5), lump(LEMON, LEMON_DK, 1))],
+        2: [((2, 4, 2, 4), lump(CHICKEN, CHICKEN_DK, 2)), ((1, 2, 4, 5), sausage_round), ((4, 5, 0, 3), solid(PEPPER, edge=SOCARRAT)), ((0, 1, 1, 2), lump(PEA, (70, 120, 40), 2))],
+        3: [((3, 5, 1, 3), lump(CHICKEN, CHICKEN_DK, 3)), ((1, 2, 2, 3), sausage_round), ((2, 3, 4, 6), solid(PEPPER, edge=SOCARRAT)), ((4, 5, 4, 5), lump(PEA, (70, 120, 40), 3))],
+        4: [((1, 3, 3, 5), lump(CHICKEN, CHICKEN_DK, 4)), ((4, 5, 3, 4), sausage_round), ((0, 3, 1, 2), solid(PEPPER, edge=SOCARRAT)), ((5, 6, 1, 2), lump(LEMON, LEMON_DK, 4))],
+    }
+    for n, sx, sz in QUARTERS:
+        m.bone(f"piece_{n}", "pan", (0, 1, 0))
+        m.box(f"piece_{n}", *qbox(sx, sz, (0, 6, 0, 6), 1, 2), rice_mat)
+        for k, (rect, colour) in enumerate(tops[n]):
+            raw = not callable(colour) or colour.__code__.co_argcount == 6
+            m.box(f"piece_{n}", *qbox(sx, sz, rect, 2, 3), colour, raw=raw)
     m.save()
 
 
 def main():
     cheesecake()
+    chorizo_potato_stew()
+    paella()
     roast_turkey()
     pizza()
     fondue()
