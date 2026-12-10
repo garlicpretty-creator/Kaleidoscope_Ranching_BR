@@ -1,0 +1,326 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaleidoscope_ranching.shaft",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3.0,
+        "visible_bounds_height": 3.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "shaft",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "h_0",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0.0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "h_1",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                22.5
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "h_2",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                45.0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "h_3",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                67.5
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "v_0",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                16,
+                4
+              ],
+              "uv": [
+                40,
+                0
+              ],
+              "rotation": [
+                0,
+                0.0,
+                0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "v_1",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                16,
+                4
+              ],
+              "uv": [
+                40,
+                0
+              ],
+              "rotation": [
+                0,
+                22.5,
+                0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "v_2",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                16,
+                4
+              ],
+              "uv": [
+                40,
+                0
+              ],
+              "rotation": [
+                0,
+                45.0,
+                0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        },
+        {
+          "name": "v_3",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                16,
+                4
+              ],
+              "uv": [
+                40,
+                0
+              ],
+              "rotation": [
+                0,
+                67.5,
+                0
+              ],
+              "pivot": [
+                0,
+                8,
+                0
+              ]
+            }
+          ],
+          "parent": "shaft"
+        }
+      ]
+    }
+  ]
+}

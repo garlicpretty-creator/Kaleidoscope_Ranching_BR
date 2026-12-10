@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:steam_boiler",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "kr_steam_boiler",
+      "minecraft:display_name": {
+        "value": "item.kaleidoscope_ranching:steam_boiler.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:block_placer": {
+        "block": "kaleidoscope_ranching:steam_boiler",
+        "replace_block_item": true
+      }
+    }
+  }
+}

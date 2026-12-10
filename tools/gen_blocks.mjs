@@ -14,6 +14,7 @@ const { BLOCKS } = await load("blocks.js");
 const { PLACED_FOODS } = await load("placedFoods.js");
 const { AUTO_STATIONS, DRYING_LOOKS, DRYING_SLOTS, DRYING_STAGES, STATIONS } = await load("processing.js");
 const { STATION_FRAMES } = await load("stationFrames.js");
+const { GAUGE_STEPS, TURN_FRAMES } = await load("power.js");
 
 const NS = "kaleidoscope_ranching";
 const S = (name) => `${NS}:${name}`;
@@ -148,6 +149,57 @@ function eggBones(lit) {
     })
   );
 }
+
+// 1.2 M16 動力系統 (systems/power.js, art_src/m4_scripts/blocks_m16.py): every power block has a
+// `turn` state the script steps while its network turns; bones <part>_0..3 are its positions.
+const TURNS = Array.from({ length: TURN_FRAMES }, (_, n) => n);
+const turnBones = (part, when) => Object.fromEntries(TURNS.map((n) => [`${part}_${n}`, `${when ? `${when} && ` : ""}${state("turn")} == ${n}`]));
+const powerDef = (id, extra = {}) => ({
+  component: id,
+  states: { [S("turn")]: TURNS, ...(extra.states ?? {}) },
+  bones: extra.bones ?? {},
+  collision: extra.collision ?? FULL,
+  selection: extra.selection ?? extra.collision ?? FULL,
+  seconds: extra.seconds ?? 1.5,
+  hidden: true,
+  mapColor: extra.mapColor,
+  permutations: extra.permutations,
+  components: extra.components,
+});
+const POWER_DEFS = {
+  // Lying along z (its facing), or standing when placed against a top or bottom face.
+  shaft: powerDef("shaft", {
+    states: { [S("vertical")]: [false, true] },
+    bones: { ...turnBones("h", `!${state("vertical")}`), ...turnBones("v", state("vertical")) },
+    collision: box(-2, 6, -8, 4, 4, 16),
+    seconds: 1,
+    permutations: [{ condition: state("vertical"), components: { "minecraft:collision_box": box(-2, 0, -2, 4, 16, 4), "minecraft:selection_box": box(-2, 0, -2, 4, 16, 4) } }],
+  }),
+  gearbox: powerDef("gearbox", { bones: turnBones("g") }),
+  belt_pulley: powerDef("belt_pulley", { bones: turnBones("p") }),
+  // `engaged` is false while a redstone signal cuts it: the lever shows which.
+  clutch: powerDef("clutch", {
+    states: { [S("engaged")]: [true, false] },
+    bones: { ...turnBones("c"), lever_on: state("engaged"), lever_off: `!${state("engaged")}` },
+    // A lever, button or wire beside it powers it like a solid block (block.getRedstonePower()).
+    components: { "minecraft:redstone_conductivity": { redstone_conductor: true, allows_wire_to_step_down: true } },
+  }),
+  water_wheel: powerDef("water_wheel", { bones: turnBones("w"), collision: box(-8, 0, -8, 16, 16, 16) }),
+  windmill: powerDef("windmill", { bones: turnBones("s") }),
+  // `lit` while fuel burns (the fire in the door, light); `gauge` 0..GAUGE_STEPS the needle.
+  steam_boiler: powerDef("steam_boiler", {
+    states: { [S("lit")]: [false, true], [S("gauge")]: Array.from({ length: GAUGE_STEPS + 1 }, (_, n) => n) },
+    bones: {
+      ...turnBones("f"),
+      fire: state("lit"),
+      ...Object.fromEntries(Array.from({ length: GAUGE_STEPS + 1 }, (_, n) => [`gauge_${n}`, `${state("gauge")} == ${n}`])),
+    },
+    mapColor: "#707480",
+    permutations: [{ condition: state("lit"), components: { "minecraft:light_emission": 9 } }],
+  }),
+  // The animal walks on the slats: only the frame below collides.
+  treadmill: powerDef("treadmill", { bones: turnBones("t"), collision: box(-8, 0, -8, 16, 4, 16), selection: box(-8, 0, -8, 16, 14, 16) }),
+};
 
 const DEFS = {
   butcher_rack: {
@@ -355,6 +407,7 @@ const DEFS = {
     seconds: 1.5,
     hidden: true,
   },
+  ...POWER_DEFS,
   ...Object.fromEntries(AUTO_STATIONS.map((id) => [id, stationDef("auto_station", id)])),
   ...Object.fromEntries(STATIONS.map((id) => [id, stationDef("station", id)])),
 };
@@ -382,6 +435,7 @@ function blockJson(id, def) {
     "minecraft:map_color": def.mapColor ?? "#8a6a44",
     ...(def.loot ? { "minecraft:loot": def.loot } : {}),
     ...(def.component ? { [S(def.component)]: {} } : {}),
+    ...(def.components ?? {}),
   };
   return {
     format_version: "1.21.90",
@@ -405,6 +459,7 @@ function blockJson(id, def) {
           ? [{ condition: def.glow ? `${state("busy")} && !(${def.glow})` : state("busy"), components: { "minecraft:light_emission": 7 } }]
           : []),
         ...(def.glow ? [{ condition: def.glow, components: { "minecraft:light_emission": 10 } }] : []),
+        ...(def.permutations ?? []),
         ...(def.openable ? [{ condition: state("open"), components: { "minecraft:collision_box": false } }] : []),
         ...(def.textureByState
           ? def.textureByState.values.map((value) => ({

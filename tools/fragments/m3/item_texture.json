@@ -314,6 +314,9 @@
     "kr_oiled_leather": {
       "textures": "textures/items/ranching/oiled_leather"
     },
+    "kr_drive_belt": {
+      "textures": "textures/items/ranching/drive_belt"
+    },
     "kr_leather_apron": {
       "textures": "textures/items/ranching/leather_apron"
     },
@@ -484,6 +487,30 @@
     },
     "kr_milking_stall": {
       "textures": "textures/items/ranching/milking_stall"
+    },
+    "kr_water_wheel": {
+      "textures": "textures/items/ranching/water_wheel"
+    },
+    "kr_windmill": {
+      "textures": "textures/items/ranching/windmill"
+    },
+    "kr_steam_boiler": {
+      "textures": "textures/items/ranching/steam_boiler"
+    },
+    "kr_treadmill": {
+      "textures": "textures/items/ranching/treadmill"
+    },
+    "kr_shaft": {
+      "textures": "textures/items/ranching/shaft"
+    },
+    "kr_gearbox": {
+      "textures": "textures/items/ranching/gearbox"
+    },
+    "kr_belt_pulley": {
+      "textures": "textures/items/ranching/belt_pulley"
+    },
+    "kr_clutch": {
+      "textures": "textures/items/ranching/clutch"
     },
     "kr_cream_stew": {
       "textures": "textures/items/ranching/cream_stew"

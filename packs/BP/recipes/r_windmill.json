@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_windmill"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WSW",
+      " T ",
+      "PFP"
+    ],
+    "key": {
+      "W": {
+        "tag": "minecraft:wool"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "T": {
+        "item": "minecraft:stick"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "F": {
+        "item": "minecraft:oak_fence"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:windmill",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:windmill"
+      }
+    ]
+  }
+}

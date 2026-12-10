@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_shaft"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "L",
+      "I",
+      "L"
+    ],
+    "key": {
+      "L": {
+        "tag": "minecraft:logs"
+      },
+      "I": {
+        "item": "minecraft:iron_nugget"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:shaft",
+      "count": 4
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      }
+    ]
+  }
+}

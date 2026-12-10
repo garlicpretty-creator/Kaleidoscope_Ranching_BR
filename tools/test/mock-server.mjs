@@ -448,6 +448,10 @@ export class Block {
     const { x, y, z } = this.location;
     return { x: x + 0.5, y, z: z + 0.5 };
   }
+  /** Redstone power reaching the block: tests set it with dimension.redstone.set("x,y,z", n). */
+  getRedstonePower() {
+    return this.dimension.redstone.get(this.key) ?? 0;
+  }
   getComponent(id) {
     if (id === "minecraft:inventory" && this.typeId === "minecraft:hopper") {
       if (!this.dimension.containers.has(this.key)) this.dimension.containers.set(this.key, new Container(5));
@@ -468,6 +472,17 @@ class Dimension {
     this.sounds = [];
     this.blocks = new Map();
     this.containers = new Map();
+    this.redstone = new Map();
+  }
+  /** The highest placed block (not air) in the column, or undefined. */
+  getTopmostBlock({ x, z }) {
+    let top;
+    for (const [key, permutation] of this.blocks) {
+      const [bx, by, bz] = key.split(",").map(Number);
+      if (bx !== Math.floor(x) || bz !== Math.floor(z) || permutation.type.id === "minecraft:air") continue;
+      if (top === undefined || by > top) top = by;
+    }
+    return top === undefined ? undefined : this.getBlock({ x, y: top, z });
   }
   spawnEntity(typeId, location) {
     const entity = new Entity(this, typeId.includes(":") ? typeId : `minecraft:${typeId}`, location);
