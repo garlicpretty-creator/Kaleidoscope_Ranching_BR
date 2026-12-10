@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_powered_chaff_cutter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      " C "
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "C": {
+        "item": "kaleidoscope_ranching:chaff_cutter"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:powered_chaff_cutter",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:powered_chaff_cutter"
+      }
+    ]
+  }
+}

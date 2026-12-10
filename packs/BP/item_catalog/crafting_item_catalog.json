@@ -69,7 +69,14 @@
               "kaleidoscope_ranching:sausage_filler",
               "kaleidoscope_ranching:smokehouse",
               "kaleidoscope_ranching:egg_conveyor",
-              "kaleidoscope_ranching:egg_sorter"
+              "kaleidoscope_ranching:egg_sorter",
+              "kaleidoscope_ranching:powered_chaff_cutter",
+              "kaleidoscope_ranching:pellet_mill",
+              "kaleidoscope_ranching:feed_pipe",
+              "kaleidoscope_ranching:manure_scraper",
+              "kaleidoscope_ranching:biogas_digester",
+              "kaleidoscope_ranching:biogas_engine",
+              "kaleidoscope_ranching:sprinkler"
             ]
           },
           {
@@ -80,6 +87,9 @@
             "items": [
               "kaleidoscope_ranching:calcium_feed",
               "kaleidoscope_ranching:silage",
+              "kaleidoscope_ranching:mixed_feed_pellets",
+              "kaleidoscope_ranching:concentrate_pellets",
+              "kaleidoscope_ranching:calcium_pellets",
               "kaleidoscope_ranching:alfalfa",
               "kaleidoscope_ranching:alfalfa_seeds",
               "kaleidoscope_ranching:forage",

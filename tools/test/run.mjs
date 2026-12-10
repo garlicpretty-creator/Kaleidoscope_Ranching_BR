@@ -5473,6 +5473,120 @@ test("M18 egg plant: the egg sorter sends fertilized eggs below and the rest bes
   equal(above.count("minecraft:wheat"), 1, "the rest stays");
 });
 
+// --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js) ---------------------
+
+const BIO = await import("../../packs/BP/scripts/systems/biogas.js");
+const PIPES = await import("../../packs/BP/scripts/systems/feedPipe.js");
+const { tickAutoFeeder } = await import("../../packs/BP/scripts/custom_components/auto_feeder.js");
+const { KIND } = await import("../../packs/BP/scripts/data/feeds.js");
+const NO_ARMS = { pipe_n: false, pipe_s: false, pipe_e: false, pipe_w: false, pipe_u: false, pipe_d: false };
+
+test("M19 feed plant: the powered chaff cutter cuts four hay bales a pass; the pellet mill presses three feeds into two pellets", () => {
+  const cut = plant("powered_chaff_cutter");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+  cut.above.addItem(new ItemStack("minecraft:hay_block", 5));
+  MACH.tickMachine(cut.machine);
+  equal(cut.above.count("minecraft:hay_block"), 1, "four bales at once");
+  MACH.tickMachine(cut.machine);
+  equal(below.count(`${NS}:forage`), 48, "twelve forage a bale");
+  const mill = plant("pellet_mill");
+  mill.above.addItem(new ItemStack(`${NS}:concentrate_feed`, 7));
+  for (let n = 0; n < 3; n++) MACH.tickMachine(mill.machine);
+  equal(mill.below.count(`${NS}:concentrate_pellets`), 4, "six feeds make four pellets");
+  equal(mill.above.count(`${NS}:concentrate_feed`), 1, "one left over");
+});
+
+test("M19 feed plant: auto feeders under a feed pipe take from a store beside the line, pellets first", () => {
+  clearWorld();
+  const trough = place("trough", at(0), { fill: 0, kind: 0 });
+  const feeder = place("auto_feeder", P(0, 65, 0));
+  const pipes = [0, 1, 2, 3].map((x) => place("feed_pipe", P(x, 66, 0), NO_ARMS));
+  const store = hopperItems(__place(overworld, P(4, 66, 0), "minecraft:chest"));
+  store.addItem(new ItemStack(`${NS}:mixed_feed`, 10));
+  store.addItem(new ItemStack(`${NS}:mixed_feed_pellets`, 2));
+  equal(PIPES.pipeLine(pipes[0]).length, 4, "four pipes in the line");
+  tickAutoFeeder(feeder);
+  equal(state(trough, "kind"), KIND.MIXED, "mixed feed in the trough");
+  equal(state(trough, "fill"), 6, "two pellets (two each) and two feeds: four items a pass");
+  equal(store.count(`${NS}:mixed_feed_pellets`), 0, "the pellets went first");
+  PIPES.showPipe(pipes[0]);
+  PIPES.showPipe(pipes[3]);
+  equal(state(pipes[0], "pipe_d"), true, "an arm down to the feeder");
+  equal(state(pipes[0], "pipe_e"), true, "an arm along the line");
+  equal(state(pipes[0], "pipe_w"), false, "none toward nothing");
+  equal(state(pipes[3], "pipe_e"), true, "an arm to the store");
+});
+
+test("M19 circle: the manure scraper pushes a line of piles into the container at its end", () => {
+  const { machine } = plant("manure_scraper");
+  const end = hopperItems(__place(overworld, P(0, 64, 6), "minecraft:chest"));
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  const yak = __place(overworld, P(0, 64, 4), `${NS}:manure`);
+  blockStore.setBlockData(yak, { yak_day: Math.floor(world.getAbsoluteTime() / DAY) - 1 });
+  __place(overworld, P(0, 64, 8), `${NS}:manure`); // past the container: not on this line
+  equal(BIO.tickScraper(machine), 2, "two piles scraped");
+  equal(end.count(`${NS}:manure_item`), 1, "the fresh pile is manure");
+  equal(end.count(`${NS}:dried_yak_dung`), 1, "the old yak pile has dried");
+  equal(manureCount(), 1, "the pile beyond stays");
+  __place(overworld, P(0, 64, 6), "minecraft:air");
+  __place(overworld, P(0, 64, 3), `${NS}:manure`);
+  equal(BIO.tickScraper(machine), 0, "no container at the end: nothing scraped");
+});
+
+test("M19 circle: manure in the digester turns to gas for the engine's power, and to fertilizer", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const digester = place("biogas_digester", P(0, 64, 0), { gas: 0 });
+  const engine = power("biogas_engine", P(1, 64, 0), { turn: 0, lit: false });
+  const machine = power("pasteurizer", P(2, 64, 0), { turn: 0, busy: false });
+  const DIG = COMPONENTS[`${NS}:biogas_digester`];
+  POWER.tickSource(engine);
+  equal(state(engine, "lit"), false, "no gas yet: cold");
+  hold(player, `${NS}:manure_item`, 4);
+  player.isSneaking = true;
+  use(DIG, digester, player);
+  __advance(1);
+  player.isSneaking = false;
+  hold(player, `${NS}:whey`, 1);
+  use(DIG, digester, player);
+  __advance(1);
+  equal(player.inventory.count("minecraft:glass_bottle"), 1, "the whey's bottle back");
+  for (let n = 0; n < 9; n++) BIO.tickDigester(digester);
+  equal(BIO.gasIn(digester), 18, "eighteen gas: two a pass");
+  assert(state(digester, "gas") > 0, "the dome has risen");
+  POWER.tickSource(engine);
+  POWER.invalidate();
+  equal(state(engine, "lit"), true, "burning");
+  equal(POWER.machineSpeed(machine), 1, "6 power drives the pasteurizer");
+  equal(BIO.gasIn(digester), 17, "one gas a pass");
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  use(DIG, digester, player);
+  __advance(1);
+  equal(player.inventory.count(`${NS}:fertilizer`), 1, "four manures and a whey: one fertilizer, by hand without a container below");
+  hold(player, "minecraft:wheat", 1);
+  use(DIG, digester, player);
+  __advance(1);
+  refused(player, "wheat does not go in");
+  noText(player, "digester");
+});
+
+test("M19 circle: the sprinkler waters once a day: bare dirt to grass, alfalfa a stage", () => {
+  const { machine } = plant("sprinkler");
+  __place(overworld, P(1, 64, 1), "minecraft:water");
+  __place(overworld, P(2, 63, 3), "minecraft:dirt");
+  const crop = __place(overworld, P(-2, 64, 2), `${NS}:alfalfa_crop`, { [`${NS}:growth`]: 1 });
+  const done = BIO.tickSprinkler(machine);
+  equal(done.regrown >= 1, true, "dirt regrown");
+  equal(overworld.getBlock(P(2, 63, 3)).typeId, "minecraft:grass_block", "grass again");
+  equal(state(crop, "growth"), 2, "the alfalfa grew");
+  equal(BIO.tickSprinkler(machine), undefined, "once a day");
+  equal(state(crop, "growth"), 2, "not again today");
+  __place(overworld, P(1, 64, 1), "minecraft:air");
+  __skipTime(DAY);
+  __place(overworld, P(2, 63, 3), "minecraft:dirt");
+  equal(BIO.tickSprinkler(machine), undefined, "no water: nothing");
+});
+
 // --- Report ---------------------------------------------------------------
 
 const failed = results.filter((result) => !result.ok);

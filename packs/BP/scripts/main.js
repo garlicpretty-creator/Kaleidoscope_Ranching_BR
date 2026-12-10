@@ -21,6 +21,8 @@ import { startFacilities } from "./systems/facilities.js";
 import { startPower } from "./systems/power.js";
 import { startMachines } from "./systems/machines.js";
 import { startMeatPlant } from "./systems/meatPlant.js";
+import { startBiogas } from "./systems/biogas.js";
+import { startFeedPipe } from "./systems/feedPipe.js";
 
 connectToCookery();
 startCookeryContent();
@@ -55,3 +57,5 @@ startPower();
 startMachines();
 // 1.2 M18: the meat and egg plant (carcass cutter, smokehouse, egg conveyor, egg sorter)
 startMeatPlant();
+startBiogas();
+startFeedPipe();

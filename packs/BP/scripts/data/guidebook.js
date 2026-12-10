@@ -529,6 +529,9 @@ export const GUIDE_TEXT = {
     ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows."],
     ["1 個煤燒 8 分鐘，乾氂牛糞與油脂 4 分鐘。壓力錶顯示網路的需求占了多少供給。", "A coal burns for 8 minutes, dung and tallow for 4. The gauge shows how much of the network's supply its machines ask for."],
   ],
+  biogas_engine: [
+    ["旁邊（或正下方）接一個沼氣池，燒池裡的沼氣出 6 轉，看得到藍色的火。每 30 秒燒 1 份沼氣；1 份糞便夠燒 2 分鐘。", "With a biogas digester beside it (or under it) it burns the digester's gas for 6 power, with a blue flame. It burns one gas every 30 seconds; a manure is enough for two minutes."],
+  ],
   treadmill: [
     ["牽著成年的牛、水牛、氂牛或羊駝點它綁上；空手再點把牠牽回來。", "Use it while leading an adult cow, buffalo, yak or alpaca to tie it on; use it again with nothing on a lead to take it back."],
     ["動物今天吃飽、喝足又照顧過才肯走，出 2 轉；傍晚以後累了不走，隔天早上再走。", "The animal only walks once it has been fed, watered and cared for today, giving 2 power; from dusk it is too tired, until the next morning."],
@@ -592,6 +595,37 @@ export const GUIDE_TEXT = {
   ],
   egg_sorter: [
     ["耗 1 轉。上方容器的蛋：受精蛋送到下方容器，一般的蛋送到旁邊的容器。", "Uses 1 power. Eggs from the container above: fertilized ones go to the container below, ordinary ones to a container beside it."],
+  ],
+  // --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js) ---------------------
+  powered_chaff_cutter: [
+    ["耗 2 轉。從上方容器拿乾草塊、苜蓿、小麥或草，切成飼草放進下方容器，比例和鍘草機一樣，一次 4 份。", "Uses 2 power. Hay bales, alfalfa, wheat or grass from the container above are cut into forage for the container below, as the chaff cutter cuts them, four at a time."],
+  ],
+  pellet_mill: [
+    ["耗 3 轉。3 份混合飼料、精飼料或鈣質飼料壓成 2 份顆粒飼料，1 分鐘一批。", "Uses 3 power. Three mixed, concentrate or calcium feeds press into two pellets of the same feed, a batch a minute."],
+    ["顆粒飼料放進飼料槽時 1 份抵 2 份；自動餵食器有顆粒飼料時先用它。", "In a trough each pellet counts as two of its feed; an auto feeder uses pellets before anything else."],
+  ],
+  feed_pipe: [
+    ["不用動力。相連的輸料管（最多 16 節）算一條；自動餵食器上方放一節輸料管，就從管線旁邊的任何容器拿飼料，不必再每個餵食器上放一個箱子。", "No power. Pipes joined face to face (up to 16) make one line; an auto feeder with a pipe on top takes feed from any container beside the line, so one store serves every feeder."],
+  ],
+  manure_scraper: [
+    ["耗 1 轉。放在畜欄地上，每 30 秒把前方一直線（最多 16 格）的糞便刮到線尾的容器；線尾沒有容器就不刮。前方是放置時你面對的方向。", "Uses 1 power. On the barn floor, every 30 seconds it scrapes the manure in a straight line ahead of it (up to 16 blocks) into the container at the end; with no container there it scrapes nothing. Ahead is the way you faced when you placed it."],
+    ["放超過一天的氂牛糞會刮成乾氂牛糞。", "A yak's pile left past its day comes in as dried yak dung."],
+  ],
+  biogas_digester: [
+    ["不用動力。放進糞便、乾氂牛糞、廚餘或乳清（手動，或從上方容器），慢慢發酵成沼氣存在池裡，供旁邊的沼氣機燒；圓頂越高沼氣越多。", "No power. Manure, dried yak dung, food scraps or whey go in, by hand or from the container above, and slowly turn to gas kept in the tank for a biogas engine beside it; the higher the dome, the more gas."],
+    ["殘渣變成肥料：每 4 份糞便出 1 份，送到下方容器；沒有容器時空手點它拿。乳清的玻璃瓶會還回來。", "What is left becomes fertilizer, one for every 4 manures, into the container below, or taken with an empty hand when there is none. Whey's bottles come back."],
+  ],
+  sprinkler: [
+    ["耗 1 轉，旁邊要有水。每天澆一次周圍 9×9：最多 8 格光禿的泥土長回草，每株苜蓿長一階。", "Uses 1 power and needs water beside it. Once a day it waters the 9×9 round it: up to 8 bare dirt blocks grow back to grass, and every alfalfa plant grows a stage."],
+  ],
+  mixed_feed_pellets: [
+    ["製粒機壓的混合飼料，放進飼料槽 1 份抵 2 份。", "Mixed feed from the pellet mill: each counts as two in a trough."],
+  ],
+  concentrate_pellets: [
+    ["製粒機壓的精飼料，放進飼料槽 1 份抵 2 份。", "Concentrate from the pellet mill: each counts as two in a trough."],
+  ],
+  calcium_pellets: [
+    ["製粒機壓的鈣質飼料，放進飼料槽 1 份抵 2 份。", "Calcium feed from the pellet mill: each counts as two in a trough."],
   ],
   milk_crate: [
     ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],

@@ -60,6 +60,10 @@ export const FEEDS = {
   "kaleidoscope_ranching:whey_powder": { kind: KIND.CONCENTRATE, units: 2 },
   "kaleidoscope_ranching:silage": { kind: KIND.SILAGE, units: 1 },
   "kaleidoscope_ranching:calcium_feed": { kind: KIND.CALCIUM, units: 1 },
+  // 1.2 M19 製粒機: pellets fill a trough as two of their feed; auto feeders take them first.
+  "kaleidoscope_ranching:mixed_feed_pellets": { kind: KIND.MIXED, units: 2, pellet: true },
+  "kaleidoscope_ranching:concentrate_pellets": { kind: KIND.CONCENTRATE, units: 2, pellet: true },
+  "kaleidoscope_ranching:calcium_pellets": { kind: KIND.CALCIUM, units: 2, pellet: true },
 };
 
 /** External feeds registered at runtime (M5 API will call this). */

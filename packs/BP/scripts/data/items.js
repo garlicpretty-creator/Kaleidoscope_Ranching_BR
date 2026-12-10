@@ -236,6 +236,10 @@ const HATCH_FEED_LINE = [
   ["calcium_powder", "鈣粉", "Calcium Powder", "byproduct"],
   ["calcium_feed", "鈣質飼料", "Calcium Feed", "feed"],
   ["silage", "青貯料", "Silage", "feed"],
+  // 1.2 M19 製粒機 (data/machines.js): each pellet fills a trough as two of its feed.
+  ["mixed_feed_pellets", "顆粒混合飼料", "Mixed Feed Pellets", "feed"],
+  ["concentrate_pellets", "顆粒精飼料", "Concentrate Pellets", "feed"],
+  ["calcium_pellets", "顆粒鈣質飼料", "Calcium Pellets", "feed"],
 ];
 
 const BYPRODUCTS = [
@@ -323,6 +327,14 @@ const FACILITIES = [
   ["smokehouse", "煙燻房", "Smokehouse", "facility"],
   ["egg_conveyor", "集蛋輸送帶", "Egg Conveyor", "facility"],
   ["egg_sorter", "照蛋機", "Egg Sorter", "facility"],
+  // 1.2 M19 飼料廠、循環與能源 (systems/biogas.js)
+  ["powered_chaff_cutter", "動力鍘草機", "Powered Chaff Cutter", "facility"],
+  ["pellet_mill", "製粒機", "Pellet Mill", "facility"],
+  ["feed_pipe", "輸料管", "Feed Pipe", "facility"],
+  ["manure_scraper", "刮糞板", "Manure Scraper", "facility"],
+  ["biogas_digester", "沼氣池", "Biogas Digester", "facility"],
+  ["biogas_engine", "沼氣機", "Biogas Engine", "facility"],
+  ["sprinkler", "灑水器", "Sprinkler", "facility"],
 ];
 
 export const ITEMS = [

@@ -67,6 +67,8 @@ SOUNDS = {
     "spray_dryer": "metal", "freezer": "metal", "aging_cellar": "wood", "milk_crate": "wood",
     "carcass_cutter": "metal", "powered_grinder": "metal", "sausage_filler": "metal", "smokehouse": "wood",
     "egg_conveyor": "metal", "egg_sorter": "metal",
+    "powered_chaff_cutter": "wood", "pellet_mill": "metal", "feed_pipe": "metal", "manure_scraper": "metal",
+    "biogas_digester": "stone", "biogas_engine": "metal", "sprinkler": "metal",
 }
 
 

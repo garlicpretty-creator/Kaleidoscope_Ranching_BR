@@ -1,0 +1,148 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:feed_pipe",
+      "menu_category": {
+        "category": "none"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "kaleidoscope_ranching:pipe_n": [
+          false,
+          true
+        ],
+        "kaleidoscope_ranching:pipe_s": [
+          false,
+          true
+        ],
+        "kaleidoscope_ranching:pipe_e": [
+          false,
+          true
+        ],
+        "kaleidoscope_ranching:pipe_w": [
+          false,
+          true
+        ],
+        "kaleidoscope_ranching:pipe_u": [
+          false,
+          true
+        ],
+        "kaleidoscope_ranching:pipe_d": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.kaleidoscope_ranching.feed_pipe",
+        "bone_visibility": {
+          "arm_n": "q.block_state('kaleidoscope_ranching:pipe_n')",
+          "arm_s": "q.block_state('kaleidoscope_ranching:pipe_s')",
+          "arm_e": "q.block_state('kaleidoscope_ranching:pipe_e')",
+          "arm_w": "q.block_state('kaleidoscope_ranching:pipe_w')",
+          "arm_u": "q.block_state('kaleidoscope_ranching:pipe_u')",
+          "arm_d": "q.block_state('kaleidoscope_ranching:pipe_d')"
+        }
+      },
+      "minecraft:display_name": "tile.kaleidoscope_ranching:feed_pipe.name",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "kr_feed_pipe",
+          "render_method": "alpha_test_single_sided"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -4,
+          4,
+          -4
+        ],
+        "size": [
+          8,
+          8,
+          8
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          4,
+          -4
+        ],
+        "size": [
+          8,
+          8,
+          8
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#b87333",
+      "kaleidoscope_ranching:feed_pipe": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -655,6 +655,31 @@ def draw(item_id):
         c.fill(rect(1, 9, 15, 11), (60, 58, 60))
         c.fill(rect(1, 11, 15, 13), (104, 68, 40))
         c.fill(rect(4, 6, 7, 9) | rect(9, 6, 12, 9), (240, 228, 204))
+    # 1.2 M19 feed plant and biogas: stand-ins until a RetroDiffusion icon is picked.
+    elif base in ("powered_chaff_cutter", "pellet_mill", "biogas_engine"):
+        body = {"powered_chaff_cutter": (104, 68, 40)}.get(base, (88, 108, 80))
+        c.fill(rect(3, 4, 13, 13), body)
+        c.fill(rect(2, 13, 14, 15), (70, 72, 80))
+        mark = {"powered_chaff_cutter": (150, 176, 72), "pellet_mill": (186, 150, 92)}.get(base, (90, 150, 240))
+        c.fill(rect(6, 7, 10, 10), mark)
+    elif base == "feed_pipe":
+        c.fill(rect(1, 6, 15, 10), (184, 115, 51))
+        c.fill(rect(6, 5, 10, 11), (140, 82, 36))
+    elif base == "manure_scraper":
+        c.fill(rect(1, 12, 15, 14), (96, 96, 104))
+        c.fill(rect(3, 7, 13, 12), (156, 156, 162))
+    elif base == "biogas_digester":
+        c.fill(rect(2, 8, 14, 15), (150, 80, 62))
+        c.fill(rect(4, 4, 12, 8), (92, 112, 84))
+    elif base == "sprinkler":
+        c.fill(rect(7, 6, 9, 15), (200, 160, 60))
+        c.fill(rect(3, 4, 13, 6), (200, 160, 60))
+        c.fill({(2, 2), (13, 2), (4, 1), (11, 1)}, (140, 190, 240))
+    elif base in ("mixed_feed_pellets", "concentrate_pellets", "calcium_pellets"):
+        bag = (236, 232, 220) if base == "calcium_pellets" else (176, 150, 100)
+        c.fill(rect(4, 5, 12, 15), bag)
+        pel = {"mixed_feed_pellets": (150, 176, 72), "concentrate_pellets": (186, 150, 92)}.get(base, (240, 230, 200))
+        c.fill({(x, y) for x in range(5, 11) for y in range(3, 6) if (x + y) % 2}, pel)
     elif base == "milk_crate":
         c.fill(rect(2, 8, 14, 14), (176, 124, 78))
         c.fill(rect(2, 10, 14, 11), (60, 120, 200))
