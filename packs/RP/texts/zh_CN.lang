@@ -270,6 +270,10 @@ item.kaleidoscope_ranching:manure_scraper.name=刮粪板\n§9§o森罗物语乐�
 item.kaleidoscope_ranching:biogas_digester.name=沼气池\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:biogas_engine.name=沼气机\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:sprinkler.name=灑水器\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:powered_spinning_wheel.name=动力纺紗机\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:powered_loom.name=动力织布机\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:tanning_vat.name=鞣制槽\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:shearing_station.name=剪毛站\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:cream_stew.name=奶油炖菜\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:bone_broth.name=大骨高汤\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:old_duck_soup.name=老鸭汤\n§9§o森罗物语乐牧§r\n§5可放置的食物§r
@@ -474,6 +478,10 @@ tile.kaleidoscope_ranching:manure_scraper.name=刮粪板\n§9§o森罗物语乐�
 tile.kaleidoscope_ranching:biogas_digester.name=沼气池\n§9§o森罗物语乐牧§r
 tile.kaleidoscope_ranching:biogas_engine.name=沼气机\n§9§o森罗物语乐牧§r
 tile.kaleidoscope_ranching:sprinkler.name=灑水器\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:powered_spinning_wheel.name=动力纺紗机\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:powered_loom.name=动力织布机\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:tanning_vat.name=鞣制槽\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:shearing_station.name=剪毛站\n§9§o森罗物语乐牧§r
 
 ## catalog
 kaleidoscope_ranching:itemGroup.name.ranching_facilities=牧场设施

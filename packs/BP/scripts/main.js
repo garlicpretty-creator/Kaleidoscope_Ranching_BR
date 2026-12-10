@@ -23,6 +23,7 @@ import { startMachines } from "./systems/machines.js";
 import { startMeatPlant } from "./systems/meatPlant.js";
 import { startBiogas } from "./systems/biogas.js";
 import { startFeedPipe } from "./systems/feedPipe.js";
+import { startTextileMill } from "./systems/textileMill.js";
 
 connectToCookery();
 startCookeryContent();
@@ -59,3 +60,4 @@ startMachines();
 startMeatPlant();
 startBiogas();
 startFeedPipe();
+startTextileMill();

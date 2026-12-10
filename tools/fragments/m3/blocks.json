@@ -239,5 +239,17 @@
   },
   "kaleidoscope_ranching:sprinkler": {
     "sound": "metal"
+  },
+  "kaleidoscope_ranching:powered_spinning_wheel": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:powered_loom": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:tanning_vat": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:shearing_station": {
+    "sound": "wood"
   }
 }

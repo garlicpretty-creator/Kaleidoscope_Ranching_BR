@@ -5587,6 +5587,52 @@ test("M19 circle: the sprinkler waters once a day: bare dirt to grass, alfalfa a
   equal(BIO.tickSprinkler(machine), undefined, "no water: nothing");
 });
 
+// --- 1.2 M20 紡織廠 (systems/textileMill.js) ------------------------------------------------
+
+const TEXTILE = await import("../../packs/BP/scripts/systems/textileMill.js");
+
+test("M20 textile mill: the powered spinning wheel and loom work four at once, twice as fast; the vat tans eight", () => {
+  const spin = plant("powered_spinning_wheel");
+  spin.above.addItem(new ItemStack("minecraft:white_wool", 5));
+  for (let n = 0; n <= 10; n++) MACH.tickMachine(spin.machine);
+  equal(spin.below.count(`${NS}:yarn`), 8, "four wools spun in half the wheel's time");
+  equal(spin.above.count("minecraft:white_wool"), 0, "the fifth started next");
+  const loom = plant("powered_loom");
+  loom.above.addItem(new ItemStack(`${NS}:yarn`, 8));
+  for (let n = 0; n <= 10; n++) MACH.tickMachine(loom.machine);
+  equal(loom.below.count(`${NS}:wool_cloth`), 4, "four cloths");
+  const vat = plant("tanning_vat");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+  vat.above.addItem(new ItemStack(`${NS}:raw_hide`, 5));
+  vat.above.addItem(new ItemStack(`${NS}:pig_skin`, 3));
+  vat.above.addItem(new ItemStack(`${NS}:sheep_skin`, 2));
+  MACH.tickMachine(vat.machine);
+  equal(vat.above.count(`${NS}:raw_hide`) + vat.above.count(`${NS}:pig_skin`), 0, "eight hides in at once");
+  for (let n = 0; n < 40; n++) MACH.tickMachine(vat.machine);
+  equal(below.count("minecraft:leather"), 8, "eight leathers in the rack's day");
+});
+
+test("M20 textile mill: the shearing station shears sheep and alpacas, and combs goats once a day, into the container below", () => {
+  const { machine } = plant("shearing_station");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+  const sheep = ranch("sheep", 1, "female", 1);
+  const alpaca = ranch("alpaca", 0, "female", 2);
+  const goat = ranch("goat", -1, "female", 1);
+  const lamb = ranch("sheep", 0, "female", 0);
+  lamb.triggerEvent("kaleidoscope_ranching:become_baby");
+  ranch("cow", 1, "female", 2);
+  const far = ranch("sheep", 9, "female", 9);
+  equal(TEXTILE.tickShearingStation(machine), 3, "the sheep, the alpaca and the goat");
+  assert(sheep.hasComponent("minecraft:is_sheared") && alpaca.hasComponent("minecraft:is_sheared"), "sheared");
+  assert(below.count("minecraft:white_wool") >= 1, "wool below");
+  assert(below.count(`${NS}:alpaca_wool`) >= 1, "alpaca wool below");
+  equal(below.count(`${NS}:goat_cashmere`), 1, "a goat's cashmere");
+  assert(!far.hasComponent("minecraft:is_sheared"), "out of reach");
+  equal(TEXTILE.tickShearingStation(machine), 0, "nothing more today");
+  __skipTime(DAY);
+  equal(TEXTILE.tickShearingStation(machine), 1, "the goat again the next day; the sheep wait to regrow");
+});
+
 // --- Report ---------------------------------------------------------------
 
 const failed = results.filter((result) => !result.ok);

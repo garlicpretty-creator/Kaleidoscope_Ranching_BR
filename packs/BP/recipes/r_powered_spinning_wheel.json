@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_powered_spinning_wheel"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      " W "
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "W": {
+        "item": "kaleidoscope_ranching:spinning_wheel"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:powered_spinning_wheel",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:powered_spinning_wheel"
+      }
+    ]
+  }
+}

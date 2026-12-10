@@ -115,4 +115,9 @@ export const BLOCKS = [
   ["biogas_digester", "沼氣池", "Biogas Digester", "industry"],
   ["biogas_engine", "沼氣機", "Biogas Engine", "power"],
   ["sprinkler", "灑水器", "Sprinkler", "industry"],
+  // 1.2 M20 紡織廠 (systems/textileMill.js).
+  ["powered_spinning_wheel", "動力紡紗機", "Powered Spinning Wheel", "industry"],
+  ["powered_loom", "動力織布機", "Powered Loom", "industry"],
+  ["tanning_vat", "鞣製槽", "Tanning Vat", "industry"],
+  ["shearing_station", "剪毛站", "Shearing Station", "industry"],
 ].map(([id, zh, en, group, owner = "ranching"]) => ({ id, zh, en, group, owner }));

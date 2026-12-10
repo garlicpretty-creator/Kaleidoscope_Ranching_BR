@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_shearing_station"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FSF",
+      "IXI",
+      "PPP"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:oak_fence"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "X": {
+        "item": "minecraft:shears"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:shearing_station",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:shearing_station"
+      }
+    ]
+  }
+}

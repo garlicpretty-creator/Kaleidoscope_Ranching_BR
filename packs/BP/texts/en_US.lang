@@ -270,6 +270,10 @@ item.kaleidoscope_ranching:manure_scraper.name=Manure Scraper\n§9§oKaleidoscop
 item.kaleidoscope_ranching:biogas_digester.name=Biogas Digester\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:biogas_engine.name=Biogas Engine\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:sprinkler.name=Sprinkler\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:powered_spinning_wheel.name=Powered Spinning Wheel\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:powered_loom.name=Powered Loom\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:tanning_vat.name=Tanning Vat\n§9§oKaleidoscope Ranching§r
+item.kaleidoscope_ranching:shearing_station.name=Shearing Station\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:cream_stew.name=Cream Stew\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:bone_broth.name=Bone Broth\n§9§oKaleidoscope Ranching§r
 item.kaleidoscope_ranching:old_duck_soup.name=Old Duck Soup\n§9§oKaleidoscope Ranching§r\n§5Placeable Food§r
@@ -474,6 +478,10 @@ tile.kaleidoscope_ranching:manure_scraper.name=Manure Scraper\n§9§oKaleidoscop
 tile.kaleidoscope_ranching:biogas_digester.name=Biogas Digester\n§9§oKaleidoscope Ranching§r
 tile.kaleidoscope_ranching:biogas_engine.name=Biogas Engine\n§9§oKaleidoscope Ranching§r
 tile.kaleidoscope_ranching:sprinkler.name=Sprinkler\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:powered_spinning_wheel.name=Powered Spinning Wheel\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:powered_loom.name=Powered Loom\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:tanning_vat.name=Tanning Vat\n§9§oKaleidoscope Ranching§r
+tile.kaleidoscope_ranching:shearing_station.name=Shearing Station\n§9§oKaleidoscope Ranching§r
 
 ## catalog
 kaleidoscope_ranching:itemGroup.name.ranching_facilities=Ranch Facilities

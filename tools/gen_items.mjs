@@ -285,6 +285,11 @@ const RECIPES = [
   shaped("biogas_digester", ["KBK", "KCK", "KKK"], { K: { item: "minecraft:bricks" }, B: { item: "minecraft:bucket" }, C: { item: rid("compost_bin") } }, "biogas_digester"),
   shaped("biogas_engine", ["ISI", "IFI", "CBC"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, F: { item: "minecraft:blast_furnace" }, C: { item: "minecraft:copper_ingot" }, B: { item: "minecraft:bucket" } }, "biogas_engine"),
   shaped("sprinkler", [" C ", "CSC", " B "], { C: { item: "minecraft:copper_ingot" }, S: { item: rid("shaft") }, B: { item: "minecraft:bucket" } }, "sprinkler"),
+  // 1.2 M20 紡織廠 (systems/textileMill.js)
+  shaped("powered_spinning_wheel", ["ISI", " W "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, W: { item: rid("spinning_wheel") } }, "powered_spinning_wheel"),
+  shaped("powered_loom", ["ISI", " L "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, L: { item: rid("weaving_loom") } }, "powered_loom"),
+  shaped("tanning_vat", ["PSP", "PRP", "PPP"], { P: planks, S: { item: rid("shaft") }, R: { item: rid("tanning_rack") } }, "tanning_vat"),
+  shaped("shearing_station", ["FSF", "IXI", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, X: { item: "minecraft:shears" }, P: planks }, "shearing_station"),
   shapeless("milk_crate_open", [{ item: rid("milk_crate") }], "pasteurized_milk", 8),
   shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
   shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 5),
