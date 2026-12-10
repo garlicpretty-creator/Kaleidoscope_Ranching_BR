@@ -627,6 +627,30 @@ def draw(item_id):
         c.fill(rect(3, 11, 13, 15), (156, 78, 58))
         c.fill(rect(6, 12, 10, 14), (236, 120, 40))
         c.fill(rect(9, 1, 11, 4), (70, 72, 80))
+    # 1.2 M17 dairy plant: stand-ins until a RetroDiffusion icon is picked.
+    elif base in ("powered_churn", "powered_separator", "pasteurizer", "bottler", "spray_dryer", "freezer"):
+        body = {"powered_churn": (150, 100, 60), "freezer": (236, 238, 240)}.get(base, (112, 116, 124))
+        top = 2 if base == "spray_dryer" else 5
+        c.fill(rect(4, top, 12, 13), body)
+        c.fill(rect(2, 13, 14, 15), (70, 72, 80))
+        c.fill(rect(6, top + 2, 10, top + 4), (246, 246, 240))
+    elif base == "aging_cellar":
+        c.fill(rect(2, 2, 14, 15), (104, 68, 40))
+        c.fill(rect(3, 3, 13, 7) | rect(3, 9, 13, 14), (60, 40, 26))
+        c.fill(rect(4, 5, 7, 7) | rect(9, 5, 12, 7) | rect(4, 12, 7, 14), (240, 200, 92))
+    elif base == "milk_crate":
+        c.fill(rect(2, 8, 14, 14), (176, 124, 78))
+        c.fill(rect(2, 10, 14, 11), (60, 120, 200))
+        c.fill({(x, y) for x in (3, 6, 9, 12) for y in (5, 6, 7)}, (246, 246, 240))
+        c.fill({(x, 4) for x in (3, 6, 9, 12)}, (60, 120, 200))
+    elif base == "pasteurized_milk":
+        c.fill(rect(6, 2, 9, 3), (60, 120, 200))
+        c.fill(rect(5, 4, 10, 14), (246, 246, 240))
+        c.fill(rect(5, 9, 10, 10), (60, 120, 200))
+    elif base in ("milk_powder", "whey_powder"):
+        c.fill(rect(3, 4, 12, 14), (214, 190, 140) if base == "milk_powder" else (190, 200, 150))
+        c.fill(rect(4, 2, 11, 4), (160, 130, 90))
+        c.fill(rect(5, 8, 10, 11), (244, 236, 214))
     elif base == "treadmill":
         c.fill(rect(1, 10, 15, 13), (150, 100, 60))
         c.fill(rect(1, 4, 3, 13) | rect(1, 4, 15, 5), (104, 68, 40))

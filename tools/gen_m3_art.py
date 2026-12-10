@@ -63,6 +63,8 @@ SOUNDS = {
     "milking_stall": "wood",
     "shaft": "wood", "gearbox": "wood", "belt_pulley": "wood", "clutch": "metal",
     "water_wheel": "wood", "windmill": "wood", "steam_boiler": "metal", "treadmill": "wood",
+    "powered_churn": "wood", "powered_separator": "metal", "pasteurizer": "metal", "bottler": "metal",
+    "spray_dryer": "metal", "freezer": "metal", "aging_cellar": "wood", "milk_crate": "wood",
 }
 
 

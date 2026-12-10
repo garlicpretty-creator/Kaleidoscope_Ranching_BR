@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_milk_crate_open"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:milk_crate"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:pasteurized_milk",
+      "count": 8
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:pasteurized_milk"
+      }
+    ]
+  }
+}

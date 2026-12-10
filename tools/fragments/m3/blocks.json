@@ -176,5 +176,29 @@
   },
   "kaleidoscope_ranching:treadmill": {
     "sound": "wood"
+  },
+  "kaleidoscope_ranching:powered_churn": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:powered_separator": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:pasteurizer": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:bottler": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:spray_dryer": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:freezer": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:aging_cellar": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:milk_crate": {
+    "sound": "wood"
   }
 }

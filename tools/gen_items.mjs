@@ -56,6 +56,8 @@ const OVERRIDES = {
   sausage_casing: {},
   // 1.1 蛋奶線與起司線
   skim_milk: { stack: 16, ...food(2, 0.3, { drink: true, converts: "minecraft:glass_bottle", always: true }) },
+  // 1.2 M17: 鮮乳 drinks like milk and a little better.
+  pasteurized_milk: { stack: 16, ...food(3, 0.5, { drink: true, converts: "minecraft:glass_bottle", always: true }) },
   vanilla_ice_cream: { stack: 16, ...food(4, 0.4, { always: true }) },
   berry_ice_cream: { stack: 16, ...food(5, 0.5, { always: true }) },
   chocolate_ice_cream: { stack: 16, ...food(5, 0.5, { always: true }) },
@@ -259,6 +261,16 @@ const RECIPES = [
   shaped("water_wheel", ["PPP", "PSP", "PPP"], { P: planks, S: { item: rid("shaft") } }, "water_wheel"),
   shaped("windmill", ["WSW", " T ", "PFP"], { W: { tag: "minecraft:wool" }, S: { item: rid("shaft") }, T: { item: "minecraft:stick" }, P: planks, F: { item: "minecraft:oak_fence" } }, "windmill"),
   shaped("steam_boiler", ["IBI", "ISI", "KFK"], { I: { item: "minecraft:iron_ingot" }, B: { item: "minecraft:bucket" }, S: { item: rid("shaft") }, K: { item: "minecraft:brick" }, F: { item: "minecraft:furnace" } }, "steam_boiler"),
+  // 1.2 M17 乳品廠 (systems/machines.js): each built round a shaft, the powered ones round their hand station.
+  shaped("powered_churn", ["ISI", "IBI"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, B: { item: rid("butter_churn") } }, "powered_churn"),
+  shaped("powered_separator", ["ISI", "ICI"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, C: { item: rid("cream_separator") } }, "powered_separator"),
+  shaped("pasteurizer", ["CSC", "CBC", "IFI"], { C: { item: "minecraft:copper_ingot" }, S: { item: rid("shaft") }, B: { item: "minecraft:bucket" }, I: { item: "minecraft:iron_ingot" }, F: { item: "minecraft:furnace" } }, "pasteurizer"),
+  shaped("bottler", ["GSG", "IPI"], { G: { item: "minecraft:glass_bottle" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, P: { item: "minecraft:piston" } }, "bottler"),
+  shaped("spray_dryer", ["ICI", "ISI", "IFI"], { I: { item: "minecraft:iron_ingot" }, C: { item: "minecraft:copper_ingot" }, S: { item: rid("shaft") }, F: { item: "minecraft:furnace" } }, "spray_dryer"),
+  shaped("freezer", ["ISI", "PBP", "III"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, P: { item: "minecraft:packed_ice" }, B: { item: rid("ice_cream_churn") } }, "freezer"),
+  shaped("aging_cellar", ["PSP", "PRP", "PPP"], { P: planks, S: { item: rid("shaft") }, R: { item: rid("aging_rack") } }, "aging_cellar"),
+  // The crate opens back into its eight bottles.
+  shapeless("milk_crate_open", [{ item: rid("milk_crate") }], "pasteurized_milk", 8),
   shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
   shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 5),
   shapeless("smoked_cheese_slices", [{ item: rid("smoked_cheese_wheel") }], "smoked_cheese_slice", 4),

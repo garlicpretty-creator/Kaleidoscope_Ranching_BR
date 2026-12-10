@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_powered_separator"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "ICI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "C": {
+        "item": "kaleidoscope_ranching:cream_separator"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:powered_separator",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:powered_separator"
+      }
+    ]
+  }
+}

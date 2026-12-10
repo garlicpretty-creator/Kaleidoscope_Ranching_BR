@@ -5219,6 +5219,136 @@ test("M16 power: a shaft placed against a top or bottom face stands upright", ()
   equal(side.permutationToPlace.getState(`${NS}:vertical`), false, "lying");
 });
 
+// --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
+
+const MACH = await import("../../packs/BP/scripts/systems/machines.js");
+const MACH_DATA = await import("../../packs/BP/scripts/data/machines.js");
+/** A water wheel (4 power) at (0, 64, 0) driving `id` at (0, 64, 1), with hoppers above and below it. */
+function plant(id, states = {}) {
+  freshPower();
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  const machine = power(id, P(0, 64, 1), { turn: 0, busy: false, ...states });
+  const above = hopperItems(hopperAt(P(0, 65, 1)));
+  const below = hopperItems(hopperAt(P(0, 63, 1)));
+  POWER.tickSource(wheel);
+  return { wheel, machine, above, below };
+}
+
+test("M17 dairy: every machine is placed by its item, joins power and has its moving part", () => {
+  for (const id of MACH_DATA.MACHINE_IDS) {
+    const item = JSON.parse(readFileSync(new URL(`../../packs/BP/items/r_${id}.json`, import.meta.url), "utf8"))["minecraft:item"];
+    equal(item.components["minecraft:block_placer"]?.block, `${NS}:${id}`, `${id} places its block`);
+    const block = JSON.parse(readFileSync(new URL(`../../packs/BP/blocks/r_${id}.json`, import.meta.url), "utf8"))["minecraft:block"];
+    assert(block.description.states[`${NS}:turn`], `${id} turns`);
+    assert(POWER.isPowerBlock({ typeId: `${NS}:${id}` }), `${id} is on the power network`);
+  }
+  assert(COMPONENTS[`${NS}:machine`] && COMPONENTS[`${NS}:aging_cellar`], "components registered");
+});
+
+test("M17 dairy: the pasteurizer takes four milks from above and puts 鮮乳 below a minute later", () => {
+  const { machine, above, below } = plant("pasteurizer");
+  above.addItem(new ItemStack(`${NS}:cow_milk`, 4));
+  above.addItem(new ItemStack(`${NS}:yak_milk`, 2));
+  MACH.tickMachine(machine);
+  equal(state(machine, "busy"), true, "a batch in it");
+  equal(above.count(`${NS}:cow_milk`), 0, "four milks taken");
+  MACH.tickMachine(machine);
+  equal(below.count(`${NS}:pasteurized_milk`), 0, "half way");
+  MACH.tickMachine(machine);
+  equal(below.count(`${NS}:pasteurized_milk`), 4, "four bottles of 鮮乳 below");
+  equal(above.count(`${NS}:yak_milk`), 0, "the next batch, the two yak milks, loaded");
+});
+
+test("M17 dairy: without power a machine starts nothing; short of power every machine slows by the same share", () => {
+  const { wheel, machine, above } = plant("pasteurizer");
+  __place(overworld, P(0, 63, 0), "minecraft:air");
+  POWER.tickSource(wheel);
+  above.addItem(new ItemStack(`${NS}:cow_milk`, 4));
+  MACH.tickMachine(machine);
+  equal(above.count(`${NS}:cow_milk`), 4, "nothing taken without power");
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  POWER.tickSource(wheel);
+  const dryer = power("spray_dryer", P(0, 64, -1), { turn: 0, busy: false });
+  const dryerAbove = hopperItems(hopperAt(P(0, 65, -1)));
+  dryerAbove.addItem(new ItemStack(`${NS}:skim_milk`, 2));
+  MACH.tickMachine(machine);
+  MACH.tickMachine(dryer);
+  POWER.invalidate();
+  equal(POWER.powerOf(POWER.networkOf(machine)).demand, 7, "3 + 4 asked of 4");
+  equal(POWER.machineSpeed(machine), 4 / 7, "both run at 4/7");
+  MACH.tickMachine(machine);
+  const batch = blockData(machine).batch;
+  assert(Math.abs(batch.progress - 4 / 7) < 1e-9, "a pass moves it 4/7 of the way");
+});
+
+test("M17 dairy: the powered churn makes four butters at once, twice as fast as by hand", () => {
+  const { machine, above, below } = plant("powered_churn");
+  above.addItem(new ItemStack(`${NS}:cow_milk`, 10));
+  MACH.tickMachine(machine);
+  equal(above.count(`${NS}:cow_milk`), 2, "eight milks for four butters");
+  MACH.tickMachine(machine);
+  equal(below.count(`${NS}:butter`), 4, "four butters in one pass");
+});
+
+test("M17 dairy: the spray dryer gives powder and the bottles back; the freezer takes snow for ice", () => {
+  const dry = plant("spray_dryer");
+  dry.above.addItem(new ItemStack(`${NS}:whey`, 4));
+  for (let n = 0; n < 5; n++) MACH.tickMachine(dry.machine);
+  equal(dry.below.count(`${NS}:whey_powder`), 2, "two whey powders");
+  equal(dry.below.count("minecraft:glass_bottle"), 4, "the bottles back");
+  const cold = plant("freezer");
+  cold.above.addItem(new ItemStack(`${NS}:cream`, 2));
+  cold.above.addItem(new ItemStack("minecraft:sugar", 2));
+  cold.above.addItem(new ItemStack("minecraft:snowball", 2));
+  for (let n = 0; n < 3; n++) MACH.tickMachine(cold.machine);
+  equal(cold.below.count(`${NS}:vanilla_ice_cream`), 4, "two batches of vanilla, made with snow");
+});
+
+test("M17 dairy: the bottler crates eight bottles; a crate opens back into them", () => {
+  const { machine, above, below } = plant("bottler");
+  above.addItem(new ItemStack(`${NS}:pasteurized_milk`, 9));
+  MACH.tickMachine(machine);
+  MACH.tickMachine(machine);
+  equal(below.count(`${NS}:milk_crate`), 1, "one crate");
+  equal(above.count(`${NS}:pasteurized_milk`), 1, "one bottle short of the next");
+  const open = JSON.parse(readFileSync(new URL("../../packs/BP/recipes/r_milk_crate_open.json", import.meta.url), "utf8"))["minecraft:recipe_shapeless"];
+  equal(open.result.count, 8, "eight bottles back");
+});
+
+test("M17 dairy: breaking a working machine gives back the inputs of its batch", () => {
+  const { machine, above } = plant("pasteurizer");
+  above.addItem(new ItemStack(`${NS}:goat_milk`, 3));
+  MACH.tickMachine(machine);
+  COMPONENTS[`${NS}:machine`].onPlayerBreak({ block: machine, brokenBlockPermutation: machine.permutation, dimension: overworld });
+  const back = overworld.items.filter((i) => i.item.typeId === `${NS}:goat_milk`).reduce((n, i) => n + i.item.amount, 0);
+  equal(back, 3, "the milk back");
+});
+
+test("M17 dairy: the aging cellar ages eight batches with power, keeps vintage wheels until vintage, smokes beside a campfire", () => {
+  const { machine, above, below } = plant("aging_cellar", { wheels: 0 });
+  const player = __newPlayer(at(0));
+  above.addItem(new ItemStack(`${NS}:fresh_cheese`, 8));
+  above.addItem(new ItemStack(`${NS}:goat_cheese`, 2));
+  MACH.tickCellar(machine);
+  equal(state(machine, "wheels"), 3, "two wheels and a goat cheese on the shelves");
+  const passes = Math.ceil((3 * 24000) / MACH_DATA.PASS_TICKS);
+  for (let n = 0; n < passes; n++) MACH.tickCellar(machine);
+  equal(below.count(`${NS}:aged_goat_cheese`), 1, "the goat cheese, done, goes below");
+  equal(below.count(`${NS}:aged_cheese_wheel`), 0, "the wheels wait to turn vintage");
+  hold(player, "minecraft:wheat", 1);
+  use(COMPONENTS[`${NS}:aging_cellar`], machine, player);
+  __advance(1);
+  refused(player, "a full hand takes nothing");
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  __place(overworld, P(1, 64, 1), "minecraft:campfire", { extinguished: false });
+  use(COMPONENTS[`${NS}:aging_cellar`], machine, player);
+  __advance(1);
+  equal(player.inventory.count(`${NS}:smoked_cheese_wheel`), 2, "taken by hand, smoked over the campfire beside it");
+  equal(state(machine, "wheels"), 0, "the shelves are empty");
+  noText(player, "aging cellar");
+});
+
 // --- Report ---------------------------------------------------------------
 
 const failed = results.filter((result) => !result.ok);

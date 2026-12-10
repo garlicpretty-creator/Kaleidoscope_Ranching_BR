@@ -2,6 +2,9 @@
   "resource_pack_name": "kaleidoscope_ranching",
   "texture_name": "atlas.terrain",
   "texture_data": {
+    "kr_aging_cellar": {
+      "textures": "textures/blocks/ranching/aging_cellar"
+    },
     "kr_aging_rack": {
       "textures": "textures/blocks/ranching/aging_rack"
     },
@@ -10,6 +13,9 @@
     },
     "kr_belt_pulley": {
       "textures": "textures/blocks/ranching/belt_pulley"
+    },
+    "kr_bottler": {
+      "textures": "textures/blocks/ranching/bottler"
     },
     "kr_butcher_rack": {
       "textures": "textures/blocks/ranching/butcher_rack"
@@ -92,6 +98,9 @@
     "kr_food_waste_bin": {
       "textures": "textures/blocks/ranching/food_waste_bin"
     },
+    "kr_freezer": {
+      "textures": "textures/blocks/ranching/freezer"
+    },
     "kr_gearbox": {
       "textures": "textures/blocks/ranching/gearbox"
     },
@@ -116,6 +125,9 @@
     "kr_meat_grinder": {
       "textures": "textures/blocks/ranching/meat_grinder"
     },
+    "kr_milk_crate": {
+      "textures": "textures/blocks/ranching/milk_crate"
+    },
     "kr_milking_rack": {
       "textures": "textures/blocks/ranching/milking_rack"
     },
@@ -130,6 +142,9 @@
     },
     "kr_nursing_trough": {
       "textures": "textures/blocks/ranching/nursing_trough"
+    },
+    "kr_pasteurizer": {
+      "textures": "textures/blocks/ranching/pasteurizer"
     },
     "kr_pasture_post": {
       "textures": "textures/blocks/ranching/pasture_post"
@@ -209,6 +224,12 @@
     "kr_placed_yogurt_berry_drink": {
       "textures": "textures/blocks/ranching/placed_yogurt_berry_drink"
     },
+    "kr_powered_churn": {
+      "textures": "textures/blocks/ranching/powered_churn"
+    },
+    "kr_powered_separator": {
+      "textures": "textures/blocks/ranching/powered_separator"
+    },
     "kr_rug": {
       "textures": "textures/blocks/ranching/rug"
     },
@@ -274,6 +295,9 @@
     },
     "kr_spinning_wheel": {
       "textures": "textures/blocks/ranching/spinning_wheel"
+    },
+    "kr_spray_dryer": {
+      "textures": "textures/blocks/ranching/spray_dryer"
     },
     "kr_steam_boiler": {
       "textures": "textures/blocks/ranching/steam_boiler"

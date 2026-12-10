@@ -19,6 +19,7 @@ import { startM3 } from "./systems/m3.js";
 import { startM4 } from "./systems/m4.js";
 import { startFacilities } from "./systems/facilities.js";
 import { startPower } from "./systems/power.js";
+import { startMachines } from "./systems/machines.js";
 
 connectToCookery();
 startCookeryContent();
@@ -49,3 +50,5 @@ startM4();
 startFacilities();
 // 1.2 M16: power sources, transmission and power networks
 startPower();
+// 1.2 M17: the dairy plant's powered machines (after the power sources, so they tick after them)
+startMachines();
