@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "concentrate_pellets",
+    "metalness_emissive_roughness_subsurface": "concentrate_pellets_mers",
+    "normal": "concentrate_pellets_normal"
+  }
+}

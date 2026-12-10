@@ -225,7 +225,8 @@ export function windmillOutput(block) {
   return Math.max(WINDMILL_BASE, Math.min(WINDMILL_MAX, WINDMILL_BASE + Math.max(0, steps)));
 }
 
-function hasWater(block) {
+/** Water beside the block: still or flowing water, a filled cauldron or water trough. */
+export function hasWater(block) {
   for (const [dx, dy, dz] of FACES) {
     const other = block.offset({ x: dx, y: dy, z: dz });
     if (!other) continue;
@@ -315,10 +316,15 @@ const OUTPUT = {
   treadmill: treadmillOutput,
 };
 
+/** 1.2 M19: a source whose rules live elsewhere (the biogas engine, systems/biogas.js). */
+export function registerSourceOutput(id, fn) {
+  OUTPUT[id] = fn;
+}
+
 /** One clock pass of a source: its output for the coming pass, and its looks. */
 export function tickSource(block) {
   const id = shortId(block.typeId);
-  const given = OUTPUT[id](block);
+  const given = OUTPUT[id]?.(block) ?? 0;
   output.set(blockKeyOf(block), given);
   if (id === "steam_boiler") {
     const net = networkOf(block);

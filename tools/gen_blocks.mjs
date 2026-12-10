@@ -15,7 +15,7 @@ const { PLACED_FOODS } = await load("placedFoods.js");
 const { AUTO_STATIONS, DRYING_LOOKS, DRYING_SLOTS, DRYING_STAGES, STATIONS } = await load("processing.js");
 const { STATION_FRAMES } = await load("stationFrames.js");
 const { GAUGE_STEPS, TURN_FRAMES } = await load("power.js");
-const { AGING_SLOTS, MACHINES, SMOKEHOUSE_SLOTS } = await load("machines.js");
+const { AGING_SLOTS, BIOGAS, MACHINES, SMOKEHOUSE_SLOTS } = await load("machines.js");
 
 const NS = "kaleidoscope_ranching";
 const S = (name) => `${NS}:${name}`;
@@ -198,6 +198,13 @@ const POWER_DEFS = {
     mapColor: "#707480",
     permutations: [{ condition: state("lit"), components: { "minecraft:light_emission": 9 } }],
   }),
+  // 1.2 M19: `lit` while it burns gas from a digester beside it.
+  biogas_engine: powerDef("biogas_engine", {
+    states: { [S("lit")]: [false, true] },
+    bones: { ...turnBones("f"), fire: state("lit") },
+    mapColor: "#5a6a50",
+    permutations: [{ condition: state("lit"), components: { "minecraft:light_emission": 6 } }],
+  }),
   // The animal walks on the slats: only the frame below collides.
   treadmill: powerDef("treadmill", { bones: turnBones("t"), collision: box(-8, 0, -8, 16, 4, 16), selection: box(-8, 0, -8, 16, 14, 16) }),
 };
@@ -238,6 +245,32 @@ const MACHINE_DEFS = {
     hidden: true,
     mapColor: "#5c4434",
     permutations: [{ condition: state("lit"), components: { "minecraft:light_emission": 7 } }],
+  },
+  // 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js, art_src/m4_scripts/blocks_m19.py).
+  // The scraper is low: animals walk over it, piles lie in front of it.
+  manure_scraper: machineDef("manure_scraper", { bones: {}, collision: box(-8, 0, -8, 16, 4, 16), selection: box(-8, 0, -8, 16, 8, 16) }),
+  sprinkler: machineDef("sprinkler", { bones: {}, collision: box(-4, 0, -4, 8, 14, 8) }),
+  // `gas` 0..BIOGAS.gaugeSteps: the dome rises with the gas in the tank (bones dome_<n>).
+  biogas_digester: {
+    component: "biogas_digester",
+    states: { [S("gas")]: Array.from({ length: BIOGAS.gaugeSteps + 1 }, (_, n) => n) },
+    bones: Object.fromEntries(Array.from({ length: BIOGAS.gaugeSteps + 1 }, (_, n) => [`dome_${n}`, `${state("gas")} == ${n}`])),
+    collision: FULL,
+    selection: FULL,
+    seconds: 2,
+    hidden: true,
+    mapColor: "#8c4a3a",
+  },
+  // Pipes join on all six faces: `pipe_<face>` shows the arm toward a pipe, feeder or container.
+  feed_pipe: {
+    component: "feed_pipe",
+    states: Object.fromEntries(["n", "s", "e", "w", "u", "d"].map((f) => [S(`pipe_${f}`), [false, true]])),
+    bones: Object.fromEntries(["n", "s", "e", "w", "u", "d"].map((f) => [`arm_${f}`, state(`pipe_${f}`)])),
+    collision: box(-4, 4, -4, 8, 8, 8),
+    selection: box(-4, 4, -4, 8, 8, 8),
+    seconds: 0.8,
+    hidden: true,
+    mapColor: "#b87333",
   },
   // Set down by its item; crates stand on one another.
   milk_crate: {

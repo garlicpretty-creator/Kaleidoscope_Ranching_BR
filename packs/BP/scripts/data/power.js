@@ -32,7 +32,12 @@ export const SOURCES = {
   steam_boiler: { output: 8 },
   // A fed, watered and cared-for adult tied to it, before dusk.
   treadmill: { output: 2 },
+  // 1.2 M19: gas from a biogas digester beside it, BIOGAS_ENGINE_GAS a pass (systems/biogas.js).
+  biogas_engine: { output: 6 },
 };
+
+/** Gas the biogas engine burns a clock pass while it runs. */
+export const BIOGAS_ENGINE_GAS = 1;
 
 export const WATER_REACH = 2;
 export const WINDMILL_BASE = 2;

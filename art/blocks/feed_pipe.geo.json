@@ -1,0 +1,209 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaleidoscope_ranching.feed_pipe",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3.0,
+        "visible_bounds_height": 3.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "pipe",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                5,
+                -3
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm_n",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                -8
+              ],
+              "size": [
+                4,
+                4,
+                5
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ],
+          "parent": "pipe"
+        },
+        {
+          "name": "arm_s",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                6,
+                3
+              ],
+              "size": [
+                4,
+                4,
+                5
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ],
+          "parent": "pipe"
+        },
+        {
+          "name": "arm_e",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                6,
+                -2
+              ],
+              "size": [
+                5,
+                4,
+                4
+              ],
+              "uv": [
+                42,
+                0
+              ]
+            }
+          ],
+          "parent": "pipe"
+        },
+        {
+          "name": "arm_w",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                6,
+                -2
+              ],
+              "size": [
+                5,
+                4,
+                4
+              ],
+              "uv": [
+                42,
+                0
+              ]
+            }
+          ],
+          "parent": "pipe"
+        },
+        {
+          "name": "arm_u",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                11,
+                -2
+              ],
+              "size": [
+                4,
+                5,
+                4
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            }
+          ],
+          "parent": "pipe"
+        },
+        {
+          "name": "arm_d",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                5,
+                4
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            }
+          ],
+          "parent": "pipe"
+        }
+      ]
+    }
+  ]
+}

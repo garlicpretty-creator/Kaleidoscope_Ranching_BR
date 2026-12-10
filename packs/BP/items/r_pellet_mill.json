@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:pellet_mill",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "kr_pellet_mill",
+      "minecraft:display_name": {
+        "value": "item.kaleidoscope_ranching:pellet_mill.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:block_placer": {
+        "block": "kaleidoscope_ranching:pellet_mill",
+        "replace_block_item": true
+      }
+    }
+  }
+}

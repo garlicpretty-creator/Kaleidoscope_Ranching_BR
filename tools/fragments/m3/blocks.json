@@ -218,5 +218,26 @@
   },
   "kaleidoscope_ranching:egg_sorter": {
     "sound": "metal"
+  },
+  "kaleidoscope_ranching:powered_chaff_cutter": {
+    "sound": "wood"
+  },
+  "kaleidoscope_ranching:pellet_mill": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:feed_pipe": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:manure_scraper": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:biogas_digester": {
+    "sound": "stone"
+  },
+  "kaleidoscope_ranching:biogas_engine": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:sprinkler": {
+    "sound": "metal"
   }
 }

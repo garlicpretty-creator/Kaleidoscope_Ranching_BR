@@ -383,6 +383,15 @@
     "kr_silage": {
       "textures": "textures/items/ranching/silage"
     },
+    "kr_mixed_feed_pellets": {
+      "textures": "textures/items/ranching/mixed_feed_pellets"
+    },
+    "kr_concentrate_pellets": {
+      "textures": "textures/items/ranching/concentrate_pellets"
+    },
+    "kr_calcium_pellets": {
+      "textures": "textures/items/ranching/calcium_pellets"
+    },
     "kr_harness": {
       "textures": "textures/items/ranching/harness"
     },
@@ -562,6 +571,27 @@
     },
     "kr_egg_sorter": {
       "textures": "textures/items/ranching/egg_sorter"
+    },
+    "kr_powered_chaff_cutter": {
+      "textures": "textures/items/ranching/powered_chaff_cutter"
+    },
+    "kr_pellet_mill": {
+      "textures": "textures/items/ranching/pellet_mill"
+    },
+    "kr_feed_pipe": {
+      "textures": "textures/items/ranching/feed_pipe"
+    },
+    "kr_manure_scraper": {
+      "textures": "textures/items/ranching/manure_scraper"
+    },
+    "kr_biogas_digester": {
+      "textures": "textures/items/ranching/biogas_digester"
+    },
+    "kr_biogas_engine": {
+      "textures": "textures/items/ranching/biogas_engine"
+    },
+    "kr_sprinkler": {
+      "textures": "textures/items/ranching/sprinkler"
     },
     "kr_cream_stew": {
       "textures": "textures/items/ranching/cream_stew"

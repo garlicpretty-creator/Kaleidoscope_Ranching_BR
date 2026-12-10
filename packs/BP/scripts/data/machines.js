@@ -57,6 +57,28 @@ export const MACHINES = {
   powered_grinder: { demand: 2, batch: 4, from: "meat_grinder", passes: 1, except: ["grind/sausage"] },
   // 灌腸機: mince and casing straight into raw sausages.
   sausage_filler: { demand: 2, batch: 4, from: "meat_grinder", passes: 1, only: ["grind/sausage"] },
+  // 1.2 M19 飼料廠 (docs/1.2_企劃書.md 四)
+  // 動力鍘草機: the chaff cutter's cuts (a crafting grid by hand), four at a pass.
+  powered_chaff_cutter: {
+    demand: 2,
+    batch: 4,
+    recipes: [
+      { id: "chaff/hay", inputs: [{ item: "minecraft:hay_block", count: 1 }], outputs: [{ item: "forage", count: 12 }], passes: 1 },
+      { id: "chaff/alfalfa", inputs: [{ item: "alfalfa", count: 1 }], outputs: [{ item: "forage", count: 3 }], passes: 1 },
+      { id: "chaff/wheat", inputs: [{ item: "minecraft:wheat", count: 1 }], outputs: [{ item: "forage", count: 2 }], passes: 1 },
+      { id: "chaff/grass", inputs: [{ anyOf: ["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern"], count: 2 }], outputs: [{ item: "forage", count: 1 }], passes: 1 },
+    ],
+  },
+  // 製粒機: three feeds pressed into two pellets, each worth two in a trough.
+  pellet_mill: {
+    demand: 3,
+    batch: 4,
+    recipes: [
+      { id: "pellet/mixed", inputs: [{ item: "mixed_feed", count: 3 }], outputs: [{ item: "mixed_feed_pellets", count: 2 }], passes: 2 },
+      { id: "pellet/concentrate", inputs: [{ item: "concentrate_feed", count: 3 }], outputs: [{ item: "concentrate_pellets", count: 2 }], passes: 2 },
+      { id: "pellet/calcium", inputs: [{ item: "calcium_feed", count: 3 }], outputs: [{ item: "calcium_pellets", count: 2 }], passes: 2 },
+    ],
+  },
 };
 
 /** 自動熟成庫: holds AGING_SLOTS batches of the aging rack's recipes, each aging on its own. */
@@ -85,4 +107,37 @@ export const EGG_CONVEYOR = { demand: 1, reach: 32 };
 export const EGG_SORTER = { demand: 1, perPass: 16 };
 
 /** Every machine block, in the order the guidebook and tests list them. */
-export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter"];
+// --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js) ------------------------------------
+
+/** 輸料管: feed pipes joined face to face, up to `reach` of them, carry feed from any container
+ *  beside the line to every auto feeder under a pipe of it. No power. */
+export const FEED_PIPE = { reach: 16 };
+
+/** 刮糞板: each clock pass with power, scrapes the manure along a straight line in front of it, up
+ *  to `reach` blocks, into the container at the end of the line. */
+export const MANURE_SCRAPER = { demand: 1, reach: 16 };
+
+/** 沼氣池: what goes in, how much gas (passes of the biogas engine) and sludge each makes. Every
+ *  `sludgePerFertilizer` sludge is one fertilizer. It digests `digestPerPass` gas a clock pass. */
+export const BIOGAS = {
+  inputs: {
+    "kaleidoscope_ranching:manure_item": { gas: 4, sludge: 2 },
+    "kaleidoscope_ranching:dried_yak_dung": { gas: 4, sludge: 2 },
+    "kaleidoscope_ranching:food_waste": { gas: 2, sludge: 1 },
+    "kaleidoscope_ranching:whey": { gas: 2, sludge: 1, returns: "minecraft:glass_bottle" },
+  },
+  sludgePerFertilizer: 8,
+  digestPerPass: 2,
+  /** Undigested feedstock (in gas) the tank holds. */
+  rawCapacity: 256,
+  /** Gas stored, ready for the engine. */
+  gasCapacity: 128,
+  /** Steps of the dome gauge (state `gas`). */
+  gaugeSteps: 4,
+};
+
+/** 灑水器: with power and water beside it, once a day waters a square of `radius` round it:
+ *  up to `regrow` bare dirt blocks turn back to grass, and every alfalfa plant grows a stage. */
+export const SPRINKLER = { demand: 1, radius: 4, regrow: 8 };
+
+export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter", "manure_scraper", "sprinkler"];

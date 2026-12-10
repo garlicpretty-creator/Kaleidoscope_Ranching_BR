@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_pellet_mill"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "IMI",
+      "KKK"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "M": {
+        "item": "kaleidoscope_ranching:feed_mixer"
+      },
+      "K": {
+        "item": "minecraft:smooth_stone"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:pellet_mill",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:pellet_mill"
+      }
+    ]
+  }
+}

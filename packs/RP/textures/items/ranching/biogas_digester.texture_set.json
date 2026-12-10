@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "biogas_digester",
+    "metalness_emissive_roughness_subsurface": "biogas_digester_mers",
+    "normal": "biogas_digester_normal"
+  }
+}

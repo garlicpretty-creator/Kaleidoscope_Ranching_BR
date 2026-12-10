@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_biogas_digester"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "KBK",
+      "KCK",
+      "KKK"
+    ],
+    "key": {
+      "K": {
+        "item": "minecraft:bricks"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      },
+      "C": {
+        "item": "kaleidoscope_ranching:compost_bin"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:biogas_digester",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:biogas_digester"
+      }
+    ]
+  }
+}

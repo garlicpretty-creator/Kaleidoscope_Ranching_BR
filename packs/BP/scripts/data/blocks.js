@@ -107,4 +107,12 @@ export const BLOCKS = [
   ["smokehouse", "煙燻房", "Smokehouse", "industry"],
   ["egg_conveyor", "集蛋輸送帶", "Egg Conveyor", "industry"],
   ["egg_sorter", "照蛋機", "Egg Sorter", "industry"],
+  // 1.2 M19 飼料廠、循環與能源 (systems/biogas.js).
+  ["powered_chaff_cutter", "動力鍘草機", "Powered Chaff Cutter", "industry"],
+  ["pellet_mill", "製粒機", "Pellet Mill", "industry"],
+  ["feed_pipe", "輸料管", "Feed Pipe", "industry"],
+  ["manure_scraper", "刮糞板", "Manure Scraper", "industry"],
+  ["biogas_digester", "沼氣池", "Biogas Digester", "industry"],
+  ["biogas_engine", "沼氣機", "Biogas Engine", "power"],
+  ["sprinkler", "灑水器", "Sprinkler", "industry"],
 ].map(([id, zh, en, group, owner = "ranching"]) => ({ id, zh, en, group, owner }));
