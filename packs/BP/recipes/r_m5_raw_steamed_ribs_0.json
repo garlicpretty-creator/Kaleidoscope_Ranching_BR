@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_raw_steamed_ribs_0"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:pork_ribs"
+      },
+      {
+        "item": "kaleidoscope_cookery:rice"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:raw_steamed_ribs",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:raw_steamed_ribs"
+      }
+    ]
+  }
+}

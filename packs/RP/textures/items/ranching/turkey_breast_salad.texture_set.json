@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "turkey_breast_salad",
+    "metalness_emissive_roughness_subsurface": "turkey_breast_salad_mers",
+    "normal": "turkey_breast_salad_normal"
+  }
+}

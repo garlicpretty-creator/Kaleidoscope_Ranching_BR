@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "jerky_fried_rice",
+    "metalness_emissive_roughness_subsurface": "jerky_fried_rice_mers",
+    "normal": "jerky_fried_rice_normal"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "raw_creme_brulee",
+    "metalness_emissive_roughness_subsurface": "raw_creme_brulee_mers",
+    "normal": "raw_creme_brulee_normal"
+  }
+}

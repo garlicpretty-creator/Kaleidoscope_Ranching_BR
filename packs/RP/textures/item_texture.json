@@ -719,6 +719,126 @@
     "kr_braised_rabbit_legs": {
       "textures": "textures/items/ranching/braised_rabbit_legs"
     },
+    "kr_turkey_rice": {
+      "textures": "textures/items/ranching/turkey_rice"
+    },
+    "kr_goose_rice": {
+      "textures": "textures/items/ranching/goose_rice"
+    },
+    "kr_roast_duck_wrap": {
+      "textures": "textures/items/ranching/roast_duck_wrap"
+    },
+    "kr_roast_meat_platter": {
+      "textures": "textures/items/ranching/roast_meat_platter"
+    },
+    "kr_candied_milk_tofu": {
+      "textures": "textures/items/ranching/candied_milk_tofu"
+    },
+    "kr_milk_tofu_eggs": {
+      "textures": "textures/items/ranching/milk_tofu_eggs"
+    },
+    "kr_milk_tofu_tea": {
+      "textures": "textures/items/ranching/milk_tofu_tea"
+    },
+    "kr_jerky_fried_rice": {
+      "textures": "textures/items/ranching/jerky_fried_rice"
+    },
+    "kr_jerky_stew": {
+      "textures": "textures/items/ranching/jerky_stew"
+    },
+    "kr_herder_rations": {
+      "textures": "textures/items/ranching/herder_rations"
+    },
+    "kr_seared_foie_gras": {
+      "textures": "textures/items/ranching/seared_foie_gras"
+    },
+    "kr_foie_gras_risotto": {
+      "textures": "textures/items/ranching/foie_gras_risotto"
+    },
+    "kr_char_siu_bao": {
+      "textures": "textures/items/ranching/char_siu_bao"
+    },
+    "kr_xiaolongbao": {
+      "textures": "textures/items/ranching/xiaolongbao"
+    },
+    "kr_beef_shumai": {
+      "textures": "textures/items/ranching/beef_shumai"
+    },
+    "kr_custard_bun": {
+      "textures": "textures/items/ranching/custard_bun"
+    },
+    "kr_steamed_rice_ribs": {
+      "textures": "textures/items/ranching/steamed_rice_ribs"
+    },
+    "kr_cheesecake": {
+      "textures": "textures/items/ranching/cheesecake"
+    },
+    "kr_creme_brulee": {
+      "textures": "textures/items/ranching/creme_brulee"
+    },
+    "kr_butter_shortbread": {
+      "textures": "textures/items/ranching/butter_shortbread"
+    },
+    "kr_panna_cotta": {
+      "textures": "textures/items/ranching/panna_cotta"
+    },
+    "kr_ice_cream_sundae": {
+      "textures": "textures/items/ranching/ice_cream_sundae"
+    },
+    "kr_hot_cocoa": {
+      "textures": "textures/items/ranching/hot_cocoa"
+    },
+    "kr_spanish_omelette": {
+      "textures": "textures/items/ranching/spanish_omelette"
+    },
+    "kr_empanada": {
+      "textures": "textures/items/ranching/empanada"
+    },
+    "kr_flan": {
+      "textures": "textures/items/ranching/flan"
+    },
+    "kr_dulce_de_leche": {
+      "textures": "textures/items/ranching/dulce_de_leche"
+    },
+    "kr_dulce_de_leche_toast": {
+      "textures": "textures/items/ranching/dulce_de_leche_toast"
+    },
+    "kr_chorizo_potato_stew": {
+      "textures": "textures/items/ranching/chorizo_potato_stew"
+    },
+    "kr_quesadilla": {
+      "textures": "textures/items/ranching/quesadilla"
+    },
+    "kr_paella": {
+      "textures": "textures/items/ranching/paella"
+    },
+    "kr_pork_cutlet": {
+      "textures": "textures/items/ranching/pork_cutlet"
+    },
+    "kr_cheeseburger": {
+      "textures": "textures/items/ranching/cheeseburger"
+    },
+    "kr_mushroom_cream_soup": {
+      "textures": "textures/items/ranching/mushroom_cream_soup"
+    },
+    "kr_beef_stroganoff": {
+      "textures": "textures/items/ranching/beef_stroganoff"
+    },
+    "kr_lard_rice": {
+      "textures": "textures/items/ranching/lard_rice"
+    },
+    "kr_whey_bread": {
+      "textures": "textures/items/ranching/whey_bread"
+    },
+    "kr_quail_egg_salad": {
+      "textures": "textures/items/ranching/quail_egg_salad"
+    },
+    "kr_turkey_breast_salad": {
+      "textures": "textures/items/ranching/turkey_breast_salad"
+    },
+    "kr_alpaca_skewers": {
+      "textures": "textures/items/ranching/alpaca_skewers"
+    },
     "kr_egg_custard": {
       "textures": "textures/items/ranching/egg_custard"
     },
@@ -739,6 +859,42 @@
     },
     "kr_seasoned_lamb_leg": {
       "textures": "textures/items/ranching/seasoned_lamb_leg"
+    },
+    "kr_raw_char_siu_bao": {
+      "textures": "textures/items/ranching/raw_char_siu_bao"
+    },
+    "kr_raw_xiaolongbao": {
+      "textures": "textures/items/ranching/raw_xiaolongbao"
+    },
+    "kr_raw_beef_shumai": {
+      "textures": "textures/items/ranching/raw_beef_shumai"
+    },
+    "kr_raw_custard_bun": {
+      "textures": "textures/items/ranching/raw_custard_bun"
+    },
+    "kr_raw_steamed_ribs": {
+      "textures": "textures/items/ranching/raw_steamed_ribs"
+    },
+    "kr_raw_cheesecake": {
+      "textures": "textures/items/ranching/raw_cheesecake"
+    },
+    "kr_raw_creme_brulee": {
+      "textures": "textures/items/ranching/raw_creme_brulee"
+    },
+    "kr_raw_shortbread": {
+      "textures": "textures/items/ranching/raw_shortbread"
+    },
+    "kr_raw_empanada": {
+      "textures": "textures/items/ranching/raw_empanada"
+    },
+    "kr_raw_flan": {
+      "textures": "textures/items/ranching/raw_flan"
+    },
+    "kr_raw_whey_bread": {
+      "textures": "textures/items/ranching/raw_whey_bread"
+    },
+    "kr_raw_alpaca_skewers": {
+      "textures": "textures/items/ranching/raw_alpaca_skewers"
     }
   }
 }

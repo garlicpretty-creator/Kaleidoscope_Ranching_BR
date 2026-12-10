@@ -12,7 +12,7 @@
 // gives:    handed back with the last portion (the dish's bowl)
 // drink:    drunk rather than eaten (the item's drink animation): the drinking sound
 // shape:    which boxes the block uses (tools/gen_blocks.mjs PLACED_SHAPES): wheel, pizza, pot, lugged,
-//           wok, fondue, claypot, dish, and the drinks' goblet, beaker, crock, mug, bottle, tumbler, saucer_bowl;
+//           wok, fondue, claypot, dish, cake, cazuela, paella, and the drinks' goblet, beaker, crock, mug, bottle, tumbler, saucer_bowl;
 //           every dish and drink has its own model
 //           (tools/gen_blocks.mjs; art_src/m4_scripts/placed_food.py)
 //
@@ -47,6 +47,10 @@ export const PLACED_FOODS = [
   // 1.1 追加: the roast turkey on its platter, six portions; a bone is left
   { item: "roast_turkey", block: "placed_roast_turkey", shape: "roast", portions: 6, eat: 3, gives: "kaleidoscope_ranching:large_bone" },
   shared("truffle_gratin", "dish"),
+  // 1.2 料理擴充: two more stews, and a cheesecake cut into four
+  shared("chorizo_potato_stew", "cazuela"),
+  shared("paella", "paella"),
+  { item: "cheesecake", block: "placed_cheesecake", shape: "cake", portions: PORTIONS, eat: 3 },
   // Drinks put down in their cup, glass or bottle: one serving, drunk in one go for the item's own
   // hunger, and the item's container comes back (tools/test/run.mjs checks both against the item).
   drink("milk_wine", "goblet", 3, { gives: "kaleidoscope_ranching:horn_cup" }),
@@ -55,6 +59,7 @@ export const PLACED_FOODS = [
   drink("yogurt_berry_drink", "bottle", 4, { gives: "minecraft:glass_bottle" }),
   drink("milk_tea", "tumbler", 4, { gives: "minecraft:glass_bottle" }),
   drink("milk_skin_tea", "saucer_bowl", 5, { gives: "minecraft:glass_bottle" }),
+  drink("hot_cocoa", "cocoa_mug", 5, { gives: "minecraft:glass_bottle" }),
   // Yogurt is eaten with a spoon from its crock, as from the hand.
   drink("yogurt", "crock", 4, { drink: false }),
 ];

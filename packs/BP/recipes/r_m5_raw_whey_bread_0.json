@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_raw_whey_bread_0"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:whey"
+      },
+      {
+        "item": "kaleidoscope_cookery:flour"
+      },
+      {
+        "item": "kaleidoscope_cookery:flour"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:raw_whey_bread",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:raw_whey_bread"
+      }
+    ]
+  }
+}

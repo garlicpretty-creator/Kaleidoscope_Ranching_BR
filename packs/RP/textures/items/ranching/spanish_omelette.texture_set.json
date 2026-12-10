@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "spanish_omelette",
+    "metalness_emissive_roughness_subsurface": "spanish_omelette_mers",
+    "normal": "spanish_omelette_normal"
+  }
+}

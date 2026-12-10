@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "placed_cheesecake",
+    "metalness_emissive_roughness_subsurface": "placed_cheesecake_mers",
+    "normal": "placed_cheesecake_normal"
+  }
+}

@@ -74,6 +74,11 @@ const PLACED_SHAPES = {
   claypot: both(-6, 0, -6, 12, 5, 12),
   dish: both(-7, 0, -5, 14, 4, 10),
   roast: both(-6, 0, -5, 12, 5, 10),
+  // 1.2: the cheesecake on its plate
+  cake: both(-6, 0, -6, 12, 6, 12),
+  // 1.2: the stew in a shallow cazuela with ears, the paella in its two-handled pan
+  cazuela: both(-8, 0, -7, 16, 6, 14),
+  paella: both(-8, 0, -7, 16, 3, 14),
   // The fondue's forks stand over the rim of its pot.
   fondue: both(-6, 0, -6, 12, 11, 12),
   // Placed drinks (art_src/m4_scripts/placed_drink.py), each as tall as its model (tools/validate.mjs checks).
@@ -84,12 +89,14 @@ const PLACED_SHAPES = {
   bottle: both(-3, 0, -3, 6, 14, 6),
   tumbler: both(-3, 0, -3, 6, 10, 6),
   saucer_bowl: both(-4, 0, -4, 8, 7, 8),
+  cocoa_mug: both(-4, 0, -4, 9, 9, 8),
 };
 const PLACED_COLORS = {
   cheese_wheel: "#e2b45a", vintage_cheese_wheel: "#c98a3c", smoked_cheese_wheel: "#8a5a32",
   placed_pizza: "#d86a3c", placed_roast_turkey: "#c47838", placed_fondue: "#ac382c", placed_old_duck_soup: "#965c3e", placed_claypot_rice: "#965c3e",
   placed_milk_wine: "#c8a068", placed_yak_milk_wine: "#705038", placed_cream_cocoa: "#683c26", placed_yogurt_berry_drink: "#e27896",
   placed_yogurt: "#849cb6", placed_milk_tea: "#8c402c", placed_milk_skin_tea: "#f4f4ee",
+  placed_chorizo_potato_stew: "#ac382c", placed_paella: "#e2b45a", placed_cheesecake: "#f4e4b0", placed_hot_cocoa: "#683c26",
 };
 
 // 1.1 掛架風乾: the rack packs its 35 mixes of strip stages into `drying` (row) and `drying_mix`

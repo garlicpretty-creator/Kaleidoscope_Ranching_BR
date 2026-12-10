@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "hot_cocoa",
+    "metalness_emissive_roughness_subsurface": "hot_cocoa_mers",
+    "normal": "hot_cocoa_normal"
+  }
+}

@@ -178,6 +178,7 @@
 | `kaleidoscope_ranching:fine_fleece` | 兩份在紡車紡成 2 份絨線 |
 | `kaleidoscope_ranching:hide` | 一張在鞣皮架一天換 1 張皮革 |
 | `kaleidoscope_ranching:tallow` | 和皮革一起在鞣皮架做油鞣皮革；在工作台和木炭、水桶做肥皂 |
+| `kaleidoscope_ranching:cooked_meat` | 任三份在工作台做什錦燒肉拼盤（1.2） |
 
 ## 1.1 新增
 

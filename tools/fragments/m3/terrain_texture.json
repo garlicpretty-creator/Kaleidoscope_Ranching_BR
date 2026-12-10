@@ -140,6 +140,12 @@
     "kr_placed_cheese_gratin": {
       "textures": "textures/blocks/ranching/placed_cheese_gratin"
     },
+    "kr_placed_cheesecake": {
+      "textures": "textures/blocks/ranching/placed_cheesecake"
+    },
+    "kr_placed_chorizo_potato_stew": {
+      "textures": "textures/blocks/ranching/placed_chorizo_potato_stew"
+    },
     "kr_placed_claypot_rice": {
       "textures": "textures/blocks/ranching/placed_claypot_rice"
     },
@@ -151,6 +157,9 @@
     },
     "kr_placed_goose_stew": {
       "textures": "textures/blocks/ranching/placed_goose_stew"
+    },
+    "kr_placed_hot_cocoa": {
+      "textures": "textures/blocks/ranching/placed_hot_cocoa"
     },
     "kr_placed_lion_head_meatballs": {
       "textures": "textures/blocks/ranching/placed_lion_head_meatballs"
@@ -166,6 +175,9 @@
     },
     "kr_placed_old_duck_soup": {
       "textures": "textures/blocks/ranching/placed_old_duck_soup"
+    },
+    "kr_placed_paella": {
+      "textures": "textures/blocks/ranching/placed_paella"
     },
     "kr_placed_pizza": {
       "textures": "textures/blocks/ranching/placed_pizza"

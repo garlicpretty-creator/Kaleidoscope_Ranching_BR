@@ -216,7 +216,32 @@ def milk_skin_tea():
     m.save()
 
 
+MUG_RED, MUG_RED_DK, MUG_WHITE, CINNAMON = (178, 42, 40), (130, 28, 28), (244, 240, 230), (136, 76, 40)
+
+
+def hot_cocoa():
+    """1.2: a red stoneware mug with a white band and a white inside, on its saucer, hot cocoa near
+    the rim under a skin of milk foam, two marshmallows and a cinnamon stick leaning on the rim."""
+    m = Model("placed_hot_cocoa")
+    c = ceramic(MUG_RED, MUG_RED_DK, band=MUG_WHITE, band_at=(5,))
+    m.bone("cup")
+    m.box("cup", [-4, 0, -4], [8, 1, 8], ceramic(MUG_WHITE, (214, 210, 200)))  # the saucer
+    m.box("cup", [-3, 1, -3], [6, 1, 6], c)
+    ring(m, "cup", -3, 3, -3, 3, 2, 8, c)
+    m.box("cup", [3, 3, -1], [2, 1, 2], c)  # the handle
+    m.box("cup", [4, 4, -1], [1, 2, 2], c)
+    m.box("cup", [3, 6, -1], [2, 1, 2], c)
+    m.bone("piece_1", "cup")
+    m.box("piece_1", [-2, 2, -2], [4, 5, 4], plain(COCOA))
+    m.box("piece_1", [-2, 7, -2], [4, 0.5, 4], surface(mix(COCOA, (255, 240, 220), 0.12), DUST, 5, 30))
+    m.box("piece_1", [-2, 7, -1], [2, 1.5, 2], plain((252, 250, 246), (228, 222, 214)))  # marshmallows
+    m.box("piece_1", [0, 7, 0], [1.5, 1, 1.5], plain((252, 236, 240), (230, 210, 214)))
+    m.box("piece_1", [1, 7, -2], [1, 2, 1], plain(CINNAMON, mix(CINNAMON, (0, 0, 0), 0.3)))  # cinnamon stick
+    m.save()
+
+
 def main():
+    hot_cocoa()
     milk_wine()
     yak_milk_wine()
     cream_cocoa()

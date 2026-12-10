@@ -7,11 +7,12 @@
 //   kaleidoscope_ranching:fine_fleece  two spin into fine yarn
 //   kaleidoscope_ranching:hide         tans into leather (tanning rack)
 //   kaleidoscope_ranching:tallow       oils leather (tanning rack) and makes soap
+//   kaleidoscope_ranching:cooked_meat  any three make a Roast Meat Platter (1.2)
 //
 // TAGGED lists Ranching's own items with each tag (tools/gen_items.mjs writes the
 // tags into their item files); core/tags.js adds other add-ons' items at runtime.
 
-export const TAG_NAMES = ["offal", "mince", "fleece", "fine_fleece", "hide", "tallow"];
+export const TAG_NAMES = ["offal", "mince", "fleece", "fine_fleece", "hide", "tallow", "cooked_meat"];
 
 export const TAGGED = {
   offal: ["pork_liver", "pig_intestine", "chicken_gizzard", "duck_blood", "goose_liver", "beef_tripe", "cleaned_intestine", "cleaned_tripe"],
@@ -20,6 +21,7 @@ export const TAGGED = {
   fine_fleece: ["goat_cashmere", "rabbit_fur", "alpaca_wool"],
   hide: ["raw_hide", "pig_skin", "alpaca_hide"],
   tallow: ["beef_tallow", "mutton_tallow"],
+  cooked_meat: ["cooked_buffalo_meat", "cooked_yak_meat", "cooked_duck_meat", "cooked_goose_meat", "cooked_quail_meat", "cooked_turkey_meat", "cooked_alpaca_meat"],
 };
 
 export const tagId = (name) => `kaleidoscope_ranching:${name}`;

@@ -51,6 +51,10 @@ export const BLOCKS = [
   ["placed_yogurt_berry_drink", "優格莓果飲", "Yogurt Berry Drink", "processing"],
   ["placed_yogurt", "優格", "Yogurt", "processing"],
   ["placed_milk_tea", "奶茶", "Milk Tea", "processing"],
+  ["placed_chorizo_potato_stew", "番茄臘腸燉馬鈴薯", "Sausage and Potato Stew", "processing"],
+  ["placed_paella", "臘腸雞肉燉飯", "Paella", "processing"],
+  ["placed_cheesecake", "起司蛋糕", "Cheesecake", "processing"],
+  ["placed_hot_cocoa", "熱可可牛奶", "Hot Cocoa", "processing"],
   ["placed_milk_skin_tea", "奶皮子奶茶", "Milk Skin Tea", "processing"],
   ["pickling_vat", "醃製缸", "Pickling Vat", "processing"],
   // 1.1 肉類線: cranked, one mince per use (data/processing.js).

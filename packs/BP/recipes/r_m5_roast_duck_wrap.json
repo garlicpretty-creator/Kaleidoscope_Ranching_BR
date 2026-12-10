@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_roast_duck_wrap"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:cooked_duck_meat"
+      },
+      {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:roast_duck_wrap",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:roast_duck_wrap"
+      }
+    ]
+  }
+}

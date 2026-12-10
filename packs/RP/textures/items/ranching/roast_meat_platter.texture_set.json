@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "roast_meat_platter",
+    "metalness_emissive_roughness_subsurface": "roast_meat_platter_mers",
+    "normal": "roast_meat_platter_normal"
+  }
+}

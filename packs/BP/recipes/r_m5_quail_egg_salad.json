@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m5_quail_egg_salad"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "kaleidoscope_ranching:quail_egg"
+      },
+      {
+        "item": "kaleidoscope_ranching:quail_egg"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      },
+      {
+        "item": "kaleidoscope_ranching:yogurt"
+      },
+      {
+        "item": "minecraft:bowl"
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:quail_egg_salad",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:quail_egg_salad"
+      }
+    ]
+  }
+}

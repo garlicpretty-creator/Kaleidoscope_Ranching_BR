@@ -156,6 +156,8 @@ const OTHER_NAMES = {
   "minecraft:carrot": ["胡蘿蔔", "Carrot"],
   "minecraft:beetroot": ["甜菜根", "Beetroot"],
   "minecraft:sugar": ["糖", "Sugar"],
+  "minecraft:brown_mushroom": ["棕色蘑菇", "Brown Mushroom"],
+  "minecraft:red_mushroom": ["紅色蘑菇", "Red Mushroom"],
   "kaleidoscope_cookery:red_chili": ["紅辣椒", "Red Chili"],
   "kaleidoscope_cookery:green_chili": ["青辣椒", "Green Chili"],
 };
@@ -1181,6 +1183,55 @@ export const GUIDE_TEXT = {
   raw_truffle_gratin: [
     ["工作台：松露、乳酪塊、馬鈴薯、碗。", "Crafting table: truffle, cheese slice, potato and a bowl."],
     ["放進熔爐或煙燻爐烤成松露乳酪焗烤。", "Bakes into Truffle Cheese Gratin in a furnace or smoker."],
+  ],
+  // 1.2 料理擴充
+  raw_char_siu_bao: [
+    ["工作台：五花肉、糖、生麵團（廚房）。", "Crafting table: pork belly, sugar and raw dough (Cookery)."],
+    ["放進廚房的蒸籠蒸成叉燒包。", "Steam it in Cookery's steamer into Char Siu Bao."],
+  ],
+  raw_xiaolongbao: [
+    ["工作台：豬絞肉、大骨（熬成湯凍）、生麵團（廚房）。", "Crafting table: pork mince, a large bone (for the jellied stock) and raw dough (Cookery)."],
+    ["放進廚房的蒸籠蒸成鮮肉小籠包。", "Steam it in Cookery's steamer into Soup Dumplings."],
+  ],
+  raw_beef_shumai: [
+    ["工作台：牛絞肉、生麵團（廚房）。", "Crafting table: beef mince and raw dough (Cookery)."],
+    ["放進廚房的蒸籠蒸成牛肉燒賣。", "Steam it in Cookery's steamer into Beef Shumai."],
+  ],
+  raw_custard_bun: [
+    ["工作台：鹹鴨蛋、奶油、糖、生麵團（廚房）。", "Crafting table: salted duck egg, butter, sugar and raw dough (Cookery)."],
+    ["放進廚房的蒸籠蒸成流沙包。", "Steam it in Cookery's steamer into Salted Egg Custard Bun."],
+  ],
+  raw_steamed_ribs: [
+    ["工作台：排骨、米（廚房）。", "Crafting table: pork ribs and rice (Cookery)."],
+    ["放進廚房的蒸籠蒸成粉蒸排骨。", "Steam it in Cookery's steamer into Steamed Ribs in Rice Powder."],
+  ],
+  raw_cheesecake: [
+    ["工作台：瑞可塔或新鮮乳酪、雞蛋、糖、生麵團（廚房）。", "Crafting table: ricotta or fresh cheese, an egg, sugar and raw dough (Cookery)."],
+    ["放進熔爐或煙燻爐烤成起司蛋糕。", "Bakes into Cheesecake in a furnace or smoker."],
+  ],
+  raw_creme_brulee: [
+    ["工作台：卡士達醬、糖、碗。", "Crafting table: custard, sugar and a bowl."],
+    ["放進熔爐或煙燻爐烤成烤布蕾。", "Bakes into Crème Brûlée in a furnace or smoker."],
+  ],
+  raw_shortbread: [
+    ["工作台：奶油、麵粉（廚房）、糖。", "Crafting table: butter, flour (Cookery) and sugar."],
+    ["放進熔爐或煙燻爐烤成奶油酥餅。", "Bakes into Butter Shortbread in a furnace or smoker."],
+  ],
+  raw_empanada: [
+    ["工作台：牛絞肉、生麵團與番茄（廚房）。", "Crafting table: beef mince, raw dough and a tomato (Cookery)."],
+    ["放進熔爐或煙燻爐烤成肉餡餡餅。", "Bakes into Empanada in a furnace or smoker."],
+  ],
+  raw_flan: [
+    ["工作台：雞蛋、煉乳、糖。", "Crafting table: an egg, condensed milk and sugar."],
+    ["放進廚房的蒸籠蒸成焦糖布丁。", "Steam it in Cookery's steamer into Flan."],
+  ],
+  raw_whey_bread: [
+    ["工作台：乳清、2 份麵粉（廚房）。", "Crafting table: whey and 2 flour (Cookery)."],
+    ["放進熔爐或煙燻爐烤成乳清麵包。", "Bakes into Whey Bread in a furnace or smoker."],
+  ],
+  raw_alpaca_skewers: [
+    ["工作台：2 份生羊駝肉、木棍。", "Crafting table: 2 raw alpaca meat and a stick."],
+    ["放進熔爐或煙燻爐烤成羊駝肉串燒。", "Bakes into Alpaca Skewers in a furnace or smoker."],
   ],
 };
 
