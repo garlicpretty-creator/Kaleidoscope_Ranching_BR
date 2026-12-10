@@ -358,6 +358,14 @@ function noteTurning(block) {
   else turning.delete(key);
 }
 
+/** A machine's own moving part turns while it works with power (systems/machines.js). */
+export function machineTurning(block, working) {
+  const key = blockKeyOf(block);
+  const speed = working ? turnSpeed(networkOf(block)) : 0;
+  if (speed > 0) turning.set(key, speed);
+  else turning.delete(key);
+}
+
 /** Right after a change: the networks around `location` start or stop turning at once, not next pass. */
 export function refreshAround(dimension, location) {
   const done = new Set();

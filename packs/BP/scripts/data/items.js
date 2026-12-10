@@ -148,6 +148,10 @@ const OFFAL_LINE = [
 // 1.1 蛋奶線 (企劃書 1.1 三、蛋奶線).
 const DAIRY_LINE = [
   ["skim_milk", "脫脂奶", "Skim Milk", "dairy"],
+  // 1.2 M17 乳品廠: from the pasteurizer and the spray dryer (data/machines.js).
+  ["pasteurized_milk", "鮮乳", "Fresh Milk", "dairy"],
+  ["milk_powder", "奶粉", "Milk Powder", "dairy"],
+  ["whey_powder", "乳清粉", "Whey Powder", "byproduct"],
   ["vanilla_ice_cream", "香草冰淇淋", "Vanilla Ice Cream", "dairy"],
   ["berry_ice_cream", "莓果冰淇淋", "Berry Ice Cream", "dairy"],
   ["chocolate_ice_cream", "可可冰淇淋", "Chocolate Ice Cream", "dairy"],
@@ -303,6 +307,15 @@ const FACILITIES = [
   ["gearbox", "齒輪箱", "Gearbox", "facility"],
   ["belt_pulley", "皮帶輪", "Belt Pulley", "facility"],
   ["clutch", "離合器", "Clutch", "facility"],
+  // 1.2 M17 乳品廠 (systems/machines.js)
+  ["powered_churn", "動力攪乳機", "Powered Churn", "facility"],
+  ["powered_separator", "動力分離機", "Powered Separator", "facility"],
+  ["pasteurizer", "巴氏殺菌槽", "Pasteurizer", "facility"],
+  ["bottler", "裝瓶機", "Bottler", "facility"],
+  ["spray_dryer", "噴霧乾燥塔", "Spray Dryer", "facility"],
+  ["freezer", "冷凍機", "Freezer", "facility"],
+  ["aging_cellar", "自動熟成庫", "Aging Cellar", "facility"],
+  ["milk_crate", "整箱鮮乳", "Crate of Fresh Milk", "facility"],
 ];
 
 export const ITEMS = [

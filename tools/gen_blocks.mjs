@@ -15,6 +15,7 @@ const { PLACED_FOODS } = await load("placedFoods.js");
 const { AUTO_STATIONS, DRYING_LOOKS, DRYING_SLOTS, DRYING_STAGES, STATIONS } = await load("processing.js");
 const { STATION_FRAMES } = await load("stationFrames.js");
 const { GAUGE_STEPS, TURN_FRAMES } = await load("power.js");
+const { AGING_SLOTS, MACHINES } = await load("machines.js");
 
 const NS = "kaleidoscope_ranching";
 const S = (name) => `${NS}:${name}`;
@@ -199,6 +200,34 @@ const POWER_DEFS = {
   }),
   // The animal walks on the slats: only the frame below collides.
   treadmill: powerDef("treadmill", { bones: turnBones("t"), collision: box(-8, 0, -8, 16, 4, 16), selection: box(-8, 0, -8, 16, 14, 16) }),
+};
+
+// 1.2 M17 乳品廠 (systems/machines.js, art_src/m4_scripts/blocks_m17.py): `busy` shows a batch in the
+// machine (bone busy), `turn` steps its moving part (m_0..3) while it works with power.
+const machineDef = (id, extra = {}) => powerDef(id, {
+  ...extra,
+  states: { [S("busy")]: [false, true], ...(extra.states ?? {}) },
+  bones: { ...turnBones("m"), ...(extra.bones ?? { busy: state("busy") }) },
+});
+const MACHINE_DEFS = {
+  ...Object.fromEntries(Object.keys(MACHINES).map((id) => [id, { ...machineDef(id), component: "machine" }])),
+  // `wheels` 0..AGING_SLOTS: the batches on its shelves.
+  aging_cellar: machineDef("aging_cellar", {
+    states: { [S("wheels")]: Array.from({ length: AGING_SLOTS + 1 }, (_, n) => n) },
+    bones: Object.fromEntries(Array.from({ length: AGING_SLOTS }, (_, n) => [`wheel_${n + 1}`, `${state("wheels")} >= ${n + 1}`])),
+  }),
+  powered_churn: { ...machineDef("powered_churn", { collision: box(-7, 0, -7, 14, 14, 14) }), component: "machine" },
+  bottler: { ...machineDef("bottler", { collision: box(-8, 0, -4, 16, 14, 8) }), component: "machine" },
+  freezer: { ...machineDef("freezer", { collision: box(-7, 0, -6, 14, 11, 12) }), component: "machine" },
+  // Set down by its item; crates stand on one another.
+  milk_crate: {
+    states: {},
+    bones: {},
+    collision: box(-7, 0, -6, 14, 10, 12),
+    selection: box(-7, 0, -6, 14, 10, 12),
+    seconds: 0.8,
+    hidden: true,
+  },
 };
 
 const DEFS = {
@@ -408,6 +437,7 @@ const DEFS = {
     hidden: true,
   },
   ...POWER_DEFS,
+  ...MACHINE_DEFS,
   ...Object.fromEntries(AUTO_STATIONS.map((id) => [id, stationDef("auto_station", id)])),
   ...Object.fromEntries(STATIONS.map((id) => [id, stationDef("station", id)])),
 };

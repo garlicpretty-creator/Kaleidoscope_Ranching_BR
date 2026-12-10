@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "milk_powder",
+    "metalness_emissive_roughness_subsurface": "milk_powder_mers",
+    "normal": "milk_powder_normal"
+  }
+}

@@ -42,6 +42,7 @@ export const GUIDE_CATEGORIES = [
   { id: "facilities_husbandry", parent: "facilities", blocks: ["husbandry"], zh: "飼養與管理", en: "Husbandry", icon: "trough" },
   { id: "facilities_processing", parent: "facilities", blocks: ["processing"], zh: "加工", en: "Processing", icon: "butter_churn" },
   { id: "facilities_power", parent: "facilities", blocks: ["power"], zh: "動力", en: "Power", icon: "water_wheel" },
+  { id: "facilities_industry", parent: "facilities", blocks: ["industry"], zh: "工廠機器", en: "Factory Machines", icon: "pasteurizer" },
   { id: "facilities_decoration", parent: "facilities", blocks: ["decoration"], zh: "裝飾", en: "Decoration", icon: "rug" },
   { id: "meat_raw", parent: "meat", items: ["meat"], zh: "生肉與熟肉", en: "Raw and Cooked Meat", icon: "duck_meat" },
   { id: "meat_cuts", parent: "meat", items: ["cut"], zh: "部位肉", en: "Cuts", icon: "beef_brisket" },
@@ -546,6 +547,42 @@ export const GUIDE_TEXT = {
   clutch: [
     ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）就斷開，兩邊各自成網路。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it, and each side becomes a network of its own."],
     ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
+  ],
+  // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
+  powered_churn: [
+    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，比手工快一倍，成品放進下方容器。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time and twice as fast, into the container below."],
+    ["所有機器都一樣：沒有動力就不開工；網路不夠力時變慢。打掉時，沒做完的原料、做好的成品會掉出來。", "Like every machine: without power it starts nothing, and it slows when the network is short. Broken, it drops the ingredients of an unfinished batch or the finished goods."],
+  ],
+  powered_separator: [
+    ["耗 2 轉。一次分離 4 份奶，出鮮奶油與脫脂奶，時間和奶油分離器一樣。", "Uses 2 power. It separates four milks at a time into cream and skim milk, in the cream separator's time."],
+  ],
+  pasteurizer: [
+    ["耗 3 轉。任何奶都能殺菌成鮮乳，一次 4 瓶，1 分鐘。", "Uses 3 power. It pasteurizes any milk into fresh milk, four bottles a minute."],
+  ],
+  bottler: [
+    ["耗 1 轉。把 8 瓶鮮乳裝成一箱整箱鮮乳。", "Uses 1 power. It packs 8 bottles of fresh milk into a crate."],
+  ],
+  spray_dryer: [
+    ["耗 4 轉。2 瓶脫脂奶噴成 1 份奶粉，2 瓶乳清噴成 1 份乳清粉，玻璃瓶還回下方容器。一次 4 份，2 分鐘。", "Uses 4 power. Two skim milks make a milk powder and two wheys a whey powder, the bottles coming back below. Four at a time, two minutes."],
+  ],
+  freezer: [
+    ["耗 3 轉。不必手搖就做冰淇淋桶的冰淇淋，一次 4 份，1 分鐘。冰可以用浮冰、雪球或雪塊代替。", "Uses 3 power. It makes the ice cream churn's ice creams without cranking, four at a time in a minute. Packed ice, snowballs or snow blocks do for ice."],
+  ],
+  aging_cellar: [
+    ["耗 1 轉。從上方容器放進熟成架的東西，最多 8 份，各自熟成；有動力時才算時間。", "Uses 1 power. It takes what the aging rack ages from the container above, up to 8 batches each aging on its own; time only counts while it has power."],
+    ["能變陳年的乳酪輪會放到陳年才送到下方容器；旁邊有點著的營火就出煙燻乳酪輪。空手點它，把已經熟成的全部拿出來。", "A wheel that can turn vintage stays until it has, then goes to the container below; with a lit campfire beside the cellar it comes out smoked. Use it with an empty hand to take out everything already aged."],
+  ],
+  milk_crate: [
+    ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],
+  ],
+  pasteurized_milk: [
+    ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。可以用來餵奶瓶，也能裝箱。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It works in the nursing bottle, and the bottler crates it."],
+  ],
+  milk_powder: [
+    ["噴霧乾燥塔做的，放進飼料槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
+  ],
+  whey_powder: [
+    ["噴霧乾燥塔做的，放進飼料槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
   ],
   drive_belt: [
     ["用油鞣皮革做的，連起兩個皮帶輪。", "Made from oiled leather; links two belt pulleys."],

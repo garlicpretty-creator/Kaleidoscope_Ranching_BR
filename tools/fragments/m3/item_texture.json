@@ -263,6 +263,15 @@
     "kr_skim_milk": {
       "textures": "textures/items/ranching/skim_milk"
     },
+    "kr_pasteurized_milk": {
+      "textures": "textures/items/ranching/pasteurized_milk"
+    },
+    "kr_milk_powder": {
+      "textures": "textures/items/ranching/milk_powder"
+    },
+    "kr_whey_powder": {
+      "textures": "textures/items/ranching/whey_powder"
+    },
     "kr_vanilla_ice_cream": {
       "textures": "textures/items/ranching/vanilla_ice_cream"
     },
@@ -511,6 +520,30 @@
     },
     "kr_clutch": {
       "textures": "textures/items/ranching/clutch"
+    },
+    "kr_powered_churn": {
+      "textures": "textures/items/ranching/powered_churn"
+    },
+    "kr_powered_separator": {
+      "textures": "textures/items/ranching/powered_separator"
+    },
+    "kr_pasteurizer": {
+      "textures": "textures/items/ranching/pasteurizer"
+    },
+    "kr_bottler": {
+      "textures": "textures/items/ranching/bottler"
+    },
+    "kr_spray_dryer": {
+      "textures": "textures/items/ranching/spray_dryer"
+    },
+    "kr_freezer": {
+      "textures": "textures/items/ranching/freezer"
+    },
+    "kr_aging_cellar": {
+      "textures": "textures/items/ranching/aging_cellar"
+    },
+    "kr_milk_crate": {
+      "textures": "textures/items/ranching/milk_crate"
     },
     "kr_cream_stew": {
       "textures": "textures/items/ranching/cream_stew"

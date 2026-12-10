@@ -1,0 +1,64 @@
+// 1.2 工業更新 M17 乳品廠 (docs/1.2_企劃書.md 二): powered machines (systems/machines.js).
+//
+// Every machine is one block on a power network (systems/power.js): it takes a recipe's inputs
+// from the container above, works for `passes` ranch-clock passes (30 seconds each) at full speed,
+// and puts the outputs into the container below. A network short of power slows it by the same
+// share as every other machine on it (machineSpeed); without power it does not start a batch.
+//
+// - demand:  power (轉) it asks for while it works.
+// - batch:   how many times over it runs one recipe at once (4 portions, 8 bottles to a crate).
+// - from:    a hand station whose recipes it runs (data/processing.js, and recipes other add-ons
+//            registered for that station); `speed` times faster than the station by hand.
+// - recipes: recipes of its own, as in data/processing.js with `passes` in place of `ticks`.
+// - swap:    inputs it takes in place of another (the freezer takes snow for ice).
+//
+// Plain data: no @minecraft imports (scripts/ARCHITECTURE.md).
+
+const ANY_MILK = ["cow_milk", "goat_milk", "buffalo_milk", "yak_milk"];
+
+export const MACHINES = {
+  // 動力攪乳機: the butter churn's recipes, four at once, twice as fast.
+  powered_churn: { demand: 2, batch: 4, from: "butter_churn", speed: 2 },
+  // 動力分離機: the cream separator's, four at once.
+  powered_separator: { demand: 2, batch: 4, from: "cream_separator", speed: 1 },
+  // 巴氏殺菌槽: any milk becomes 鮮乳.
+  pasteurizer: {
+    demand: 3,
+    batch: 4,
+    recipes: [{ id: "pasteurize/milk", inputs: [{ anyOf: ANY_MILK, count: 1 }], outputs: [{ item: "pasteurized_milk", count: 1 }], passes: 2 }],
+  },
+  // 裝瓶機: eight bottles of 鮮乳 into a crate.
+  bottler: {
+    demand: 1,
+    batch: 1,
+    recipes: [{ id: "bottle/milk_crate", inputs: [{ item: "pasteurized_milk", count: 8 }], outputs: [{ item: "milk_crate", count: 1 }], passes: 1 }],
+  },
+  // 噴霧乾燥塔: skim milk into milk powder, whey into whey powder; the bottles come back.
+  spray_dryer: {
+    demand: 4,
+    batch: 4,
+    recipes: [
+      { id: "dry/milk_powder", inputs: [{ item: "skim_milk", count: 2 }], outputs: [{ item: "milk_powder", count: 1 }, { item: "minecraft:glass_bottle", count: 2 }], passes: 4 },
+      { id: "dry/whey_powder", inputs: [{ item: "whey", count: 2 }], outputs: [{ item: "whey_powder", count: 1 }, { item: "minecraft:glass_bottle", count: 2 }], passes: 4 },
+    ],
+  },
+  // 冷凍機: the ice cream churn's recipes without the crank; snow or packed ice does for ice.
+  freezer: {
+    demand: 3,
+    batch: 4,
+    from: "ice_cream_churn",
+    speed: 1,
+    passes: 2,
+    swap: { "minecraft:ice": ["minecraft:ice", "minecraft:packed_ice", "minecraft:snowball", "minecraft:snow"] },
+  },
+};
+
+/** 自動熟成庫: holds AGING_SLOTS batches of the aging rack's recipes, each aging on its own. */
+export const AGING_CELLAR = { demand: 1, from: "aging_rack" };
+export const AGING_SLOTS = 8;
+
+/** Ticks one clock pass stands for (core/clock.js CLOCK_INTERVAL). */
+export const PASS_TICKS = 600;
+
+/** Every machine block, in the order the guidebook and tests list them. */
+export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar"];

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_freezer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "PBP",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      "P": {
+        "item": "minecraft:packed_ice"
+      },
+      "B": {
+        "item": "kaleidoscope_ranching:ice_cream_churn"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:freezer",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:freezer"
+      }
+    ]
+  }
+}

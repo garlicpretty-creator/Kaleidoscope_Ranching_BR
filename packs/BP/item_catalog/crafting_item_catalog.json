@@ -55,7 +55,15 @@
               "kaleidoscope_ranching:shaft",
               "kaleidoscope_ranching:gearbox",
               "kaleidoscope_ranching:belt_pulley",
-              "kaleidoscope_ranching:clutch"
+              "kaleidoscope_ranching:clutch",
+              "kaleidoscope_ranching:powered_churn",
+              "kaleidoscope_ranching:powered_separator",
+              "kaleidoscope_ranching:pasteurizer",
+              "kaleidoscope_ranching:bottler",
+              "kaleidoscope_ranching:spray_dryer",
+              "kaleidoscope_ranching:freezer",
+              "kaleidoscope_ranching:aging_cellar",
+              "kaleidoscope_ranching:milk_crate"
             ]
           },
           {
@@ -123,6 +131,8 @@
               "kaleidoscope_ranching:cheese_slice",
               "kaleidoscope_ranching:foie_gras_pate",
               "kaleidoscope_ranching:skim_milk",
+              "kaleidoscope_ranching:pasteurized_milk",
+              "kaleidoscope_ranching:milk_powder",
               "kaleidoscope_ranching:vanilla_ice_cream",
               "kaleidoscope_ranching:berry_ice_cream",
               "kaleidoscope_ranching:chocolate_ice_cream",
@@ -246,6 +256,7 @@
               "kaleidoscope_ranching:whey",
               "kaleidoscope_ranching:food_waste",
               "kaleidoscope_ranching:sausage_casing",
+              "kaleidoscope_ranching:whey_powder",
               "kaleidoscope_ranching:truffle",
               "kaleidoscope_ranching:goat_cashmere",
               "kaleidoscope_ranching:rabbit_fur",

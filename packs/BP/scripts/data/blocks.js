@@ -90,4 +90,14 @@ export const BLOCKS = [
   ["gearbox", "齒輪箱", "Gearbox", "power"],
   ["belt_pulley", "皮帶輪", "Belt Pulley", "power"],
   ["clutch", "離合器", "Clutch", "power"],
+  // 1.2 M17 乳品廠 (systems/machines.js, data/machines.js): powered machines, placed by their items.
+  ["powered_churn", "動力攪乳機", "Powered Churn", "industry"],
+  ["powered_separator", "動力分離機", "Powered Separator", "industry"],
+  ["pasteurizer", "巴氏殺菌槽", "Pasteurizer", "industry"],
+  ["bottler", "裝瓶機", "Bottler", "industry"],
+  ["spray_dryer", "噴霧乾燥塔", "Spray Dryer", "industry"],
+  ["freezer", "冷凍機", "Freezer", "industry"],
+  ["aging_cellar", "自動熟成庫", "Aging Cellar", "industry"],
+  // Eight bottles of 鮮乳 from the bottler, set down as decoration.
+  ["milk_crate", "整箱鮮乳", "Crate of Fresh Milk", "decoration"],
 ].map(([id, zh, en, group, owner = "ranching"]) => ({ id, zh, en, group, owner }));

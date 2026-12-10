@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "powered_churn",
+    "metalness_emissive_roughness_subsurface": "powered_churn_mers",
+    "normal": "powered_churn_normal"
+  }
+}

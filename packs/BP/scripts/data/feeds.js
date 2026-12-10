@@ -55,6 +55,9 @@ export const FEEDS = {
   // trough as mixed feed, so pigs and cattle drink it.
   "kaleidoscope_ranching:whey": { kind: KIND.MIXED, units: 2 },
   "kaleidoscope_ranching:concentrate_feed": { kind: KIND.CONCENTRATE, units: 1 },
+  // 1.2 M17 乳品廠: the spray dryer's powders keep, and fill a trough as concentrate.
+  "kaleidoscope_ranching:milk_powder": { kind: KIND.CONCENTRATE, units: 2 },
+  "kaleidoscope_ranching:whey_powder": { kind: KIND.CONCENTRATE, units: 2 },
   "kaleidoscope_ranching:silage": { kind: KIND.SILAGE, units: 1 },
   "kaleidoscope_ranching:calcium_feed": { kind: KIND.CALCIUM, units: 1 },
 };
