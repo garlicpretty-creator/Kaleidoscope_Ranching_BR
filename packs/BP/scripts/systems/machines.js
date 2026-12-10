@@ -22,6 +22,7 @@ import { defineClockBlock } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, countIn, putInto, takeFrom } from "../core/containers.js";
 import { recipesForStation } from "../core/content.js";
+import { emitRanchEvent } from "../core/events.js";
 import { cue, refuse } from "../core/feedback.js";
 import { rid, shortId } from "../core/ids.js";
 import { dropItems, give, mainHand } from "../core/inventory.js";
@@ -92,6 +93,14 @@ function unload(block, outputs) {
 
 // --- the machines ------------------------------------------------------------------
 
+/** The data of a machine_started / machine_finished ranch event (api: industry_event). */
+export const machineEvent = (block, recipe) => ({
+  machine: block.typeId,
+  recipe,
+  dimension: block.dimension.id,
+  location: { x: block.location.x, y: block.location.y, z: block.location.z },
+});
+
 const working = (block) => {
   const batch = getBlockData(block, {})?.batch;
   return !!batch && batch.progress < batch.passes;
@@ -109,6 +118,7 @@ export function tickMachine(block) {
     const left = unload(block, batch.outputs);
     if (left.length) batch.outputs = left;
     else {
+      emitRanchEvent("machine_finished", machineEvent(block, batch.recipe));
       batch = undefined;
       cue(block, "random.pop", { pitch: 1.1 });
     }
@@ -122,6 +132,7 @@ export function tickMachine(block) {
         if (times <= 0) continue;
         const taken = takeTimes(above, recipe, times);
         batch = { recipe: recipe.id, times, passes: recipe.passes, progress: 0, outputs: scaled(recipe.outputs, times), refund: taken };
+        emitRanchEvent("machine_started", machineEvent(block, recipe.id));
         break;
       }
     }

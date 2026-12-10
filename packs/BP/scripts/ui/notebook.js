@@ -24,6 +24,7 @@ import { MOULT_MIN_HEARTS, moultOf } from "../systems/moult.js";
 import { forageOf } from "../systems/truffle.js";
 import { CFG_PASTURE, GRAZED_DAY } from "../data/pasture.js";
 import { CFG_BLOCK_FX } from "../data/stationFrames.js";
+import { CFG_MAINTENANCE } from "../systems/maintenance.js";
 
 function mark(ok) {
   return ok ? "§a✔§r" : "§c✘§r";
@@ -202,6 +203,8 @@ function showSettings(player) {
     .toggle(T("settings.pasture"), { defaultValue: world.getDynamicProperty(CFG_PASTURE) !== false })
     // 1.1 追加 方塊動畫 (core/blockFrames.js, systems/blockFx.js)
     .toggle(T("settings.block_fx"), { defaultValue: world.getDynamicProperty(CFG_BLOCK_FX) !== false })
+    // 1.2 M21 保養 (systems/maintenance.js)
+    .toggle(T("settings.maintenance"), { defaultValue: world.getDynamicProperty(CFG_MAINTENANCE) !== false })
     .show(player)
     .then((r) => {
       if (r.canceled) return;
@@ -210,6 +213,7 @@ function showSettings(player) {
       world.setDynamicProperty("kr:cfg:disease", !!r.formValues?.[2]);
       world.setDynamicProperty(CFG_PASTURE, !!r.formValues?.[3]);
       world.setDynamicProperty(CFG_BLOCK_FX, !!r.formValues?.[4]);
+      world.setDynamicProperty(CFG_MAINTENANCE, !!r.formValues?.[5]);
     })
     .catch(() => {});
 }

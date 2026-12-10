@@ -5327,6 +5327,7 @@ test("M17 dairy: breaking a working machine gives back the inputs of its batch",
 
 test("M17 dairy: the aging cellar ages eight batches with power, keeps vintage wheels until vintage, smokes beside a campfire", () => {
   const { machine, above, below } = plant("aging_cellar", { wheels: 0 });
+  world.setDynamicProperty("kr:cfg:maintenance", false); // three days of work would gather dust (M21)
   const player = __newPlayer(at(0));
   above.addItem(new ItemStack(`${NS}:fresh_cheese`, 8));
   above.addItem(new ItemStack(`${NS}:goat_cheese`, 2));
@@ -5347,6 +5348,7 @@ test("M17 dairy: the aging cellar ages eight batches with power, keeps vintage w
   equal(player.inventory.count(`${NS}:smoked_cheese_wheel`), 2, "taken by hand, smoked over the campfire beside it");
   equal(state(machine, "wheels"), 0, "the shelves are empty");
   noText(player, "aging cellar");
+  world.setDynamicProperty("kr:cfg:maintenance", true);
 });
 
 // --- 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js) ---------------------------------------
@@ -5631,6 +5633,128 @@ test("M20 textile mill: the shearing station shears sheep and alpacas, and combs
   equal(TEXTILE.tickShearingStation(machine), 0, "nothing more today");
   __skipTime(DAY);
   equal(TEXTILE.tickShearingStation(machine), 1, "the goat again the next day; the sheep wait to regrow");
+});
+
+// --- 1.2 M21 保養與 API (systems/maintenance.js, api/ranchingApi.js) ---------------------------
+
+const MAINT = await import("../../packs/BP/scripts/systems/maintenance.js");
+const { MAINTENANCE } = MACH_DATA;
+
+test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and the brush set it right", () => {
+  const { machine, above } = plant("pasteurizer");
+  const player = __newPlayer(at(0, 3));
+  equal(POWER.machineSpeed(machine), 1, "new and clean");
+  above.addItem(new ItemStack(`${NS}:cow_milk`, 4));
+  MACH.tickMachine(machine);
+  equal(MAINT.wearOf(machine).oil, 1, "a pass of work counted");
+  for (let n = 1; n < MAINTENANCE.dustPasses; n++) MAINT.noteWork(machine);
+  equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "dusty: a little slower");
+  for (let n = MAINTENANCE.dustPasses; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
+  equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed * MAINTENANCE.oilSpeed, "dry and dusty: much slower, never broken");
+  const OIL = COMPONENTS[`${NS}:machine_oil`];
+  const BRUSH = COMPONENTS[`${NS}:machine_brush`];
+  hold(player, `${NS}:machine_oil`, 2);
+  OIL.onUseOn({ source: player, block: machine });
+  equal(MAINT.wearOf(machine).oil, 0, "oiled");
+  equal(player.inventory.count(`${NS}:machine_oil`), 1, "one oil used");
+  equal(player.inventory.count("minecraft:glass_bottle"), 1, "the bottle back");
+  equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "only the dust left");
+  OIL.onUseOn({ source: player, block: machine });
+  refused(player, "no oil wanted yet");
+  hold(player, `${NS}:machine_brush`);
+  BRUSH.onUseOn({ source: player, block: machine });
+  equal(POWER.machineSpeed(machine), 1, "brushed clean");
+  BRUSH.onUseOn({ source: player, block: machine });
+  refused(player, "nothing to brush");
+  BRUSH.onUseOn({ source: player, block: overworld.getBlock(P(0, 64, 0)) });
+  refused(player, "the water wheel is no machine");
+  noText(player, "upkeep");
+});
+
+test("M21 upkeep: can be turned off, and a broken machine forgets its wear", () => {
+  const { machine } = plant("pasteurizer");
+  for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
+  equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed * MAINTENANCE.oilSpeed, "worn");
+  system.sendScriptEvent(`${NS}:config`, "maintenance off");
+  equal(world.getDynamicProperty(MAINT.CFG_MAINTENANCE), false, "turned off");
+  equal(POWER.machineSpeed(machine), 1, "full speed with upkeep off");
+  MAINT.noteWork(machine);
+  equal(MAINT.wearOf(machine).oil, MAINTENANCE.oilPasses, "no wear counted while off");
+  system.sendScriptEvent(`${NS}:config`, "maintenance on");
+  equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed * MAINTENANCE.oilSpeed, "on again: still worn");
+  MAINT.clearWear(overworld, machine.location);
+  equal(MAINT.wearOf(machine).oil, 0, "cleared when broken");
+  for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
+  __place(overworld, machine.location, `${NS}:bottler`, { "minecraft:cardinal_direction": "north", [`${NS}:turn`]: 0, [`${NS}:busy`]: false });
+  equal(MAINT.wearOf(overworld.getBlock(machine.location)).oil, 0, "another machine in its place starts fresh");
+});
+
+test("M21 API: other add-ons' power sources and machines join the networks; query_power reads them", () => {
+  freshPower();
+  system.__scriptEvents.length = 0;
+  system.sendScriptEvent(`${API}:api_ping`, "{}");
+  const caps = sent("api_ready").at(-1)?.capabilities ?? [];
+  for (const cap of ["industry_power", "industry_machine"]) assert(caps.includes(cap), `capability ${cap}`);
+
+  let r = call("register_power_source", { block: "kr_test:dynamo", output: 4 });
+  equal(r.ok, true, "a source registered");
+  equal(call("register_power_source", { block: "kr_test:solar", output: 2, when: "sky" }).ok, true, "a sky source");
+  equal(call("register_machine", { block: "kr_test:mill", demand: 3 }).ok, true, "a machine registered");
+  r = call("register_power_source", { block: "minecraft:furnace", output: 4 });
+  equal(r.ok, false, "only its own namespace");
+  equal(r.id, "minecraft:furnace", "the failure names the block");
+  equal(call("register_power_source", { block: "kr_test:x", output: 0 }).ok, false, "output 1 to 16");
+  equal(call("register_power_source", { block: "kr_test:x", output: 2, when: "lava" }).ok, false, "when always, water or sky");
+  equal(call("register_machine", { block: "kr_test:y", demand: 17 }).ok, false, "demand 1 to 16");
+
+  __place(overworld, P(0, 64, 0), "kr_test:dynamo");
+  const mill = __place(overworld, P(0, 64, 1), "kr_test:mill");
+  __place(overworld, P(0, 64, 2), "kr_test:mill");
+  const press = power("pasteurizer", P(0, 64, 3), { turn: 0, busy: false });
+  system.__scriptEvents.length = 0;
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 64, z: 2, ref: "p1" }));
+  let info = sent("power_info").at(-1);
+  equal(info.ref, "p1", "ref echoed");
+  equal(info.found, true, "on a network");
+  equal(info.supply, 4, "the dynamo's four");
+  equal(info.demand, 6, "two mills ask three each; the idle pasteurizer asks nothing");
+  equal(info.speed, 0.667, "two thirds of full speed");
+  equal(info.blocks, 4, "four blocks");
+  equal(POWER.machineSpeed(mill), 4 / 6, "the foreign machine shares the power too");
+
+  __place(overworld, P(0, 64, -1), "kr_test:solar");
+  POWER.resetPower();
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 64, z: 2 }));
+  equal(sent("power_info").at(-1).supply, 6, "the sky source adds its two");
+  __place(overworld, P(0, 70, -1), "minecraft:stone");
+  POWER.resetPower();
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 64, z: 2 }));
+  equal(sent("power_info").at(-1).supply, 4, "roofed over, it gives nothing");
+
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 9, y: 64, z: 9 }));
+  equal(sent("power_info").at(-1).found, false, "nothing there");
+  system.sendScriptEvent(`${API}:query_power`, "not json");
+  assert(sent("power_info").at(-1).error, "bad JSON answered with an error");
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 999, z: 0 }));
+  assert(sent("power_info").at(-1).error, "y out of range");
+  assert(press, "placed");
+});
+
+test("M21 API: machines announce their batches, and the network its changes, as industry events", () => {
+  const { machine, above } = plant("pasteurizer");
+  system.__scriptEvents.length = 0;
+  above.addItem(new ItemStack(`${NS}:cow_milk`, 4));
+  MACH.tickMachine(machine);
+  const started = sent("industry_event").find((e) => e.type === "machine_started");
+  equal(started?.machine, `${NS}:pasteurizer`, "machine_started names the machine");
+  equal(started?.recipe, "pasteurize/milk", "and the recipe");
+  equal(started?.location?.z, 1, "and where it is");
+  for (let n = 0; n < 4; n++) MACH.tickMachine(machine);
+  assert(sent("industry_event").some((e) => e.type === "machine_finished"), "machine_finished");
+  assert(!sent("animal_event").some((e) => e.type?.startsWith("machine_")), "not on the animal channel");
+  system.__scriptEvents.length = 0;
+  POWER.powerBlockEvents().onPlace({ block: overworld.getBlock(P(0, 64, 1)), previousBlock: { type: { id: "minecraft:air" } } });
+  assert(sent("industry_event").some((e) => e.type === "power_network_changed" && e.location?.z === 1), "power_network_changed");
 });
 
 // --- Report ---------------------------------------------------------------
