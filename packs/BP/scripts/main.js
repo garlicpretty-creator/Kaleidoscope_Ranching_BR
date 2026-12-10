@@ -20,6 +20,7 @@ import { startM4 } from "./systems/m4.js";
 import { startFacilities } from "./systems/facilities.js";
 import { startPower } from "./systems/power.js";
 import { startMachines } from "./systems/machines.js";
+import { startMeatPlant } from "./systems/meatPlant.js";
 
 connectToCookery();
 startCookeryContent();
@@ -52,3 +53,5 @@ startFacilities();
 startPower();
 // 1.2 M17: the dairy plant's powered machines (after the power sources, so they tick after them)
 startMachines();
+// 1.2 M18: the meat and egg plant (carcass cutter, smokehouse, egg conveyor, egg sorter)
+startMeatPlant();

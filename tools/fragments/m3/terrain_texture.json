@@ -62,6 +62,9 @@
     "kr_butter_churn": {
       "textures": "textures/blocks/ranching/butter_churn"
     },
+    "kr_carcass_cutter": {
+      "textures": "textures/blocks/ranching/carcass_cutter"
+    },
     "kr_carcass_hook_rack": {
       "textures": "textures/blocks/ranching/carcass_hook_rack"
     },
@@ -88,6 +91,12 @@
     },
     "kr_down_quilt": {
       "textures": "textures/blocks/ranching/down_quilt"
+    },
+    "kr_egg_conveyor": {
+      "textures": "textures/blocks/ranching/egg_conveyor"
+    },
+    "kr_egg_sorter": {
+      "textures": "textures/blocks/ranching/egg_sorter"
     },
     "kr_feed_mixer": {
       "textures": "textures/blocks/ranching/feed_mixer"
@@ -227,6 +236,9 @@
     "kr_powered_churn": {
       "textures": "textures/blocks/ranching/powered_churn"
     },
+    "kr_powered_grinder": {
+      "textures": "textures/blocks/ranching/powered_grinder"
+    },
     "kr_powered_separator": {
       "textures": "textures/blocks/ranching/powered_separator"
     },
@@ -281,6 +293,9 @@
     "kr_rug_black": {
       "textures": "textures/blocks/ranching/rug_black"
     },
+    "kr_sausage_filler": {
+      "textures": "textures/blocks/ranching/sausage_filler"
+    },
     "kr_scratching_post": {
       "textures": "textures/blocks/ranching/scratching_post"
     },
@@ -292,6 +307,9 @@
     },
     "kr_smoked_cheese_wheel": {
       "textures": "textures/blocks/ranching/smoked_cheese_wheel"
+    },
+    "kr_smokehouse": {
+      "textures": "textures/blocks/ranching/smokehouse"
     },
     "kr_spinning_wheel": {
       "textures": "textures/blocks/ranching/spinning_wheel"

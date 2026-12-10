@@ -254,6 +254,12 @@ item.kaleidoscope_ranching:spray_dryer.name=噴霧干燥塔\n§9§o森罗物语�
 item.kaleidoscope_ranching:freezer.name=冷冻机\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:aging_cellar.name=自动熟成庫\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:milk_crate.name=整箱鲜乳\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:carcass_cutter.name=屠体分切机\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:powered_grinder.name=动力绞肉机\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:sausage_filler.name=灌肠机\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:smokehouse.name=烟熏房\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:egg_conveyor.name=集蛋輸送带\n§9§o森罗物语乐牧§r
+item.kaleidoscope_ranching:egg_sorter.name=照蛋机\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:cream_stew.name=奶油炖菜\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:bone_broth.name=大骨高汤\n§9§o森罗物语乐牧§r
 item.kaleidoscope_ranching:old_duck_soup.name=老鸭汤\n§9§o森罗物语乐牧§r\n§5可放置的食物§r
@@ -445,6 +451,12 @@ tile.kaleidoscope_ranching:spray_dryer.name=噴霧干燥塔\n§9§o森罗物语�
 tile.kaleidoscope_ranching:freezer.name=冷冻机\n§9§o森罗物语乐牧§r
 tile.kaleidoscope_ranching:aging_cellar.name=自动熟成庫\n§9§o森罗物语乐牧§r
 tile.kaleidoscope_ranching:milk_crate.name=整箱鲜乳\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:carcass_cutter.name=屠体分切机\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:powered_grinder.name=动力绞肉机\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:sausage_filler.name=灌肠机\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:smokehouse.name=烟熏房\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:egg_conveyor.name=集蛋輸送带\n§9§o森罗物语乐牧§r
+tile.kaleidoscope_ranching:egg_sorter.name=照蛋机\n§9§o森罗物语乐牧§r
 
 ## catalog
 kaleidoscope_ranching:itemGroup.name.ranching_facilities=牧场设施

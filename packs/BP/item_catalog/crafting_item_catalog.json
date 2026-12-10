@@ -63,7 +63,13 @@
               "kaleidoscope_ranching:spray_dryer",
               "kaleidoscope_ranching:freezer",
               "kaleidoscope_ranching:aging_cellar",
-              "kaleidoscope_ranching:milk_crate"
+              "kaleidoscope_ranching:milk_crate",
+              "kaleidoscope_ranching:carcass_cutter",
+              "kaleidoscope_ranching:powered_grinder",
+              "kaleidoscope_ranching:sausage_filler",
+              "kaleidoscope_ranching:smokehouse",
+              "kaleidoscope_ranching:egg_conveyor",
+              "kaleidoscope_ranching:egg_sorter"
             ]
           },
           {

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "carcass_cutter",
+    "metalness_emissive_roughness_subsurface": "carcass_cutter_mers",
+    "normal": "carcass_cutter_normal"
+  }
+}

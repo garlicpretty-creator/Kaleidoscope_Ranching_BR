@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "powered_grinder",
+    "metalness_emissive_roughness_subsurface": "powered_grinder_mers",
+    "normal": "powered_grinder_normal"
+  }
+}

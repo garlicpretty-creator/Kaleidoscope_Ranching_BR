@@ -5349,6 +5349,130 @@ test("M17 dairy: the aging cellar ages eight batches with power, keeps vintage w
   noText(player, "aging cellar");
 });
 
+// --- 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js) ---------------------------------------
+
+const MEAT = await import("../../packs/BP/scripts/systems/meatPlant.js");
+const { DRYING_TICKS } = await import("../../packs/BP/scripts/data/processing.js");
+
+test("M18 meat plant: the carcass cutter takes carcasses off a hook rack beside it, then from above, and cuts them through", () => {
+  const player = __newPlayer(at(0, 5));
+  const { machine, above } = plant("carcass_cutter");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest")); // a whole carcass's cuts
+  const rack = place("carcass_hook_rack", P(1, 64, 1), { hook_1: 0, hook_2: 0, hook_3: 0, hook_4: 0 });
+  player.inventory.setItem(0, carcassFrom("pig", "female"));
+  player.selectedSlotIndex = 0;
+  use(HOOK_RACK, rack, player);
+  equal(hooks(rack)[0], 1, "hung on the rack");
+  above.addItem(carcassFrom("chicken", "female"));
+  MEAT.tickCutter(machine);
+  equal(hooks(rack)[0], 0, "taken off the rack first");
+  equal(above.count(`${NS}:chicken_carcass`), 1, "the one above waits");
+  equal(state(machine, "busy"), true, "busy");
+  MEAT.tickCutter(machine);
+  equal(below.count("minecraft:porkchop"), 0, "two passes to cut");
+  MEAT.tickCutter(machine);
+  assert(below.count("minecraft:porkchop") > 0, "the pig's cuts below");
+  equal(above.count(`${NS}:chicken_carcass`), 0, "then the chicken from above");
+  MEAT.tickCutter(machine);
+  MEAT.tickCutter(machine);
+  assert(below.count("minecraft:chicken") > 0, "the chicken's cuts below");
+  equal(state(machine, "busy"), false, "idle");
+  noText(player, "cutter");
+});
+
+test("M18 meat plant: the powered grinder minces four at once; the sausage filler only fills sausages", () => {
+  const grind = plant("powered_grinder");
+  grind.above.addItem(new ItemStack("minecraft:porkchop", 5));
+  MACH.tickMachine(grind.machine);
+  equal(grind.above.count("minecraft:porkchop"), 1, "four porkchops taken");
+  MACH.tickMachine(grind.machine);
+  equal(grind.below.count(`${NS}:pork_mince`), 4, "four pork mince");
+  const fill = plant("sausage_filler");
+  fill.above.addItem(new ItemStack(`${NS}:pork_mince`, 4));
+  fill.above.addItem(new ItemStack(`${NS}:sausage_casing`, 2));
+  fill.above.addItem(new ItemStack("minecraft:porkchop", 2));
+  MACH.tickMachine(fill.machine);
+  MACH.tickMachine(fill.machine);
+  equal(fill.below.count(`${NS}:raw_sausage`), 4, "mince and casing into raw sausages");
+  equal(fill.above.count("minecraft:porkchop"), 2, "it does not grind");
+});
+
+test("M18 meat plant: the smokehouse smokes in half the drying time while wood burns, by hand or from containers", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const house = place("smokehouse", P(0, 64, 1), { lit: false, pieces: 0 });
+  const SMOKE = COMPONENTS[`${NS}:smokehouse`];
+  hold(player, `${NS}:raw_sausage`, 3);
+  use(SMOKE, house, player);
+  __advance(1);
+  equal(state(house, "pieces"), 1, "one hung");
+  player.isSneaking = true;
+  use(SMOKE, house, player);
+  __advance(1);
+  equal(state(house, "pieces"), 3, "sneaking hangs the stack");
+  player.isSneaking = false;
+  equal(state(house, "lit"), false, "no fire without wood");
+  MEAT.tickSmokehouse(house);
+  equal(blockData(house).pieces[0].age, 0, "nothing smokes without fuel");
+  hold(player, "minecraft:oak_log", 1);
+  use(SMOKE, house, player);
+  __advance(1);
+  equal(state(house, "lit"), true, "lit");
+  const above = hopperItems(hopperAt(P(0, 65, 1)));
+  above.addItem(new ItemStack("minecraft:charcoal", 8));
+  above.addItem(new ItemStack(`${NS}:aged_cheese_wheel`, 1));
+  const passes = Math.ceil(DRYING_TICKS / 2 / MACH_DATA.PASS_TICKS);
+  for (let n = 0; n < passes; n++) MEAT.tickSmokehouse(house);
+  equal(state(house, "pieces"), 4, "three sausages and the wheel");
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  use(SMOKE, house, player);
+  __advance(1);
+  equal(player.inventory.count(`${NS}:cured_sausage`), 3, "the sausages done in half of three days");
+  equal(player.inventory.count(`${NS}:smoked_cheese_wheel`), 1, "the wheel, a day in the smoke, done too");
+  const below = hopperItems(hopperAt(P(0, 63, 1)));
+  above.addItem(new ItemStack(`${NS}:pork_belly`, 2));
+  for (let n = 0; n < passes + 1; n++) MEAT.tickSmokehouse(house);
+  equal(below.count(`${NS}:cured_pork_belly`), 2, "done pieces go below");
+  hold(player, "minecraft:wheat", 1);
+  use(SMOKE, house, player);
+  __advance(1);
+  refused(player, "wheat is neither fuel nor a piece");
+  noText(player, "smokehouse");
+});
+
+test("M18 egg plant: a line of conveyors carries every nest box's eggs to one container", () => {
+  const player = __newPlayer(at(0, 5));
+  const { machine: first } = plant("egg_conveyor");
+  const second = power("egg_conveyor", P(1, 64, 1), { turn: 0, busy: false });
+  overworld.getBlock(P(0, 63, 1)).setPermutation(new BlockPermutation("minecraft:air", {}));
+  const below = hopperItems(hopperAt(P(1, 63, 1)));
+  const nestA = __place(overworld, P(0, 65, 1), `${NS}:nest_box`, { [`${NS}:eggs`]: 0 });
+  const nestB = __place(overworld, P(1, 65, 1), `${NS}:nest_box`, { [`${NS}:eggs`]: 0 });
+  blockStore.setBlockData(nestA, { eggs: { "minecraft:egg": 2 }, hatching: [] });
+  blockStore.setBlockData(nestB, { eggs: { [`${NS}:fertilized_chicken_egg`]: 1 }, hatching: [] });
+  POWER.invalidate();
+  equal(MEAT.conveyorLine(first).length, 2, "two belts in the line");
+  MEAT.tickConveyor(first);
+  MEAT.tickConveyor(second);
+  equal(below.count("minecraft:egg"), 2, "carried along to the container under the other belt");
+  equal(below.count(`${NS}:fertilized_chicken_egg`), 1, "and the other box's egg");
+  equal(Object.keys(blockStore.getBlockData(nestA, {}).eggs).length, 0, "the box emptied");
+  noText(player, "conveyor");
+});
+
+test("M18 egg plant: the egg sorter sends fertilized eggs below and the rest beside it", () => {
+  const { machine, above, below } = plant("egg_sorter");
+  const beside = hopperItems(hopperAt(P(1, 64, 1)));
+  above.addItem(new ItemStack("minecraft:egg", 5));
+  above.addItem(new ItemStack(`${NS}:fertilized_duck_egg`, 3));
+  above.addItem(new ItemStack(`${NS}:duck_egg`, 2));
+  above.addItem(new ItemStack("minecraft:wheat", 1));
+  MEAT.tickSorter(machine);
+  equal(below.count(`${NS}:fertilized_duck_egg`), 3, "fertilized below");
+  equal(beside.count("minecraft:egg") + beside.count(`${NS}:duck_egg`), 7, "plain eggs beside");
+  equal(above.count("minecraft:wheat"), 1, "the rest stays");
+});
+
 // --- Report ---------------------------------------------------------------
 
 const failed = results.filter((result) => !result.ok);

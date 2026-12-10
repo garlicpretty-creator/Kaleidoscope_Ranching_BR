@@ -100,4 +100,11 @@ export const BLOCKS = [
   ["aging_cellar", "自動熟成庫", "Aging Cellar", "industry"],
   // Eight bottles of 鮮乳 from the bottler, set down as decoration.
   ["milk_crate", "整箱鮮乳", "Crate of Fresh Milk", "decoration"],
+  // 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js).
+  ["carcass_cutter", "屠體分切機", "Carcass Cutter", "industry"],
+  ["powered_grinder", "動力絞肉機", "Powered Grinder", "industry"],
+  ["sausage_filler", "灌腸機", "Sausage Filler", "industry"],
+  ["smokehouse", "煙燻房", "Smokehouse", "industry"],
+  ["egg_conveyor", "集蛋輸送帶", "Egg Conveyor", "industry"],
+  ["egg_sorter", "照蛋機", "Egg Sorter", "industry"],
 ].map(([id, zh, en, group, owner = "ranching"]) => ({ id, zh, en, group, owner }));

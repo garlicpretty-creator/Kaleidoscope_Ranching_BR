@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_egg_conveyor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "LLL",
+      "ISI"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:leather"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "kaleidoscope_ranching:shaft"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:egg_conveyor",
+      "count": 4
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:egg_conveyor"
+      }
+    ]
+  }
+}

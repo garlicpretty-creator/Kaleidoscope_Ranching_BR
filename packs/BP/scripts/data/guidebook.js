@@ -572,6 +572,27 @@ export const GUIDE_TEXT = {
     ["耗 1 轉。從上方容器放進熟成架的東西，最多 8 份，各自熟成；有動力時才算時間。", "Uses 1 power. It takes what the aging rack ages from the container above, up to 8 batches each aging on its own; time only counts while it has power."],
     ["能變陳年的乳酪輪會放到陳年才送到下方容器；旁邊有點著的營火就出煙燻乳酪輪。空手點它，把已經熟成的全部拿出來。", "A wheel that can turn vintage stays until it has, then goes to the container below; with a lit campfire beside the cellar it comes out smoked. Use it with an empty hand to take out everything already aged."],
   ],
+  // --- 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js) ----------------------------------------
+  carcass_cutter: [
+    ["耗 4 轉。旁邊放一個屠體吊架，它會取下吊著的屠體；也可以把屠體放進上方容器。整隻在裡面切完，所有部位送到下方容器。", "Uses 4 power. It takes carcasses off a carcass hook rack beside it, or from the container above, cuts each one through inside, and sends every cut to the container below."],
+    ["看不到切的過程，只聽得到機器聲。不想自己動刀的話，把屠體掛上吊架交給它就好。", "Nothing of the cutting shows; you only hear the machine. If you'd rather not butcher by hand, hang the carcasses on the rack and let it work."],
+  ],
+  powered_grinder: [
+    ["耗 2 轉。從上方容器拿肉，做絞肉機的東西（灌香腸除外），一次 4 份，成品放進下方容器。", "Uses 2 power. It makes what the meat grinder makes from the container above (all but sausages), four at a time, into the container below."],
+  ],
+  sausage_filler: [
+    ["耗 2 轉。絞肉加腸衣直接灌成生香腸，一次 4 份。", "Uses 2 power. Mince and casing go straight into raw sausages, four at a time."],
+  ],
+  smokehouse: [
+    ["不用動力，燒木頭或木炭。一次掛 8 份：香腸、鹹豬肉、肉乾這些風乾的東西，煙燻只要風乾一半的時間；乳酪輪燻一天變煙燻乳酪輪。", "No power: it burns logs or charcoal. Eight pieces at once: what you air-dry (sausages, pork belly, jerky) smokes in half the drying time, and a cheese wheel turns smoked in a day."],
+    ["拿著要燻的東西點它就掛上去（蹲著放一整疊），拿著木頭點它就加柴，空手點它拿走燻好的。上方容器也能自動送料、送柴，燻好的放進下方容器。", "Use it holding a piece to hang it (sneak for the stack), holding wood to add fuel, or with an empty hand to take what's done. The container above can feed pieces and fuel; done pieces go to the container below."],
+  ],
+  egg_conveyor: [
+    ["每格耗 1 轉。放在產蛋箱下面，會把蛋收走；相連的一整排輸送帶會把所有產蛋箱的蛋送到其中一格下方的容器。", "Uses 1 power each. Under nest boxes it takes their eggs; a row of belts side by side carries every box's eggs to a container under any belt of the row."],
+  ],
+  egg_sorter: [
+    ["耗 1 轉。上方容器的蛋：受精蛋送到下方容器，一般的蛋送到旁邊的容器。", "Uses 1 power. Eggs from the container above: fertilized ones go to the container below, ordinary ones to a container beside it."],
+  ],
   milk_crate: [
     ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],
   ],

@@ -11,6 +11,7 @@
 //            registered for that station); `speed` times faster than the station by hand.
 // - recipes: recipes of its own, as in data/processing.js with `passes` in place of `ticks`.
 // - swap:    inputs it takes in place of another (the freezer takes snow for ice).
+// - only / except: recipe ids of its station it keeps, or leaves out.
 //
 // Plain data: no @minecraft imports (scripts/ARCHITECTURE.md).
 
@@ -51,6 +52,11 @@ export const MACHINES = {
     passes: 2,
     swap: { "minecraft:ice": ["minecraft:ice", "minecraft:packed_ice", "minecraft:snowball", "minecraft:snow"] },
   },
+  // 1.2 M18 肉品與蛋品廠 (docs/1.2_企劃書.md 三)
+  // 動力絞肉機: the meat grinder's recipes, four at once, uncranked; sausages are the filler's.
+  powered_grinder: { demand: 2, batch: 4, from: "meat_grinder", passes: 1, except: ["grind/sausage"] },
+  // 灌腸機: mince and casing straight into raw sausages.
+  sausage_filler: { demand: 2, batch: 4, from: "meat_grinder", passes: 1, only: ["grind/sausage"] },
 };
 
 /** 自動熟成庫: holds AGING_SLOTS batches of the aging rack's recipes, each aging on its own. */
@@ -60,5 +66,23 @@ export const AGING_SLOTS = 8;
 /** Ticks one clock pass stands for (core/clock.js CLOCK_INTERVAL). */
 export const PASS_TICKS = 600;
 
+/** 屠體分切機: takes a carcass from a carcass hook rack beside it (or the container above) and
+ *  cuts it through inside, every cut into the container below. */
+export const CARCASS_CUTTER = { demand: 4, passes: 2 };
+
+/** 煙燻房: burns wood, needs no power. Smokes SMOKEHOUSE_SLOTS pieces at once, twice as fast as air-drying. */
+export const SMOKEHOUSE_SLOTS = 8;
+/** Fuel: clock passes one item burns. Logs are any item tagged minecraft:logs. */
+export const SMOKEHOUSE_FUEL = { "minecraft:charcoal": 16, logs: 12 };
+/** Passes of fuel the firebox holds. */
+export const SMOKEHOUSE_CAPACITY = 192;
+/** Ticks a cheese wheel takes to smoke (the meat takes half the air-drying time). */
+export const SMOKE_CHEESE_TICKS = 24000;
+
+/** 集蛋輸送帶: carries the eggs of the nest box above it along the belt to a container below any belt of the row. */
+export const EGG_CONVEYOR = { demand: 1, reach: 32 };
+/** 照蛋機: fertilized eggs from the container above go below, other eggs to a container beside it. */
+export const EGG_SORTER = { demand: 1, perPass: 16 };
+
 /** Every machine block, in the order the guidebook and tests list them. */
-export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar"];
+export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter"];

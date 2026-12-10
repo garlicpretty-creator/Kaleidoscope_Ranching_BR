@@ -596,6 +596,24 @@
     "kr_milk_crate": {
       "textures": "textures/items/ranching/milk_crate"
     },
+    "kr_carcass_cutter": {
+      "textures": "textures/items/ranching/carcass_cutter"
+    },
+    "kr_powered_grinder": {
+      "textures": "textures/items/ranching/powered_grinder"
+    },
+    "kr_sausage_filler": {
+      "textures": "textures/items/ranching/sausage_filler"
+    },
+    "kr_smokehouse": {
+      "textures": "textures/items/ranching/smokehouse"
+    },
+    "kr_egg_conveyor": {
+      "textures": "textures/items/ranching/egg_conveyor"
+    },
+    "kr_egg_sorter": {
+      "textures": "textures/items/ranching/egg_sorter"
+    },
     "kr_cream_stew": {
       "textures": "textures/items/ranching/cream_stew"
     },

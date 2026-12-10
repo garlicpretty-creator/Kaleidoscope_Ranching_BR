@@ -316,6 +316,13 @@ const FACILITIES = [
   ["freezer", "冷凍機", "Freezer", "facility"],
   ["aging_cellar", "自動熟成庫", "Aging Cellar", "facility"],
   ["milk_crate", "整箱鮮乳", "Crate of Fresh Milk", "facility"],
+  // 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js)
+  ["carcass_cutter", "屠體分切機", "Carcass Cutter", "facility"],
+  ["powered_grinder", "動力絞肉機", "Powered Grinder", "facility"],
+  ["sausage_filler", "灌腸機", "Sausage Filler", "facility"],
+  ["smokehouse", "煙燻房", "Smokehouse", "facility"],
+  ["egg_conveyor", "集蛋輸送帶", "Egg Conveyor", "facility"],
+  ["egg_sorter", "照蛋機", "Egg Sorter", "facility"],
 ];
 
 export const ITEMS = [

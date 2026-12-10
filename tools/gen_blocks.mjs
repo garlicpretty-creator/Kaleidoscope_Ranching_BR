@@ -15,7 +15,7 @@ const { PLACED_FOODS } = await load("placedFoods.js");
 const { AUTO_STATIONS, DRYING_LOOKS, DRYING_SLOTS, DRYING_STAGES, STATIONS } = await load("processing.js");
 const { STATION_FRAMES } = await load("stationFrames.js");
 const { GAUGE_STEPS, TURN_FRAMES } = await load("power.js");
-const { AGING_SLOTS, MACHINES } = await load("machines.js");
+const { AGING_SLOTS, MACHINES, SMOKEHOUSE_SLOTS } = await load("machines.js");
 
 const NS = "kaleidoscope_ranching";
 const S = (name) => `${NS}:${name}`;
@@ -219,6 +219,26 @@ const MACHINE_DEFS = {
   powered_churn: { ...machineDef("powered_churn", { collision: box(-7, 0, -7, 14, 14, 14) }), component: "machine" },
   bottler: { ...machineDef("bottler", { collision: box(-8, 0, -4, 16, 14, 8) }), component: "machine" },
   freezer: { ...machineDef("freezer", { collision: box(-7, 0, -6, 14, 11, 12) }), component: "machine" },
+  // 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js, art_src/m4_scripts/blocks_m18.py).
+  carcass_cutter: machineDef("carcass_cutter", { collision: box(-7, 0, -7, 14, 16, 14) }),
+  egg_sorter: machineDef("egg_sorter", { collision: box(-7, 0, -7, 14, 14, 14) }),
+  // Low, so a nest box above it still sits on it and chickens walk over it.
+  egg_conveyor: machineDef("egg_conveyor", { collision: box(-8, 0, -8, 16, 4, 16), seconds: 1 }),
+  // Burns wood, no power: `lit` the fire (and light), `pieces` 0..SMOKEHOUSE_SLOTS hanging in it.
+  smokehouse: {
+    component: "smokehouse",
+    states: { [S("lit")]: [false, true], [S("pieces")]: Array.from({ length: SMOKEHOUSE_SLOTS + 1 }, (_, n) => n) },
+    bones: {
+      fire: state("lit"),
+      ...Object.fromEntries(Array.from({ length: SMOKEHOUSE_SLOTS }, (_, n) => [`p_${n + 1}`, `${state("pieces")} >= ${n + 1}`])),
+    },
+    collision: FULL,
+    selection: FULL,
+    seconds: 2,
+    hidden: true,
+    mapColor: "#5c4434",
+    permutations: [{ condition: state("lit"), components: { "minecraft:light_emission": 7 } }],
+  },
   // Set down by its item; crates stand on one another.
   milk_crate: {
     states: {},
