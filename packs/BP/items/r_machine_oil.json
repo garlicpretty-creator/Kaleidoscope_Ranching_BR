@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:machine_oil",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "kr_machine_oil",
+      "minecraft:display_name": {
+        "value": "item.kaleidoscope_ranching:machine_oil.name"
+      },
+      "minecraft:max_stack_size": 16,
+      "kaleidoscope_ranching:machine_oil": {}
+    }
+  }
+}

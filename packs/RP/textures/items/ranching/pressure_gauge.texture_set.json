@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "pressure_gauge",
+    "metalness_emissive_roughness_subsurface": "pressure_gauge_mers",
+    "normal": "pressure_gauge_normal"
+  }
+}

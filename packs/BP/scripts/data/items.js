@@ -182,6 +182,10 @@ const LEATHER_LINE = [
   ["oiled_leather", "油鞣皮革", "Oiled Leather", "material"],
   // 1.2 M16: links two belt pulleys (systems/power.js).
   ["drive_belt", "傳動皮帶", "Drive Belt", "material"],
+  // 1.2 M21 保養 (systems/maintenance.js) and the boiler's gauge: tallow, pig bristle and horn find work.
+  ["machine_oil", "潤滑油", "Machine Oil", "tool"],
+  ["machine_brush", "機器清潔刷", "Machine Brush", "tool"],
+  ["pressure_gauge", "壓力錶", "Pressure Gauge", "material"],
   ["leather_apron", "皮圍裙", "Leather Apron", "tool"],
   ["lasso", "套索", "Lasso", "tool"],
   // Worn by an adult yak (systems/packBag.js): 15 slots carried on the animal.

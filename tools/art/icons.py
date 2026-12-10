@@ -686,6 +686,17 @@ def draw(item_id):
         c.fill(rect(2, 13, 14, 15), (70, 72, 80))
         mark = {"powered_spinning_wheel": (236, 228, 210), "powered_loom": (196, 66, 60), "tanning_vat": (120, 74, 40)}.get(base, (240, 238, 232))
         c.fill(rect(5, 7, 11, 11), mark)
+    # 1.2 M21 upkeep and the boiler gauge: stand-ins until a RetroDiffusion icon is picked.
+    elif base == "machine_oil":
+        c.fill(rect(6, 2, 10, 4), (140, 100, 60))
+        c.fill(rect(5, 4, 11, 14), (230, 190, 70))
+    elif base == "machine_brush":
+        c.fill(rect(7, 8, 9, 15), (150, 100, 60))
+        c.fill(rect(4, 2, 12, 8), (40, 36, 34))
+    elif base == "pressure_gauge":
+        c.fill(rect(3, 3, 13, 13), (230, 220, 196))
+        c.fill(rect(5, 5, 11, 11), (240, 244, 246))
+        c.fill({(8, 8), (9, 7), (10, 6)}, (200, 40, 40))
     elif base == "milk_crate":
         c.fill(rect(2, 8, 14, 14), (176, 124, 78))
         c.fill(rect(2, 10, 14, 11), (60, 120, 200))

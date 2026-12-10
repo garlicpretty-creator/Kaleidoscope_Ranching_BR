@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "machine_oil",
+    "metalness_emissive_roughness_subsurface": "machine_oil_mers",
+    "normal": "machine_oil_normal"
+  }
+}

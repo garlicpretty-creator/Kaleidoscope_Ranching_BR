@@ -36,6 +36,7 @@ import { DRYING, DRYING_TICKS, SMOKING } from "../data/processing.js";
 import { carcassData, cutsOf, nextCut, rollCut } from "./butcherRack.js";
 import { HOOK_RACK, takeHook } from "./facilities.js";
 import { takeStoredEggs } from "./nest.js";
+import { machineEvent } from "./machines.js";
 import { machineSpeed, machineTurning, powerBlockEvents, registerMachine } from "./power.js";
 
 const BUSY = rid("busy");
@@ -119,13 +120,17 @@ export function tickCutter(block) {
   if (batch && batch.progress >= batch.passes) {
     const left = putAll(containerOf(block.below()), batch.outputs);
     if (left.length) batch.outputs = left;
-    else batch = undefined;
+    else {
+      emitRanchEvent("machine_finished", machineEvent(block, "cut/carcass"));
+      batch = undefined;
+    }
   }
   if (!batch && speed > 0) {
     const carcass = nextCarcass(block);
     if (carcass) {
       batch = { carcass, passes: CARCASS_CUTTER.passes, progress: 0, outputs: allCuts(carcass) };
       emitRanchEvent("butchered", { carcass: rid(carcass.carcass) });
+      emitRanchEvent("machine_started", machineEvent(block, "cut/carcass"));
       cue(block, "block.grindstone.use", { pitch: 0.8 });
     }
   }

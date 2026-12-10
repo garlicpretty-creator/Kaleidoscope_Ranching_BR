@@ -190,6 +190,7 @@ export const GUIDE_TEXT_KEYS = {
       "照顧：每隻動物每天要吃到飼料、喝到水、被照料（蹲下空手撫摸，或用毛刷刷）、畜欄乾淨。四項都做到，隔天好感度 +1 心，最多 5 心。繁殖、受精蛋、換羽、松露和役用都要看好感度。",
       "成年母畜每天可以擠一次奶，每次用掉一個空玻璃瓶。母禽只在巢箱裡下蛋；受精蛋放在巢箱或有熱源的孵化器裡，2 天孵化。",
       "加工方塊都一樣：手持任一材料點方塊，背包裡材料齊了就開始；時間到再點一次取出。加工途中打掉會退回材料。一個遊戲日約是現實 20 分鐘。樂牧的食物吃飽了也能吃。",
+      "工業（1.2）：水車、風車、蒸汽鍋爐、沼氣機或踏車出動力，傳動軸、齒輪箱、皮帶輪把它接到機器。機器從正上方的容器拿料、成品放進正下方的容器；網路不夠力時一起變慢，沒有動力就不開工。機器做 7 天要上一次潤滑油，做 3 天會積灰，用機器清潔刷刷掉；不保養只會變慢，不會壞，也能在觀察手冊的設定裡關掉。",
       "畫面上不會跳出提示文字，各樣東西怎麼用，都寫在本章的條目裡。",
     ].join("\n\n"),
     all: "全部條目",
@@ -208,6 +209,7 @@ export const GUIDE_TEXT_KEYS = {
       "Care: every day each animal needs feed, water, care (pet it while sneaking with an empty hand, or brush it) and a clean pen. With all four met, its affection rises by one heart the next day, up to five. Breeding, fertilized eggs, molting, truffles and work all depend on affection.",
       "Adult females can be milked once a day; each milking uses an empty glass bottle. Hens lay only in Nest Boxes; fertilized eggs hatch in two days in a nest box or a heated Incubator.",
       "Every processing block works the same way: use it while holding any ingredient and it starts when your inventory holds them all; use it again when the time is up to take the result. Breaking it while it works gives the ingredients back. A game day is about 20 real minutes. All Ranching food can be eaten with a full hunger bar.",
+      "Industry (1.2): water wheels, windmills, steam boilers, biogas engines or treadmills make power, and shafts, gearboxes and belt pulleys carry it to machines. A machine takes from the container right above it and puts its results in the container right below; when a network is short of power its machines all slow down, and without power they start nothing. A machine wants machine oil after 7 days of work and gathers dust after 3, which a machine brush takes off; neglect only slows it, never breaks it, and upkeep can be turned off in the notebook's settings.",
       "Nothing pops up on screen to explain things; how each item and block works is written in this chapter's entries.",
     ].join("\n\n"),
     all: "All Entries",
@@ -630,6 +632,18 @@ export const GUIDE_TEXT = {
   ],
   shearing_station: [
     ["耗 2 轉，下方要放容器。動物走上來或拴在旁邊（2 格內）就自動剪：綿羊、羊駝和用剪刀一樣，吃草後長回來；山羊、氂牛、兔每天各梳一次，出羊絨、氂牛毛、兔毛。", "Uses 2 power, with a container below. It shears the adults that walk onto it or are tied up beside it (within 2 blocks): sheep and alpacas as shears do, regrowing by grazing; goats, yaks and rabbits once a day each, for cashmere, yak hair and rabbit fur."],
+  ],
+  // --- 1.2 M21 保養 (systems/maintenance.js) ------------------------------------------------
+  machine_oil: [
+    ["牛脂或羊脂加一個玻璃瓶做 1 瓶，豬油加兩個玻璃瓶做 2 瓶。拿著點機器就上好油，玻璃瓶還你。", "A beef or mutton tallow and a glass bottle make one; lard and two bottles make two. Use it on a machine to oil it; the bottle comes back."],
+    ["機器每做 7 天要上一次油，沒上油的機器速度減半，轉的時候會吱吱叫，但不會壞。可以在觀察手冊的設定裡關掉保養。", "A machine wants oil after every 7 days of work: until then it runs at half speed and squeaks as it turns, but never breaks. Upkeep can be turned off in the notebook's settings."],
+  ],
+  machine_brush: [
+    ["3 根豬鬃綁在木棒上。拿著點機器就把灰塵刷掉。", "Three pig bristles on a stick. Use it on a machine to dust it."],
+    ["機器每做 3 天會積一層灰，會冒灰、速度剩四分之三，刷掉就恢復。", "A machine gathers dust after 3 days of work: it puffs dust and runs at three quarters speed until brushed."],
+  ],
+  pressure_gauge: [
+    ["牛角或羊角做外殼，加銅錠和玻璃片。蒸汽鍋爐要用一個。", "A cattle or billy goat horn for the case, with copper and a glass pane. The steam boiler needs one."],
   ],
   mixed_feed_pellets: [
     ["製粒機壓的混合飼料，放進飼料槽 1 份抵 2 份。", "Mixed feed from the pellet mill: each counts as two in a trough."],

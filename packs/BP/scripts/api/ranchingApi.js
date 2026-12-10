@@ -14,6 +14,12 @@
 //   in   kaleidoscope_ranching:query_animal       { entity, ref? }: ask about one animal
 //   out  kaleidoscope_ranching:animal_info        the answer: sex, hearts, needs, pregnancy
 //   out  kaleidoscope_ranching:api_result         { event, id, ok, error? } for every register_*
+//   1.2 工業 (capabilities industry_power, industry_machine):
+//   in   kaleidoscope_ranching:register_power_source  { block, output, when? }: a block that gives power
+//   in   kaleidoscope_ranching:register_machine       { block, demand }: a block that draws power
+//   in   kaleidoscope_ranching:query_power        { dimension?, x, y, z, ref? }: the network of a block
+//   out  kaleidoscope_ranching:power_info         the answer: supply, demand, speed, blocks
+//   out  kaleidoscope_ranching:industry_event     machine_started / machine_finished / power_network_changed
 //
 // ## Rules (same as Cookery's v1 API): field names stay compatible within
 // ## v1; registrations last for the current world session only and are safe
@@ -25,7 +31,8 @@ import { GESTATION_DAYS, INCUBATION_DAYS } from "../data/animals.js";
 import { KIND, registerFeed } from "../data/feeds.js";
 import { registerSpecies } from "../data/species.js";
 import { STATIONS, addAnimal, addButcherEntry, addRecipe } from "../core/content.js";
-import { onRanchEvent } from "../core/events.js";
+import { INDUSTRY_EVENTS, onRanchEvent } from "../core/events.js";
+import { machineSpeed, networkOf, powerOf, registerMachine as addMachine, registerPowerSource as addPowerSource } from "../systems/power.js";
 import { isBaby, sexOf, speciesOf } from "../core/animal.js";
 import { getAffection } from "../core/husbandry.js";
 import { today } from "../core/time.js";
@@ -50,11 +57,15 @@ export const CAPABILITIES = [
   "recipes_1_1", "butcher_offal", "animal_1_1", "feed_1_1", "remedy", "events_1_1", "query_1_1", "tag_contract",
   // 1.1 追加 草場與新夥伴 (docs/API.md "草場與新夥伴")
   "animal_pasture", "events_pasture", "query_pasture",
+  // 1.2 工業 (docs/API.md "1.2 新增：工業")
+  "industry_power", "industry_machine",
 ];
 
 /** Most entries of each kind one world session accepts, so a broken add-on cannot grow memory forever. */
-export const LIMITS = { animal: 64, feed: 256, recipe: 256, butcher: 64, remedy: 64 };
-const counts = { animal: new Set(), feed: new Set(), recipe: new Set(), butcher: new Set(), remedy: new Set() };
+export const LIMITS = { animal: 64, feed: 256, recipe: 256, butcher: 64, remedy: 64, power_source: 32, machine: 64 };
+const counts = {
+  animal: new Set(), feed: new Set(), recipe: new Set(), butcher: new Set(), remedy: new Set(), power_source: new Set(), machine: new Set(),
+};
 
 // 1.1: "ruminant" (silage kind) and "calcium" (poultry calcium feed).
 const FEED_KINDS = { grass: KIND.GRASS, grain: KIND.GRAIN, veg: KIND.VEG, mixed: KIND.MIXED, concentrate: KIND.CONCENTRATE, ruminant: KIND.SILAGE, calcium: KIND.CALCIUM };
@@ -296,6 +307,61 @@ export function registerRemedyItem(data) {
 }
 
 /**
+ * register_power_source { block: "ns:water_wheel", output: 1–16, when?: "always" | "water" | "sky" }
+ * (1.2, capability industry_power). The block joins Ranching's power networks on all six faces and
+ * gives `output` 轉: always, while flowing water is within two blocks below it, or under open sky.
+ */
+export function registerPowerSourceBlock(data) {
+  const block = ownId(data.block, "block");
+  const output = int(data.output, "output", 1, 16);
+  const when = data.when ?? "always";
+  if (!["always", "water", "sky"].includes(when)) fail('when must be "always", "water" or "sky"');
+  room("power_source", block);
+  addPowerSource(block, { output, when });
+  return block;
+}
+
+/**
+ * register_machine { block: "ns:mill", demand: 1–16 } (1.2, capability industry_machine). The block
+ * joins power networks on all six faces and always asks for `demand` 轉; the add-on reads how fast
+ * it may run with query_power (speed 0..1).
+ */
+export function registerMachineBlock(data) {
+  const block = ownId(data.block, "block");
+  const demand = int(data.demand, "demand", 1, 16);
+  room("machine", block);
+  addMachine(block, { demand, foreign: true });
+  return block;
+}
+
+/**
+ * query_power { dimension?: "minecraft:overworld", x, y, z, ref? } (1.2, capability industry_power).
+ * Answers with power_info: { found, supply, demand, speed, blocks, overloaded }. `speed` is the share
+ * of full speed a machine at that block runs at (0..1); found is false when the block is not on a
+ * power network.
+ */
+export function queryPower(data) {
+  const info = { found: false };
+  if (data.ref !== undefined) info.ref = String(data.ref).slice(0, 64);
+  const location = { x: int(data.x, "x", -30000000, 30000000), y: int(data.y, "y", -64, 320), z: int(data.z, "z", -30000000, 30000000) };
+  let block;
+  try {
+    block = world.getDimension(typeof data.dimension === "string" ? data.dimension : "minecraft:overworld").getBlock(location);
+  } catch {}
+  const net = block && networkOf(block);
+  if (!net) return info;
+  const { supply, demand } = powerOf(net);
+  return Object.assign(info, {
+    found: true,
+    supply,
+    demand,
+    speed: Math.round(machineSpeed(block) * 1000) / 1000,
+    blocks: net.keys.length,
+    overloaded: net.overloaded,
+  });
+}
+
+/**
  * query_animal { entity: "<entity id>", ref?: string }
  * Answers with animal_info. `ref` is echoed back so the asker can match the
  * answer to its question. Built-in and registered animals both answer.
@@ -344,6 +410,8 @@ const HANDLERS = {
   [EV("register_recipe")]: registerRecipe,
   [EV("register_butcher")]: registerButcher,
   [EV("register_remedy")]: registerRemedyItem,
+  [EV("register_power_source")]: registerPowerSourceBlock,
+  [EV("register_machine")]: registerMachineBlock,
 };
 
 // --- transport -----------------------------------------------------------------------
@@ -363,6 +431,16 @@ export function announceReady() {
 /** Handles one incoming script event; returns the api_result payload for register_* (exported for tests). */
 export function handleScriptEvent(id, message) {
   if (id === EV("api_ping")) return announceReady();
+  if (id === EV("query_power")) {
+    let info;
+    try {
+      info = queryPower(object(JSON.parse(String(message ?? "")), "message"));
+    } catch (error) {
+      info = { found: false, error: error instanceof ApiError ? error.message : "message is not valid JSON" };
+    }
+    send("power_info", info);
+    return info;
+  }
   if (id === EV("query_animal")) {
     let info;
     try {
@@ -390,7 +468,7 @@ export function handleScriptEvent(id, message) {
     result = { event, id: handler(data), ok: true };
   } catch (error) {
     if (!(error instanceof ApiError)) console.warn(`[kaleidoscope_ranching] ${event} failed: ${error}`);
-    result = { event, id: data.id ?? data.item ?? data.carcass, ok: false, error: error instanceof ApiError ? error.message : String(error) };
+    result = { event, id: data.id ?? data.item ?? data.carcass ?? data.block, ok: false, error: error instanceof ApiError ? error.message : String(error) };
   }
   send("api_result", result);
   return result;
@@ -402,7 +480,8 @@ export function startRanchingApi() {
   });
 
   // Rebroadcast ranch events for quest and achievement add-ons.
-  onRanchEvent((type, data) => send("animal_event", { type, ...data }));
+  // 1.2: the factory's events go out on their own channel.
+  onRanchEvent((type, data) => send(INDUSTRY_EVENTS.has(type) ? "industry_event" : "animal_event", { type, ...data }));
 
   // ## Answer pings, and also announce once after load for add-ons that only
   // ## listen (they may have pinged before Ranching subscribed).

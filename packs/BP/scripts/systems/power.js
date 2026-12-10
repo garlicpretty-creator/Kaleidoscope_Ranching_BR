@@ -33,6 +33,8 @@ import { isBaby, speciesOf } from "../core/animal.js";
 import { rid, shortId } from "../core/ids.js";
 import { consumeMainHand, dropItems, isCreative, mainHand } from "../core/inventory.js";
 import { needsMetToday } from "../care/state.js";
+import { emitRanchEvent } from "../core/events.js";
+import { clearWear, maintenanceFactor, noteWork, startMaintenance } from "./maintenance.js";
 import {
   BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION, TREADMILL_ANIMALS,
   TREADMILL_DUSK, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE, WINDMILL_FROM, WINDMILL_MAX,
@@ -48,17 +50,28 @@ const GAUGE = rid("gauge");
 const CARDINAL = "minecraft:cardinal_direction";
 
 const MACHINES = new Map(); // typeId → { demand, working(block) }
+// 1.2 M21: blocks of other add-ons that give power (api/ranchingApi.js register_power_source).
+const FOREIGN_SOURCES = new Map(); // typeId → { output, when: "always" | "water" | "sky" }
+
+/** Another add-on's block gives `output` 轉: always, over flowing water, or under open sky. */
+export function registerPowerSource(typeId, { output, when = "always" }) {
+  FOREIGN_SOURCES.set(typeId, { output, when });
+  invalidate();
+}
+export const isForeignPowerBlock = (typeId) => FOREIGN_SOURCES.has(typeId) || (MACHINES.has(typeId) && MACHINES.get(typeId).foreign === true);
+/** Whether oil and the cleaning brush work on this block (every machine on a network). */
+export const isMachine = (block) => !!block && MACHINES.has(block.typeId);
 
 /** A machine joins power networks on every face; `working(block)` says whether it asks for power now. */
-export function registerMachine(typeId, { demand, working = () => true }) {
-  MACHINES.set(typeId, { demand, working });
+export function registerMachine(typeId, { demand, working = () => true, foreign = false }) {
+  MACHINES.set(typeId, { demand, working, foreign });
   invalidate();
 }
 
 const kindOf = (typeId) => {
   const id = shortId(typeId);
   if (TRANSMISSION[id]) return "transmission";
-  if (SOURCES[id]) return "source";
+  if (SOURCES[id] || FOREIGN_SOURCES.has(typeId)) return "source";
   if (MACHINES.has(typeId)) return "machine";
   return undefined;
 };
@@ -178,7 +191,14 @@ const output = new Map(); // source key → 轉 it gave on its last clock pass
 export function powerOf(net) {
   if (!net || net.overloaded) return { supply: 0, demand: 0 };
   let supply = 0;
-  for (const key of net.sources) supply += output.get(key) ?? 0;
+  for (const key of net.sources) {
+    if (output.has(key)) supply += output.get(key);
+    else {
+      const block = blockAt(key);
+      const foreign = block && FOREIGN_SOURCES.get(block.typeId);
+      if (foreign) supply += foreignOutput(block, foreign);
+    }
+  }
   let demand = 0;
   for (const key of net.machines) {
     const block = blockAt(key);
@@ -188,11 +208,23 @@ export function powerOf(net) {
   return { supply, demand };
 }
 
-/** The share of full speed (0..1) a machine's network gives it. */
+/** The share of full speed (0..1) a machine's network gives it, less when it wants oil or is dusty. */
 export function machineSpeed(block) {
   const { supply, demand } = powerOf(networkOf(block));
   if (supply <= 0) return 0;
-  return demand <= supply ? 1 : supply / demand;
+  return (demand <= supply ? 1 : supply / demand) * maintenanceFactor(block);
+}
+
+/** What another add-on's source gives now (computed live: Ranching's clock does not visit it). */
+function foreignOutput(block, { output: given, when }) {
+  if (when === "water") return waterWheelOutput(block) > 0 ? given : 0;
+  if (when === "sky") {
+    try {
+      const top = block.dimension.getTopmostBlock({ x: block.location.x, z: block.location.z });
+      if (top && top.location.y > block.location.y) return 0;
+    } catch {}
+  }
+  return given;
 }
 
 /** 0 still, 1 turning slowly (more asked than given), 2 full speed. */
@@ -366,6 +398,7 @@ function noteTurning(block) {
 
 /** A machine's own moving part turns while it works with power (systems/machines.js). */
 export function machineTurning(block, working) {
+  if (working) noteWork(block);
   const key = blockKeyOf(block);
   const speed = working ? turnSpeed(networkOf(block)) : 0;
   if (speed > 0) turning.set(key, speed);
@@ -473,6 +506,7 @@ export function powerBlockEvents(extra = {}) {
       // ## Stepping `turn` or another state of the same block is no new block: nothing to redo.
       if (event.previousBlock?.type?.id === event.block.typeId) return;
       invalidate();
+      networkChanged(event.block.dimension, event.block.location);
       extra.onPlace?.(event);
       const { block } = event;
       system.run(() => refreshAround(block.dimension, block.location));
@@ -481,11 +515,18 @@ export function powerBlockEvents(extra = {}) {
       invalidate();
       const dimension = dimensionOf(event);
       const location = { ...event.block.location };
+      clearWear(dimension, location);
+      networkChanged(dimension, location);
       turning.delete(keyOf(dimension.id, location));
       extra.onPlayerBreak?.(event);
       system.run(() => refreshAround(dimension, location));
     },
   });
+}
+
+/** 1.2 M21: a power block came or went (api: industry_event power_network_changed). */
+function networkChanged(dimension, location) {
+  emitRanchEvent("power_network_changed", { dimension: dimension.id, location: { x: location.x, y: location.y, z: location.z } });
 }
 
 const breakAlso = (component, fn) => {
@@ -580,4 +621,15 @@ export function startPower() {
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);
+  startMaintenance(isMachine);
+  // 1.2 M21: other add-ons' power blocks have no Ranching component; watch them come and go.
+  const foreignChanged = (typeId, dimension, location) => {
+    if (!isForeignPowerBlock(typeId)) return;
+    invalidate();
+    networkChanged(dimension, location);
+    system.run(() => refreshAround(dimension, location));
+  };
+  world.afterEvents.playerPlaceBlock?.subscribe(({ block }) => foreignChanged(block.typeId, block.dimension, { ...block.location }));
+  world.afterEvents.playerBreakBlock?.subscribe(({ block, brokenBlockPermutation }) =>
+    foreignChanged(brokenBlockPermutation?.type?.id, block.dimension, { ...block.location }));
 }

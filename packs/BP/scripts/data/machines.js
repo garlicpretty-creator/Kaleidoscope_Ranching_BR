@@ -156,4 +156,12 @@ export const SHEARING_STATION = {
   daily: { goat: "goat_cashmere", yak: "yak_hair", rabbit: "rabbit_fur" },
 };
 
+// --- 1.2 M21 保養 (systems/maintenance.js) ------------------------------------------------
+
+/** Maintenance, on unless turned off in the notebook's settings. A machine counts the clock passes
+ *  it works: after `oilPasses` (7 days) it wants oil and runs at `oilSpeed`; after `dustPasses`
+ *  (3 days) dust has settled on it and it runs at `dustSpeed`, until a cleaning brush takes it off.
+ *  Neither ever breaks a machine. */
+export const MAINTENANCE = { oilPasses: 280, dustPasses: 120, oilSpeed: 0.5, dustSpeed: 0.75 };
+
 export const MACHINE_IDS = [...Object.keys(MACHINES), "aging_cellar", "carcass_cutter", "egg_conveyor", "egg_sorter", "manure_scraper", "sprinkler", "shearing_station"];

@@ -22,7 +22,12 @@ export function onRanchEvent(listener) {
  *                kind: "pet" | "brush" | "treat" | "ear_tag" | "nursing_bottle"
  *   "foraged"    an animal dug something up { animal, entity, items: { itemId: count } } (1.1 松露)
  *   "moulted"    a duck or goose shed down  { animal, entity, items: { itemId: count } } (1.1 換羽)
+ * 1.2 工業 (api: industry_event, not animal_event; INDUSTRY_EVENTS):
+ *   "machine_started"        a machine took a batch  { machine, recipe, dimension, location }
+ *   "machine_finished"       its outputs went out     { machine, recipe, dimension, location }
+ *   "power_network_changed"  a power block came or went { dimension, location }
  */
+export const INDUSTRY_EVENTS = new Set(["machine_started", "machine_finished", "power_network_changed"]);
 export function emitRanchEvent(type, data) {
   for (const listener of listeners) {
     try {

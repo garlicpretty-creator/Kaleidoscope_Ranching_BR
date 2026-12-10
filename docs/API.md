@@ -10,7 +10,7 @@
 2. 樂牧會回 `kaleidoscope_ranching:api_ready`：
 
 ```json
-{ "api": 1, "version": "1.1.0", "capabilities": ["register_animal", "register_feed", "register_recipe", "register_butcher", "animal_event", "api_result", "query_animal", "care_events"] }
+{ "api": 1, "version": "1.2.0", "capabilities": ["register_animal", "register_feed", "register_recipe", "register_butcher", "animal_event", "api_result", "query_animal", "care_events"] }
 ```
 
 樂牧在世界載入約 1 秒後也會主動送一次 `api_ready`，所以只監聽不 ping 也收得到。收到 `api_ready` 之後再送出註冊，送之前先確認 `capabilities` 裡有你要用的項目。
@@ -23,7 +23,7 @@
 - **只能註冊自己命名空間的識別碼**：動物、飼料物品、屠體、配方 id 都不能是 `minecraft:` 或 `kaleidoscope_ranching:`。拿來當材料或分切產物的物品可以是任何命名空間。
 - **內建內容優先**：樂牧自己的動物、飼料、配方、屠體都不能被覆蓋。
 - **一則訊息上限約 2048 字元**：這是基岩版腳本事件的限制，每則訊息只放一筆註冊。
-- **數量上限**：每次世界載入最多 64 種動物、256 種飼料、256 條配方、64 種屠體。
+- **數量上限**：每次世界載入最多 64 種動物、256 種飼料、256 條配方、64 種屠體；1.2 起另有 32 種動力來源、64 種機器。
 - v1 的事件名稱與欄位會保持相容；有破壞性變更時會改用新的 `api` 版本號。
 
 每一筆 `register_*` 都會收到一則 `kaleidoscope_ranching:api_result`：
@@ -223,6 +223,69 @@
 
 標籤契約多一個：方塊標籤 `kaleidoscope_ranching:pasture_grass`，掛上的方塊算進草場的草量。
 
+## 1.2 新增：工業
+
+| 能力 | 內容 |
+| --- | --- |
+| `industry_power` | 新事件 `register_power_source`（你的方塊供應動力）與 `query_power`（查詢方塊所在動力網的供需）；`industry_event` 的 `power_network_changed` |
+| `industry_machine` | 新事件 `register_machine`（你的方塊消耗動力）；`industry_event` 的 `machine_started`、`machine_finished` |
+
+### register_power_source（需要 `industry_power`）
+
+```json
+{ "block": "my_pack:dynamo", "output": 4, "when": "always" }
+```
+
+| 欄位 | 內容 |
+| --- | --- |
+| `block` | 你的方塊（自己的命名空間）。它的六個面都能接上樂牧的傳動軸、齒輪箱和機器 |
+| `output` | 1 到 16：供應幾「轉」。參考：水車 4、風車最多 6、蒸汽鍋爐 8、沼氣引擎 6 |
+| `when` | 選填。`"always"`（預設）：一直供應；`"water"`：底下兩格內有流水才供應，像水車；`"sky"`：頭頂露天才供應 |
+
+### register_machine（需要 `industry_machine`）
+
+```json
+{ "block": "my_pack:mill", "demand": 3 }
+```
+
+`block` 是你的方塊（自己的命名空間），`demand` 是 1 到 16，表示它要的「轉」數。它接在網路上時一直算進需求。樂牧不會替它運轉，你的腳本用 `query_power` 讀 `speed` 自己決定要跑多快。動力不夠時整個網路的機器一起變慢；超過網路上限（方塊太多）時整個網路停止。
+
+### query_power（需要 `industry_power`）
+
+```json
+{ "dimension": "minecraft:overworld", "x": 10, "y": 64, "z": -3, "ref": "q1" }
+```
+
+`dimension` 選填，預設主世界；`ref` 選填，會原樣附在回覆裡。樂牧回 `kaleidoscope_ranching:power_info`：
+
+```json
+{ "ref": "q1", "found": true, "supply": 4, "demand": 6, "speed": 0.667, "blocks": 4, "overloaded": false }
+```
+
+| 欄位 | 內容 |
+| --- | --- |
+| `found` | 那個方塊在不在動力網上；`false` 時沒有其他欄位 |
+| `supply`、`demand` | 整個網路的供應與需求（轉） |
+| `speed` | 那個位置的機器能跑全速的幾成（0 到 1）。樂牧自己的機器還會乘上保養狀態 |
+| `blocks` | 網路上的方塊數 |
+| `overloaded` | 方塊太多，整個網路停止 |
+
+訊息不是 JSON 或座標不合法時，回覆是 `{ "found": false, "error": "..." }`。
+
+### industry_event（樂牧送出）
+
+`kaleidoscope_ranching:industry_event`，和 `animal_event` 分開送：
+
+| `type` | 其他欄位 |
+| --- | --- |
+| `machine_started` | `machine`（方塊 id）、`recipe`（配方 id）、`dimension`、`location` `{x, y, z}`：機器放進一批料開始做 |
+| `machine_finished` | 同上：一批做完，成品送到下方容器 |
+| `power_network_changed` | `dimension`、`location`：玩家放下或拆掉一個動力方塊（傳動、來源、機器，包括你註冊的） |
+
+### 保養
+
+樂牧自己的機器每運轉約 7 天要上一次潤滑油（拿潤滑油對機器使用），沒上油時只剩半速；運轉約 3 天會積塵，用機器清潔刷刷掉之前慢一點。機器不會壞。你註冊的機器不受保養影響。伺服器可以關掉保養，見下方「伺服器設定指令」。
+
 ## 樂牧會主動找的附加包
 
 樂牧載入一秒後會送出下面的 `api_ping`。有回覆才會動作；沒裝的話什麼都不會發生，也不會在畫面上顯示文字。
@@ -258,3 +321,11 @@
 ```
 
 關閉或開啟疾病。關閉後不會再有動物生病，已經生病的會在下一次每日檢查時痊癒。觀察手冊的設定頁也能切換。
+
+1.2 起另有：
+
+```
+/scriptevent kaleidoscope_ranching:config maintenance off
+```
+
+關閉或開啟機器保養（上油、清灰塵）。關閉後機器一律全速，不再累積磨損。觀察手冊的設定頁也能切換。

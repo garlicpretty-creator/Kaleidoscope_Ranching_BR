@@ -260,6 +260,7 @@
             "items": [
               "kaleidoscope_ranching:oiled_leather",
               "kaleidoscope_ranching:drive_belt",
+              "kaleidoscope_ranching:pressure_gauge",
               "kaleidoscope_ranching:yarn",
               "kaleidoscope_ranching:fine_yarn",
               "kaleidoscope_ranching:felt",
@@ -314,6 +315,8 @@
               "name": "kaleidoscope_ranching:itemGroup.name.ranching_tools"
             },
             "items": [
+              "kaleidoscope_ranching:machine_oil",
+              "kaleidoscope_ranching:machine_brush",
               "kaleidoscope_ranching:leather_apron",
               "kaleidoscope_ranching:lasso",
               "kaleidoscope_ranching:pack_bag",

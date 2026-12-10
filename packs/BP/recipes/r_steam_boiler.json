@@ -8,7 +8,7 @@
       "crafting_table"
     ],
     "pattern": [
-      "IBI",
+      "IGI",
       "ISI",
       "KFK"
     ],
@@ -16,8 +16,8 @@
       "I": {
         "item": "minecraft:iron_ingot"
       },
-      "B": {
-        "item": "minecraft:bucket"
+      "G": {
+        "item": "kaleidoscope_ranching:pressure_gauge"
       },
       "S": {
         "item": "kaleidoscope_ranching:shaft"

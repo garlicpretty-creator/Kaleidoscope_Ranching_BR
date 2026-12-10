@@ -81,6 +81,9 @@ const OVERRIDES = {
   lasso: { stack: 1, format: "1.21.90", components: { "kaleidoscope_ranching:lasso": {}, "minecraft:durability": { max_durability: 64 }, "minecraft:cooldown": { category: "kr_lasso", duration: 1 } } },
   feather_duster: { stack: 1, format: "1.21.90", components: { "kaleidoscope_ranching:feather_duster": {}, "minecraft:durability": { max_durability: 64 } } },
   egg_candler: { stack: 1, format: "1.21.90", components: { "kaleidoscope_ranching:egg_candler": {} } },
+  // 1.2 M21 保養: used on a machine (systems/maintenance.js).
+  machine_oil: { stack: 16, format: "1.21.90", components: { "kaleidoscope_ranching:machine_oil": {} } },
+  machine_brush: { stack: 1, format: "1.21.90", components: { "kaleidoscope_ranching:machine_brush": {}, "minecraft:durability": { max_durability: 64 } } },
   // 1.1 追加 草場與放牧 (systems/pasture.js)
   pasture_seed: { stack: 64, format: "1.21.90", components: { "kaleidoscope_ranching:pasture_seed": {} } },
   vet_medicine: { stack: 16 },
@@ -260,7 +263,14 @@ const RECIPES = [
   shaped("clutch", [" R ", "SIS", " C "], { R: { item: "minecraft:lever" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, C: { item: "minecraft:copper_ingot" } }, "clutch"),
   shaped("water_wheel", ["PPP", "PSP", "PPP"], { P: planks, S: { item: rid("shaft") } }, "water_wheel"),
   shaped("windmill", ["WSW", " T ", "PFP"], { W: { tag: "minecraft:wool" }, S: { item: rid("shaft") }, T: { item: "minecraft:stick" }, P: planks, F: { item: "minecraft:oak_fence" } }, "windmill"),
-  shaped("steam_boiler", ["IBI", "ISI", "KFK"], { I: { item: "minecraft:iron_ingot" }, B: { item: "minecraft:bucket" }, S: { item: rid("shaft") }, K: { item: "minecraft:brick" }, F: { item: "minecraft:furnace" } }, "steam_boiler"),
+  shaped("steam_boiler", ["IGI", "ISI", "KFK"], { I: { item: "minecraft:iron_ingot" }, G: { item: rid("pressure_gauge") }, S: { item: rid("shaft") }, K: { item: "minecraft:brick" }, F: { item: "minecraft:furnace" } }, "steam_boiler"),
+  // 1.2 M21: the boiler's gauge has a horn case (cattle or billy goat horn).
+  shaped("pressure_gauge_cattle", [" C ", "CHC", " G "], { C: { item: "minecraft:copper_ingot" }, H: { item: rid("cattle_horn") }, G: { item: "minecraft:glass_pane" } }, "pressure_gauge"),
+  shaped("pressure_gauge_goat", [" C ", "CHC", " G "], { C: { item: "minecraft:copper_ingot" }, H: { item: rid("billy_goat_horn") }, G: { item: "minecraft:glass_pane" } }, "pressure_gauge"),
+  // 1.2 M21 保養: tallow or lard in a bottle oils machines; pig bristle on a stick dusts them.
+  shapeless("machine_oil", [{ tag: "kaleidoscope_ranching:tallow" }, { item: "minecraft:glass_bottle" }], "machine_oil"),
+  shapeless("machine_oil_lard", [{ item: rid("lard") }, { item: "minecraft:glass_bottle" }, { item: "minecraft:glass_bottle" }], "machine_oil", 2),
+  shaped("machine_brush", ["BBB", " S "], { B: { item: rid("pig_bristle") }, S: { item: "minecraft:stick" } }, "machine_brush"),
   // 1.2 M17 乳品廠 (systems/machines.js): each built round a shaft, the powered ones round their hand station.
   shaped("powered_churn", ["ISI", "IBI"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, B: { item: rid("butter_churn") } }, "powered_churn"),
   shaped("powered_separator", ["ISI", "ICI"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, C: { item: rid("cream_separator") } }, "powered_separator"),

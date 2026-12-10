@@ -377,6 +377,15 @@
     "kr_drive_belt": {
       "textures": "textures/items/ranching/drive_belt"
     },
+    "kr_machine_oil": {
+      "textures": "textures/items/ranching/machine_oil"
+    },
+    "kr_machine_brush": {
+      "textures": "textures/items/ranching/machine_brush"
+    },
+    "kr_pressure_gauge": {
+      "textures": "textures/items/ranching/pressure_gauge"
+    },
     "kr_leather_apron": {
       "textures": "textures/items/ranching/leather_apron"
     },
