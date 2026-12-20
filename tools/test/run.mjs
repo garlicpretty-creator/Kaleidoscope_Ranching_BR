@@ -3943,13 +3943,23 @@ test("Harvest: once it answers (or its corn exists), four Harvest corn make four
 test("M11: with the Tavern, the extension goes out and its grapes become feed", () => {
   clearWorld();
   system.__scriptEvents.length = 0;
-  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: JSON.stringify({ api: 1, version: "0.3.0", capabilities: ["shaker_recipes", "external_shaker_inputs", "guide_pages"] }), sourceType: "Server" });
+  const ready = JSON.stringify({ api: 1, version: "0.3.0", capabilities: ["shaker_recipes", "external_shaker_inputs", "guide_pages"] });
+  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: ready, sourceType: "Server" });
+  __advance(2);
+  assert(system.__scriptEvents.some((e) => e.id === "kaleidoscope_tavern:api_ping"), "the SDK pings once it knows the Tavern's capabilities");
+  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: ready, sourceType: "Server" }); // the Tavern answers
   __advance(40);
   const begin = system.__scriptEvents.filter((e) => e.id === "kaleidoscope_tavern:extension_begin").map((e) => JSON.parse(e.message)).at(-1);
   equal(begin?.source, "kaleidoscope_ranching", "extension sent");
   assert(system.__scriptEvents.some((e) => e.id === "kaleidoscope_tavern:extension_commit"), "and committed");
   assert(LIVE_FEEDS["kaleidoscope_tavern:grape"], "grapes are feed");
   equal(tavernApi.TAVERN_EXTENSION.recipes.filter((r) => r.kind === "shaker").length, 2, "two shaker drinks");
+  const old = tavernApi.extensionFor(["guide_pages"]);
+  equal(old.recipes.filter((r) => r.kind === "shaker").length, 0, "an older Tavern without the shaker gets no shaker drinks");
+  equal(old.shakerInputs.length, 0, "nor shaker inputs");
+  equal(old.recipes.filter((r) => r.kind === "barrel").length, 2, "but still the milk wine");
+  equal(old.pages.map((p) => p.id).join(), "kaleidoscope_ranching:milk_wine", "and only the milk wine page");
+  equal(tavernApi.extensionFor(["shaker_recipes", "external_shaker_inputs"]), tavernApi.TAVERN_EXTENSION, "a full Tavern gets everything");
 });
 
 test("1.1: milk wine goes to the Tavern as two milk fluids and two barrel recipes carried in a horn cup", () => {
@@ -5755,6 +5765,31 @@ test("M21 API: machines announce their batches, and the network its changes, as 
   system.__scriptEvents.length = 0;
   POWER.powerBlockEvents().onPlace({ block: overworld.getBlock(P(0, 64, 1)), previousBlock: { type: { id: "minecraft:air" } } });
   assert(sent("industry_event").some((e) => e.type === "power_network_changed" && e.location?.z === 1), "power_network_changed");
+});
+
+// --- Audit fixes (2026-12) ----------------------------------------------------------------
+
+test("audit: every notebook text key exists in all three languages", () => {
+  const ui = ["notebook", "roster"].map((f) => readFileSync(new URL(`../../packs/BP/scripts/ui/${f}.js`, import.meta.url), "utf8")).join("\n");
+  const keys = new Set([...ui.matchAll(/\bT\("([a-z0-9_.]+)"/g)].map((m) => `kaleidoscope_ranching.ui.${m[1]}`));
+  assert(keys.has("kaleidoscope_ranching.ui.settings.maintenance"), "the upkeep toggle is read");
+  for (const lang of ["zh_TW", "zh_CN", "en_US"]) {
+    const text = readFileSync(new URL(`../../packs/RP/texts/${lang}.lang`, import.meta.url), "utf8");
+    const have = new Set(text.split(/\r?\n/).map((line) => line.split("=")[0]));
+    for (const key of keys) assert(have.has(key), `${lang} has ${key}`);
+  }
+});
+
+test("audit: the API takes registrations only from scripts, and refuses inherited feed kinds", () => {
+  system.__scriptEvents.length = 0;
+  system.__commandScriptEvent(`${API}:register_feed`, JSON.stringify({ item: "kr_cmd:oats", kind: "grain" }));
+  equal(sent("api_result").length, 0, "a /scriptevent from a player is ignored");
+  equal(LIVE_FEEDS["kr_cmd:oats"], undefined, "nothing registered");
+  for (const kind of ["constructor", "toString", "__proto__"]) {
+    equal(call("register_feed", { item: "kr_test:oats_" + kind.length, kind }).ok, false, `kind ${kind} refused`);
+  }
+  equal(call("register_animal", { id: "kr_test:yak9", reproduction: "gestation", breedItems: ["minecraft:wheat"], care: { eats: ["toString"] } }).ok, false, "care.eats refuses inherited names");
+  equal(call("register_feed", { item: "kr_test:oats_ok", kind: "grain" }).ok, true, "a real kind still works");
 });
 
 // --- Report ---------------------------------------------------------------

@@ -83,6 +83,7 @@ UI = {
     # 1.1 追加 草場與放牧 (systems/pasture.js)
     "settings.pasture": ("放牧（草場界樁範圍內的草可以當飼料）", "放牧（草场界桩范围内的草可以当饲料）", "Grazing (grass around a pasture post counts as feed)"),
     "settings.block_fx": ("方塊動畫與粒子（工作台轉動、煙與熱氣）", "方块动画与粒子（工作台转动、烟与热气）", "Block animations and particles (moving stations, smoke and steam)"),
+    "settings.maintenance": ("機器保養（機器要上油、清灰塵，否則變慢）", "机器保养（机器要上油、清灰尘，否则变慢）", "Machine upkeep (machines want oil and dusting, or they slow down)"),
     "observe.needs.grazed": ("今天在草場吃草。", "今天在草场吃草。", "Grazed on a pasture today."),
     "pasture.title": ("草場", "草场", "Pasture"),
     "pasture.grass": ("今天的草：%s 格，已吃掉 %s 格", "今天的草：%s 格，已吃掉 %s 格", "Today's grass: %s blocks, %s eaten"),
