@@ -15,6 +15,7 @@ import { MANURE_BLOCK } from "./manure.js";
 import { FEED_BAG, bagToTrough } from "../events/feed_bag.js";
 import { cue, refuse, levelPitch } from "../core/feedback.js";
 import { clockBlockEvents } from "../core/blockClock.js";
+import { give, isCreative } from "../core/inventory.js";
 
 export const TROUGH = "kaleidoscope_ranching:trough";
 
@@ -83,7 +84,9 @@ function interact(block, player) {
   const n = itemsThatFit(block, feed, player.isSneaking ? held.amount : 1);
   if (n <= 0) return refuse(player); // full, or holding another kind of feed
   addToTrough(block, feed.kind, n * feed.units);
+  const creative = isCreative(player);
   consumeMainhand(player, n);
+  if (feed.returns && !creative) give(player, feed.returns, n);
   cue(block, "block.composter.fill", { pitch: levelPitch(getState(block, "fill"), CARE.TROUGH_CAPACITY) });
 }
 

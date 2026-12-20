@@ -7,6 +7,8 @@ import { FEEDS } from "../data/feeds.js";
 import { TROUGH, addToTrough, itemsThatFit } from "./trough.js";
 import { clockBlockEvents } from "../core/blockClock.js";
 import { feedSourcesOf } from "../systems/feedPipe.js";
+import { putInto } from "../core/containers.js";
+import { dropItems } from "../core/inventory.js";
 
 // ## The clock runs every 30 s (40 times a game day), so 4 items a pass keeps
 // ## up with far more animals than one trough can serve.
@@ -30,6 +32,11 @@ export function tickAutoFeeder(block) {
           stack.amount -= n;
           container.setItem(i, stack);
         } else container.setItem(i, undefined);
+        // The bottle goes back where the whey came from, or onto the ground.
+        if (feed.returns) {
+          const left = putInto(container, feed.returns, n);
+          if (left) dropItems(block.dimension, feed.returns, left, { x: block.location.x + 0.5, y: block.location.y + 1, z: block.location.z + 0.5 });
+        }
         moved += n;
       }
     }

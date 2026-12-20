@@ -2104,6 +2104,17 @@ test("a crated animal comes back with its sex, name, wool, affection and pregnan
   equal(overworld.getEntities({ type: "kaleidoscope_ranching:sheep" }).filter(isBaby).length, 1, "the pregnancy carried over");
 });
 
+const CRATE_SYS = await import("../../packs/BP/scripts/systems/crate.js");
+test("audit: a baby whose growth was paused grows again out of the crate, and says so", () => {
+  clearWorld();
+  const calf = ranch("cow", 2, "female");
+  calf.triggerEvent("kaleidoscope_ranching:become_baby");
+  calf.setDynamicProperty("kaleidoscope_ranching:growth_paused", true);
+  const data = CRATE_SYS.snapshot(calf);
+  const back = CRATE_SYS.release(overworld, at(3), data);
+  equal(back.getDynamicProperty("kaleidoscope_ranching:growth_paused"), undefined, "not flagged paused");
+});
+
 test("a leashed animal cannot be crated", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -2629,6 +2640,7 @@ test("whey from the cheese press fills a trough as mixed feed that pigs eat", ()
   hold(player, "kaleidoscope_ranching:whey", 1);
   troughComponent.onPlayerInteract({ block: trough, player, dimension: overworld });
   equal(state(trough, "kind"), 4, "mixed feed");
+  equal(player.inventory.count("minecraft:glass_bottle"), 1, "the whey's bottle comes back");
   const pig = ranch("pig", 1, "female");
   runBlockClock();
   equal(care.feedTierToday(pig), 2, "pig fed at tier 2");
@@ -3085,7 +3097,20 @@ test("M8: the nursing bottle uses skim milk before whole milk", () => {
 // --- 1.1 M9: leather, fluff, cloth, hatching and feed -------------------------------
 
 const textiles = await import("../../packs/BP/scripts/systems/textiles.js");
+const moultModule = await import("../../packs/BP/scripts/systems/moult.js");
 const { tryMoult } = await import("../../packs/BP/scripts/systems/moult.js");
+test("audit: a shorn alpaca rung for by the cowbell still grows its fleece back a day later", () => {
+  clearWorld();
+  const MOULT = moultModule;
+  const alpaca = ranch("alpaca", 2, "female");
+  alpaca.triggerEvent("kaleidoscope_ranching:shear");
+  alpaca.triggerEvent("kaleidoscope_ranching:called");
+  assert(alpaca.hasComponent("minecraft:is_sheared"), "shorn");
+  MOULT.regrowFleece(alpaca);
+  __skipTime(MOULT.FLEECE_REGROW_TICKS);
+  equal(MOULT.regrowFleece(alpaca), true, "a day later the clock regrows it");
+  assert(!alpaca.hasComponent("minecraft:is_sheared"), "fleece back");
+});
 const RUG = COMPONENTS["kaleidoscope_ranching:rug"];
 
 test("M9: the tanning rack takes four rabbit hides, and oils leather with tallow", () => {
@@ -3250,6 +3275,22 @@ test("1.1: a cold incubator pauses with its lamp off; warm again, the eggs go on
   __advance(DAY * 0.8);
   sameLook(eggLook(incubator), [1, 1, 1, false], "warm again: big cracks before it hatches");
   noText(player, "no read-out");
+});
+
+test("audit: a cold incubator in an unloaded chunk does not count down while away", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const incubator = incubatorAt();
+  INCUBATOR.onPlace({ block: incubator, dimension: overworld });
+  hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
+  use(INCUBATOR, incubator, player);
+  nestModule.settleIncubator(incubator);
+  __skipTime(DAY * 10); // the chunk unloaded: no clock passes
+  nestModule.settleIncubator(incubator, 600); // back: the clock's first visit, still cold
+  __place(overworld, { x: 0, y: 63, z: 0 }, "minecraft:campfire");
+  nestModule.settleIncubator(incubator, 600);
+  equal(overworld.getEntities({ type: "kaleidoscope_ranching:chicken" }).length, 0, "the cold days away did not count");
+  sameLook(eggLook(incubator), [1, 0, 0, false], "still a fresh egg");
 });
 
 test("1.1: the candler lights the eggs for a few seconds and puts no text on screen", () => {
@@ -3573,6 +3614,35 @@ test("M10: a hurt or pushed animal wakes and lies down again after a quiet while
   player.location = { ...cow.location };
   sleep.checkSleepers();
   assert(!asleep(cow), "pushed by the player");
+});
+
+test("audit: a dead buffalo drops its harness, plough and blanket, and leaves the plough list", () => {
+  clearWorld();
+  const buffalo = ranch("buffalo", 2, "female");
+  buffalo.setDynamicProperty("kaleidoscope_ranching:harnessed", true);
+  buffalo.setDynamicProperty("kaleidoscope_ranching:ploughing", true);
+  buffalo.setDynamicProperty("kaleidoscope_ranching:blanket", true);
+  world.setDynamicProperty("kaleidoscope_ranching:ploughing_buffalo", JSON.stringify([buffalo.id]));
+  buffalo.kill();
+  for (const item of ["harness", "plough", "animal_blanket"]) equal(dropsOf(`${NS}:${item}`).length, 1, `${item} dropped`);
+  equal(world.getDynamicProperty("kaleidoscope_ranching:ploughing_buffalo"), "[]", "no longer ploughing");
+});
+
+test("audit: sleep survives a reload: an old wake stamp is stale, a cow asleep before it is watched again", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const cow = ranch("cow", 2, "female");
+  toTimeOfDay(15000);
+  cow.setDynamicProperty("kaleidoscope_ranching:woke_at", world.getAbsoluteTime() + 1_000_000);
+  sleep.settleSleep();
+  assert(asleep(cow), "a stamp from the future does not keep it awake for ever");
+  // As after a reload: asleep, but not yet in the watched set.
+  const sheep = ranch("sheep", 4, "female");
+  sheep.triggerEvent("kaleidoscope_ranching:fall_asleep");
+  sleep.settleSleep();
+  player.location = { ...sheep.location };
+  sleep.checkSleepers();
+  assert(!asleep(sheep), "pushed by the player, it wakes");
 });
 
 test("M10: sheltered by a hay rack the cow sleeps well; out in the snow it is cold, unless blanketed or a yak", () => {
@@ -3943,13 +4013,23 @@ test("Harvest: once it answers (or its corn exists), four Harvest corn make four
 test("M11: with the Tavern, the extension goes out and its grapes become feed", () => {
   clearWorld();
   system.__scriptEvents.length = 0;
-  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: JSON.stringify({ api: 1, version: "0.3.0", capabilities: ["shaker_recipes", "external_shaker_inputs", "guide_pages"] }), sourceType: "Server" });
+  const ready = JSON.stringify({ api: 1, version: "0.3.0", capabilities: ["shaker_recipes", "external_shaker_inputs", "guide_pages"] });
+  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: ready, sourceType: "Server" });
+  __advance(2);
+  assert(system.__scriptEvents.some((e) => e.id === "kaleidoscope_tavern:api_ping"), "the SDK pings once it knows the Tavern's capabilities");
+  system.afterEvents.scriptEventReceive.fire({ id: "kaleidoscope_tavern:api_ready", message: ready, sourceType: "Server" }); // the Tavern answers
   __advance(40);
   const begin = system.__scriptEvents.filter((e) => e.id === "kaleidoscope_tavern:extension_begin").map((e) => JSON.parse(e.message)).at(-1);
   equal(begin?.source, "kaleidoscope_ranching", "extension sent");
   assert(system.__scriptEvents.some((e) => e.id === "kaleidoscope_tavern:extension_commit"), "and committed");
   assert(LIVE_FEEDS["kaleidoscope_tavern:grape"], "grapes are feed");
   equal(tavernApi.TAVERN_EXTENSION.recipes.filter((r) => r.kind === "shaker").length, 2, "two shaker drinks");
+  const old = tavernApi.extensionFor(["guide_pages"]);
+  equal(old.recipes.filter((r) => r.kind === "shaker").length, 0, "an older Tavern without the shaker gets no shaker drinks");
+  equal(old.shakerInputs.length, 0, "nor shaker inputs");
+  equal(old.recipes.filter((r) => r.kind === "barrel").length, 2, "but still the milk wine");
+  equal(old.pages.map((p) => p.id).join(), "kaleidoscope_ranching:milk_wine", "and only the milk wine page");
+  equal(tavernApi.extensionFor(["shaker_recipes", "external_shaker_inputs"]), tavernApi.TAVERN_EXTENSION, "a full Tavern gets everything");
 });
 
 test("1.1: milk wine goes to the Tavern as two milk fluids and two barrel recipes carried in a horn cup", () => {
@@ -5076,6 +5156,40 @@ test("M16 power: a redstone signal on the clutch cuts the line; the lever shows 
   equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
 });
 
+test("audit: a power block blown up (not broken by a player) stops powering the line", () => {
+  freshPower();
+  const { wheel, machine } = wheelLine(2);
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(machine), 1, "turning");
+  const shaft = overworld.getBlock(P(0, 64, 1));
+  const brokenBlockPermutation = shaft.permutation;
+  shaft.setType("minecraft:air");
+  COMPONENTS[`${NS}:shaft`].onBreak({ block: shaft, dimension: overworld, brokenBlockPermutation });
+  equal(POWER.machineSpeed(machine), 0, "the gap cuts the line");
+  freshPower();
+  const line = wheelLine(1);
+  POWER.tickSource(line.wheel);
+  const w = line.wheel;
+  const perm = w.permutation;
+  w.setType("minecraft:air");
+  COMPONENTS[`${NS}:water_wheel`].onBreak({ block: w, dimension: overworld, brokenBlockPermutation: perm });
+  equal(POWER.machineSpeed(line.machine), 0, "a removed source no longer gives its last output");
+});
+
+test("audit: a clutch whose signal was on before its first tick cuts the line at once", () => {
+  freshPower();
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  const clutch = power("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  const mill = power(TEST_MILL, P(0, 64, 2));
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(mill), 1, "walked engaged");
+  overworld.redstone.set("0,64,1", 15);
+  POWER.tickClutch(clutch);
+  equal(POWER.machineSpeed(mill), 0, "the first tick sees the signal and cuts");
+  overworld.redstone.delete("0,64,1");
+});
+
 test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drops the belt", () => {
   freshPower();
   const player = __newPlayer(at(0));
@@ -5382,6 +5496,16 @@ test("M18 meat plant: the carcass cutter takes carcasses off a hook rack beside 
   noText(player, "cutter");
 });
 
+test("audit: a carcass cutter broken mid-cut gives the carcass back, not every cut", () => {
+  const { machine, above } = plant("carcass_cutter");
+  above.addItem(carcassFrom("pig", "female"));
+  MEAT.tickCutter(machine);
+  equal(state(machine, "busy"), true, "cutting");
+  breakBlock(MEAT.cutterComponent, machine);
+  equal(dropsOf(`${NS}:pig_carcass`).length, 1, "the carcass back");
+  equal(dropsOf("minecraft:porkchop").length, 0, "no cuts for free");
+});
+
 test("M18 meat plant: the powered grinder minces four at once; the sausage filler only fills sausages", () => {
   const grind = plant("powered_grinder");
   grind.above.addItem(new ItemStack("minecraft:porkchop", 5));
@@ -5490,7 +5614,7 @@ test("M19 feed plant: the powered chaff cutter cuts four hay bales a pass; the p
   MACH.tickMachine(cut.machine);
   equal(cut.above.count("minecraft:hay_block"), 1, "four bales at once");
   MACH.tickMachine(cut.machine);
-  equal(below.count(`${NS}:forage`), 48, "twelve forage a bale");
+  equal(below.count(`${NS}:forage`), 72, "eighteen forage a bale, as from its nine wheat");
   const mill = plant("pellet_mill");
   mill.above.addItem(new ItemStack(`${NS}:concentrate_feed`, 7));
   for (let n = 0; n < 3; n++) MACH.tickMachine(mill.machine);
@@ -5530,6 +5654,15 @@ test("M19 circle: the manure scraper pushes a line of piles into the container a
   equal(end.count(`${NS}:manure_item`), 1, "the fresh pile is manure");
   equal(end.count(`${NS}:dried_yak_dung`), 1, "the old yak pile has dried");
   equal(manureCount(), 1, "the pile beyond stays");
+  __place(overworld, P(0, 64, 3), "minecraft:short_grass");
+  __place(overworld, P(0, 64, 5), "minecraft:white_carpet");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  equal(BIO.tickScraper(machine), 1, "grass and carpet do not stop the blade");
+  __place(overworld, P(0, 64, 3), "minecraft:oak_fence");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  equal(BIO.tickScraper(machine), 0, "a fence does");
+  __place(overworld, P(0, 64, 3), "minecraft:air");
+  __place(overworld, P(0, 64, 2), "minecraft:air");
   __place(overworld, P(0, 64, 6), "minecraft:air");
   __place(overworld, P(0, 64, 3), `${NS}:manure`);
   equal(BIO.tickScraper(machine), 0, "no container at the end: nothing scraped");
@@ -5671,6 +5804,17 @@ test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and
   noText(player, "upkeep");
 });
 
+test("audit: an idle scraper or sprinkler turns without wearing", () => {
+  const { machine } = plant("manure_scraper");
+  BIO.tickScraper(machine);
+  BIO.tickScraper(machine);
+  equal(MAINT.wearOf(machine).oil, 0, "nothing scraped: no wear");
+  __place(overworld, P(0, 64, 3), "minecraft:chest");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  BIO.tickScraper(machine);
+  equal(MAINT.wearOf(machine).oil, 1, "a pile scraped: one pass of wear");
+});
+
 test("M21 upkeep: can be turned off, and a broken machine forgets its wear", () => {
   const { machine } = plant("pasteurizer");
   for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
@@ -5735,8 +5879,9 @@ test("M21 API: other add-ons' power sources and machines join the networks; quer
   equal(sent("power_info").at(-1).found, false, "nothing there");
   system.sendScriptEvent(`${API}:query_power`, "not json");
   assert(sent("power_info").at(-1).error, "bad JSON answered with an error");
-  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 999, z: 0 }));
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 999, z: 0, ref: "bad" }));
   assert(sent("power_info").at(-1).error, "y out of range");
+  equal(sent("power_info").at(-1).ref, "bad", "the ref comes back with the error");
   assert(press, "placed");
 });
 
@@ -5755,6 +5900,31 @@ test("M21 API: machines announce their batches, and the network its changes, as 
   system.__scriptEvents.length = 0;
   POWER.powerBlockEvents().onPlace({ block: overworld.getBlock(P(0, 64, 1)), previousBlock: { type: { id: "minecraft:air" } } });
   assert(sent("industry_event").some((e) => e.type === "power_network_changed" && e.location?.z === 1), "power_network_changed");
+});
+
+// --- Audit fixes (2026-12) ----------------------------------------------------------------
+
+test("audit: every notebook text key exists in all three languages", () => {
+  const ui = ["notebook", "roster"].map((f) => readFileSync(new URL(`../../packs/BP/scripts/ui/${f}.js`, import.meta.url), "utf8")).join("\n");
+  const keys = new Set([...ui.matchAll(/\bT\("([a-z0-9_.]+)"/g)].map((m) => `kaleidoscope_ranching.ui.${m[1]}`));
+  assert(keys.has("kaleidoscope_ranching.ui.settings.maintenance"), "the upkeep toggle is read");
+  for (const lang of ["zh_TW", "zh_CN", "en_US"]) {
+    const text = readFileSync(new URL(`../../packs/RP/texts/${lang}.lang`, import.meta.url), "utf8");
+    const have = new Set(text.split(/\r?\n/).map((line) => line.split("=")[0]));
+    for (const key of keys) assert(have.has(key), `${lang} has ${key}`);
+  }
+});
+
+test("audit: the API takes registrations only from scripts, and refuses inherited feed kinds", () => {
+  system.__scriptEvents.length = 0;
+  system.__commandScriptEvent(`${API}:register_feed`, JSON.stringify({ item: "kr_cmd:oats", kind: "grain" }));
+  equal(sent("api_result").length, 0, "a /scriptevent from a player is ignored");
+  equal(LIVE_FEEDS["kr_cmd:oats"], undefined, "nothing registered");
+  for (const kind of ["constructor", "toString", "__proto__"]) {
+    equal(call("register_feed", { item: "kr_test:oats_" + kind.length, kind }).ok, false, `kind ${kind} refused`);
+  }
+  equal(call("register_animal", { id: "kr_test:yak9", reproduction: "gestation", breedItems: ["minecraft:wheat"], care: { eats: ["toString"] } }).ok, false, "care.eats refuses inherited names");
+  equal(call("register_feed", { item: "kr_test:oats_ok", kind: "grain" }).ok, true, "a real kind still works");
 });
 
 // --- Report ---------------------------------------------------------------

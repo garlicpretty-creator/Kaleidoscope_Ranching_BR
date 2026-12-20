@@ -350,7 +350,7 @@ export const GUIDE_TEXT = {
   ],
   chaff_cutter: [
     ["打開後是專用的合成格，把草料切成飼草。", "Opens its own crafting grid that cuts fodder into forage."],
-    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草塊 → 12 飼草；2 株草 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 12; 2 grass → 1."],
+    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草塊 → 18 飼草；2 株草 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 18; 2 grass → 1."],
     ["在一般工作台做，3 小麥只換 2 飼草。", "On a crafting table, 3 wheat make only 2 forage."],
   ],
   hay_rack: [
@@ -468,7 +468,7 @@ export const GUIDE_TEXT = {
   ],
   spinning_wheel: [
     STATION,
-    ["半個遊戲日：1 塊羊毛（任何顏色）→ 2 毛線；2 份氂牛毛 → 2 毛線；2 份山羊絨或兔毛 → 2 絨線。", "Half a game day: 1 wool of any color → 2 Yarn; 2 yak hair → 2 yarn; 2 goat cashmere or rabbit fur → 2 Fine Yarn."],
+    ["半個遊戲日：1 塊羊毛（任何顏色）→ 2 毛線；2 份氂牛毛 → 2 毛線；2 份山羊絨、兔毛或羊駝毛 → 2 絨線。", "Half a game day: 1 wool of any color → 2 Yarn; 2 yak hair → 2 yarn; 2 goat cashmere, rabbit fur or alpaca wool → 2 Fine Yarn."],
     AUTO_STATION,
   ],
   weaving_loom: [
@@ -555,7 +555,7 @@ export const GUIDE_TEXT = {
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
   powered_churn: [
-    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，比手工快一倍，成品放進下方容器。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time and twice as fast, into the container below."],
+    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，成品放進下方容器。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time, into the container below."],
     ["所有機器都一樣：沒有動力就不開工；網路不夠力時變慢。打掉時，沒做完的原料、做好的成品會掉出來。", "Like every machine: without power it starts nothing, and it slows when the network is short. Broken, it drops the ingredients of an unfinished batch or the finished goods."],
   ],
   powered_separator: [
@@ -589,7 +589,7 @@ export const GUIDE_TEXT = {
     ["耗 2 轉。絞肉加腸衣直接灌成生香腸，一次 4 份。", "Uses 2 power. Mince and casing go straight into raw sausages, four at a time."],
   ],
   smokehouse: [
-    ["不用動力，燒木頭或木炭。一次掛 8 份：香腸、鹹豬肉、肉乾這些風乾的東西，煙燻只要風乾一半的時間；乳酪輪燻一天變煙燻乳酪輪。", "No power: it burns logs or charcoal. Eight pieces at once: what you air-dry (sausages, pork belly, jerky) smokes in half the drying time, and a cheese wheel turns smoked in a day."],
+    ["不用動力，燒木頭或木炭。一次掛 8 份：生香腸、五花肉、鴨腿、牛腱這些能風乾的東西，煙燻只要風乾一半的時間；乳酪輪燻一天變煙燻乳酪輪。", "No power: it burns logs or charcoal. Eight pieces at once: what you can air-dry (raw sausages, pork belly, duck legs, beef shank) smokes in half the drying time, and a cheese wheel turns smoked in a day."],
     ["拿著要燻的東西點它就掛上去（蹲著放一整疊），拿著木頭點它就加柴，空手點它拿走燻好的。上方容器也能自動送料、送柴，燻好的放進下方容器。", "Use it holding a piece to hang it (sneak for the stack), holding wood to add fuel, or with an empty hand to take what's done. The container above can feed pieces and fuel; done pieces go to the container below."],
   ],
   egg_conveyor: [
@@ -766,7 +766,7 @@ export const GUIDE_TEXT = {
     ["種在耕地上長成苜蓿，肥料可以催熟。", "Plant on farmland to grow alfalfa; fertilizer speeds it up."],
   ],
   forage: [
-    ["工作台 3 小麥換 2 份；鍘草機更划算：1 小麥 → 2、1 苜蓿 → 3、1 乾草塊 → 12。", "3 wheat make 2 on a crafting table; the Chaff Cutter does better: 1 wheat → 2, 1 alfalfa → 3, 1 hay bale → 12."],
+    ["工作台 3 小麥換 2 份；鍘草機更划算：1 小麥 → 2、1 苜蓿 → 3、1 乾草塊 → 18。", "3 wheat make 2 on a crafting table; the Chaff Cutter does better: 1 wheat → 2, 1 alfalfa → 3, 1 hay bale → 18."],
     ["乾草類飼料；也能拿來引誘、繁殖牛、羊、山羊、水牛、氂牛和兔。", "Grass feed; also tempts and breeds cows, sheep, goats, buffalo, yaks and rabbits."],
     ["4 份放進青貯桶 3 天變青貯料；也是混合飼料的材料。", "4 seal into silage in 3 days in a Silage Barrel; also goes into mixed feed."],
   ],
@@ -882,7 +882,7 @@ export const GUIDE_TEXT = {
   ],
   aged_cheese_wheel: [
     ["熟成架：4 塊新鮮乳酪放 3 天；超過 7 天才取出會變陳年乳酪輪。", "Aging Rack: 4 fresh cheese for 3 days; left 7 days or more it becomes a Vintage Cheese Wheel."],
-    ["對著方塊使用會放在地上，再用菜刀、劍或斧切，一次一塊，共 4 塊乳酪塊。", "Use it on a block to set it down, then cut it with a knife, sword or axe, one Cheese Slice at a time, 4 in all."],
+    ["對著方塊使用會放在地上，再用菜刀、劍或斧切，一次一片，共 4 片乳酪片。", "Use it on a block to set it down, then cut it with a knife, sword or axe, one Cheese Slice at a time, 4 in all."],
     ["也能在工作台拆成 4 塊，或放在廚房的砧板上切。", "It also crafts into 4 slices, or cuts on Cookery's chopping board."],
   ],
   cheese_slice: [
@@ -934,7 +934,7 @@ export const GUIDE_TEXT = {
   ],
   vintage_cheese_wheel: [
     ["熟成架：4 塊新鮮乳酪放滿 7 天才取出。", "Aging Rack: 4 fresh cheese left 7 days or more."],
-    ["對著方塊使用會放在地上，用菜刀、劍或斧切成 4 片；在工作台拆則是 5 片陳年乳酪片。", "Set it down and cut it with a knife, sword or axe into 4 slices, or craft it into 5 Vintage Cheese Slices."],
+    ["對著方塊使用會放在地上，用菜刀、劍或斧切成 4 片；也能在工作台拆成 4 片。", "Set it down and cut it with a knife, sword or axe into 4 slices, or craft it into 4."],
     ["熟成架下方有點燃的營火時，會變成煙燻乳酪輪。", "Over a lit campfire under the rack it comes out smoked instead."],
   ],
   vintage_cheese_slice: [
@@ -966,7 +966,7 @@ export const GUIDE_TEXT = {
     ["喝完留下玻璃瓶。", "The glass bottle is left when you drink it."],
   ],
   fresh_milk_bucket: [
-    ["原版牛奶桶在工作台直接換，或空桶加 3 瓶牛奶、山羊奶或水牛奶。", "Craft a vanilla milk bucket into it, or a bucket and 3 cow, goat or buffalo milk."],
+    ["空桶加 3 瓶牛奶、山羊奶或水牛奶。", "A bucket and 3 cow, goat or buffalo milk."],
     [`${TAVERN[0]}在酒館的酒桶加優格、糖或蜂蜜瓶，發酵成奶酒。`, `${TAVERN[1]} In a Tavern barrel with yogurt and sugar or honey it ferments into Milk Wine.`],
   ],
   yak_milk_bucket: [
@@ -1313,11 +1313,11 @@ export const GUIDE_TEXT = {
 
   // --- Dish preparations (crafting table) ---------------------------------------------------
   egg_custard: [
-    ["工作台：1 顆蛋（雞蛋、鴨蛋或鵝蛋）、1 瓶任何奶、1 個碗。", "Crafting table: 1 egg (hen, duck or goose), 1 milk of any kind and a bowl."],
+    ["工作台：1 顆蛋（雞蛋、鴨蛋、鵝蛋、鵪鶉蛋或火雞蛋）、1 瓶任何奶、1 個碗。", "Crafting table: 1 egg (hen, duck, goose, quail or turkey), 1 milk of any kind and a bowl."],
     ["放進廚房的蒸籠蒸成蒸蛋。", "Steams into Steamed Egg Custard in Cookery's steamer."],
   ],
   raw_cheese_gratin: [
-    ["工作台：馬鈴薯、乳酪塊、鮮奶油、碗。", "Crafting table: potato, cheese slice, cream and a bowl."],
+    ["工作台：馬鈴薯、乳酪片、鮮奶油、碗。", "Crafting table: potato, cheese slice, cream and a bowl."],
     ["放進熔爐或煙燻爐烤成乳酪焗烤。", "Bakes into Cheese Gratin in a furnace or smoker."],
   ],
   raw_shumai: [
@@ -1337,7 +1337,7 @@ export const GUIDE_TEXT = {
     ["放進熔爐或煙燻爐烤成孜然烤羊腿。", "Bakes into Spiced Roast Lamb Leg in a furnace or smoker."],
   ],
   raw_truffle_gratin: [
-    ["工作台：松露、乳酪塊、馬鈴薯、碗。", "Crafting table: truffle, cheese slice, potato and a bowl."],
+    ["工作台：松露、乳酪片、馬鈴薯、碗。", "Crafting table: truffle, cheese slice, potato and a bowl."],
     ["放進熔爐或煙燻爐烤成松露乳酪焗烤。", "Bakes into Truffle Cheese Gratin in a furnace or smoker."],
   ],
   // 1.2 料理擴充

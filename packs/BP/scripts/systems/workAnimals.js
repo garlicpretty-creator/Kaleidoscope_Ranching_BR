@@ -361,6 +361,15 @@ export const penGateTopComponent = {
 
 // --- Wiring ---------------------------------------------------------------------
 
+/** A dead animal drops the harness, plough and blanket it wore (the pack bag: packBag.js). */
+export function dropWorkGear(animal) {
+  try {
+    const worn = [[HARNESSED, "harness"], [PLOUGHING, "plough"], [BLANKET, "animal_blanket"]].filter(([key]) => animal.getDynamicProperty(key) === true);
+    for (const [, item] of worn) dropItems(animal.dimension, rid(item), 1, animal.location);
+    if (animal.getDynamicProperty(PLOUGHING) === true) savePloughing(ploughingIds().filter((id) => id !== animal.id));
+  } catch {}
+}
+
 export function startWorkAnimals() {
   const held = (id) => (ctx) => ctx.item?.typeId === rid(id);
   registerEntityInteraction({ id: "m10:harness", priority: 40, match: (c) => held("harness")(c) && takesHarness(c.entity), handle: ({ player, entity }) => harness(player, entity) });
@@ -374,6 +383,7 @@ export function startWorkAnimals() {
   registerEntityInteraction({ id: "m10:blanket", priority: 40, match: (c) => held("animal_blanket")(c) && BLANKETED.includes(c.entity.typeId), handle: ({ player, entity }) => putBlanket(player, entity) });
   registerEntityInteraction({ id: "m10:sheepdog", priority: 40, match: (c) => held("herding_horn")(c) && c.entity.typeId === "minecraft:wolf", handle: ({ player, entity }) => makeSheepdog(player, entity) });
   startGear();
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => dropWorkGear(deadEntity));
   system.runInterval(ploughAll, PLOUGH_INTERVAL);
   system.runInterval(herdAll, HERD_INTERVAL);
   system.runInterval(tendGates, GATE_INTERVAL);

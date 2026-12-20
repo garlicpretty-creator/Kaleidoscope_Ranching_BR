@@ -63,7 +63,7 @@ const DAIRY = [
   ["yogurt", "優格", "Yogurt", "dairy"],
   ["fresh_cheese", "新鮮乳酪", "Fresh Cheese", "dairy"],
   ["aged_cheese_wheel", "熟成乳酪輪", "Aged Cheese Wheel", "dairy"],
-  ["cheese_slice", "乳酪塊", "Cheese Slice", "dairy"],
+  ["cheese_slice", "乳酪片", "Cheese Slice", "dairy"],
   ["whey", "乳清", "Whey", "byproduct"],
   // From the food waste bin (systems/foodWasteBin.js); vegetable-kind feed.
   ["food_waste", "廚餘", "Food Scraps", "byproduct"],
@@ -142,7 +142,7 @@ const OFFAL_LINE = [
   ["cleaned_intestine", "洗淨的大腸", "Cleaned Intestine", "offal"],
   ["cleaned_tripe", "洗淨的牛肚", "Cleaned Tripe", "offal"],
   ["sausage_casing", "腸衣", "Sausage Casing", "byproduct"],
-  ["foie_gras_pate", "鵝肝醬", "Goose Liver Pâté", "dairy"],
+  ["foie_gras_pate", "鵝肝醬", "Goose Liver Pâté", "cured"],
 ];
 
 // 1.1 蛋奶線 (企劃書 1.1 三、蛋奶線).

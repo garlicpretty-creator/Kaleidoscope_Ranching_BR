@@ -7,6 +7,7 @@ import { FEEDS, KIND } from "../data/feeds.js";
 import { addToTrough } from "../custom_components/trough.js";
 import { setMainhand, getState } from "../utils/world_util.js";
 import { cue, refuse, levelPitch } from "../core/feedback.js";
+import { give } from "../core/inventory.js";
 
 export const FEED_BAG = "kaleidoscope_ranching:feed_bag";
 
@@ -46,6 +47,7 @@ export function bagToTrough(player, bag, trough) {
 export function gatherIntoBag(player, bag) {
   let { kind, units } = read(bag);
   const before = units;
+  const emptied = [];
   const inv = player.getComponent("minecraft:inventory")?.container;
   if (!inv) return;
   for (let i = 0; i < inv.size && units < CARE.FEED_BAG_CAPACITY; i++) {
@@ -62,7 +64,9 @@ export function gatherIntoBag(player, bag) {
       s.amount -= n;
       inv.setItem(i, s);
     } else inv.setItem(i, undefined);
+    if (feed.returns) emptied.push([feed.returns, n]);
   }
+  for (const [item, n] of emptied) give(player, item, n);
   write(player, bag, kind, units);
   if (units > before) rustle(player, units);
   else refuse(player);

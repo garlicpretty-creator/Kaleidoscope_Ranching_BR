@@ -17,6 +17,6 @@ export const CATALOG_GROUPS = [
   { id: "dairy", from: ["dairy", "drink"], icon: "butter", zh: "乳製品", en: "Dairy" },
   { id: "carcasses", from: ["carcass"], icon: "cow_carcass", zh: "屠體", en: "Carcasses" },
   { id: "meat", from: ["meat", "cut", "mince", "cured", "offal"], icon: "beef_brisket", zh: "肉品", en: "Meat" },
-  { id: "materials", from: ["material"], icon: "wool_cloth", zh: "布料與皮革", en: "Cloth and Leather" },
+  { id: "materials", from: ["material"], icon: "wool_cloth", zh: "布料、皮革與零件", en: "Cloth, Leather and Parts" },
   { id: "byproducts", from: ["byproduct"], icon: "large_bone", zh: "副產物", en: "By-products" },
 ];

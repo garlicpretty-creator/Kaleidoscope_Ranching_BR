@@ -3,7 +3,9 @@
 //
 // - The vendored SDK (api/tavern_sdk/, BSD 3-Clause) pings the Tavern, waits for
 //   its api_ready and sends one extension in chunks; the Tavern acknowledges it.
-//   The SDK itself skips the shaker parts if the Tavern lacks those capabilities.
+//   The SDK sends nothing at all if the Tavern lacks the shaker capabilities, so
+//   Ranching waits for the api_ready itself and leaves the shaker parts (inputs,
+//   drinks, their page) out for such a Tavern: the milk wine still goes.
 // - Sent: Ranching's dairy as shaker inputs, two shaker drinks made from it, and
 //   a guide page. The drinks are Ranching items, so they exist with or without
 //   the Tavern; only the Tavern makes them.
@@ -126,14 +128,36 @@ export function onTavernReady() {
   return true;
 }
 
+/** The extension for a Tavern with these capabilities: no shaker parts unless it takes them. */
+export function extensionFor(capabilities = []) {
+  const shaker = capabilities.includes("shaker_recipes") && capabilities.includes("external_shaker_inputs");
+  if (shaker) return TAVERN_EXTENSION;
+  const recipes = TAVERN_EXTENSION.recipes.filter((recipe) => recipe.kind !== "shaker");
+  const kept = new Set(recipes.map((recipe) => recipe.id));
+  return {
+    ...TAVERN_EXTENSION,
+    shakerInputs: [],
+    recipes,
+    pages: TAVERN_EXTENSION.pages.filter((page) => page.recipeIds.every((id) => kept.has(id))),
+  };
+}
+
 export function connectToTavern() {
   system.afterEvents.scriptEventReceive.subscribe(
     (event) => {
-      if (event.id === TAVERN_READY) onTavernReady();
+      if (event.id !== TAVERN_READY || event.sourceType !== "Server") return;
+      onTavernReady();
+      if (handle) return;
+      let capabilities = [];
+      try {
+        const info = JSON.parse(event.message);
+        if (Array.isArray(info?.capabilities)) capabilities = info.capabilities;
+      } catch {}
+      // The SDK pings again and sends on the Tavern's next api_ready; it logs only if the
+      // Tavern never acknowledges.
+      handle = registerTavernExtension(system, extensionFor(capabilities), { log: () => {} });
     },
     { namespaces: ["kaleidoscope_tavern"] }
   );
-  // The SDK pings and retries on its own; it logs only if the Tavern never acknowledges.
-  handle = registerTavernExtension(system, TAVERN_EXTENSION, { log: () => {} });
-  return handle;
+  system.run(() => system.sendScriptEvent("kaleidoscope_tavern:api_ping", "{}"));
 }

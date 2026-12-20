@@ -53,7 +53,8 @@ export const FEEDS = {
   "kaleidoscope_ranching:mixed_feed": { kind: KIND.MIXED, units: 1 },
   // 乳清餵豬 (proposal, by-products line): whey from the cheese press fills a
   // trough as mixed feed, so pigs and cattle drink it.
-  "kaleidoscope_ranching:whey": { kind: KIND.MIXED, units: 2 },
+  // `returns`: the container left over once it is poured in (the bottle comes back).
+  "kaleidoscope_ranching:whey": { kind: KIND.MIXED, units: 2, returns: "minecraft:glass_bottle" },
   "kaleidoscope_ranching:concentrate_feed": { kind: KIND.CONCENTRATE, units: 1 },
   // 1.2 M17 乳品廠: the spray dryer's powders keep, and fill a trough as concentrate.
   "kaleidoscope_ranching:milk_powder": { kind: KIND.CONCENTRATE, units: 2 },

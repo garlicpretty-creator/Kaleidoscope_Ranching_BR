@@ -70,6 +70,8 @@ const counts = {
 // 1.1: "ruminant" (silage kind) and "calcium" (poultry calcium feed).
 const FEED_KINDS = { grass: KIND.GRASS, grain: KIND.GRAIN, veg: KIND.VEG, mixed: KIND.MIXED, concentrate: KIND.CONCENTRATE, ruminant: KIND.SILAGE, calcium: KIND.CALCIUM };
 const ID = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
+/** A feed kind by its API name; own keys only, so "constructor" or "toString" are refused. */
+const feedKind = (name) => (typeof name === "string" && Object.hasOwn(FEED_KINDS, name) ? FEED_KINDS[name] : fail(`unknown feed kind "${name}"`));
 
 class ApiError extends Error {}
 const fail = (message) => {
@@ -173,7 +175,7 @@ export function registerAnimal(data) {
     row.fertilizedEgg = ownId(data.fertilizedEgg, "fertilizedEgg");
   }
   const care = data.care === undefined ? {} : object(data.care, "care");
-  const eats = list(care.eats ?? ["mixed", "concentrate"], "care.eats", 7).map((kind) => FEED_KINDS[kind] ?? fail(`unknown feed kind "${kind}"`));
+  const eats = list(care.eats ?? ["mixed", "concentrate"], "care.eats", 7).map((kind) => feedKind(kind));
   const treat = care.treat === undefined ? undefined : itemId(care.treat, "care.treat");
   const brushDrops = list(care.brushDrops ?? [], "care.brushDrops", 4).map((drop, i) => {
     if (!Array.isArray(drop)) fail(`care.brushDrops[${i}] must be [item, chance]`);
@@ -227,7 +229,7 @@ export function registerAnimal(data) {
 /** register_feed { item: "ns:hay_cube", kind: "grass"|"grain"|"veg"|"mixed"|"concentrate"|"ruminant"|"calcium", units?: 1–9 } */
 export function registerFeedItem(data) {
   const item = ownId(data.item, "item");
-  const kind = FEED_KINDS[data.kind] ?? fail(`unknown feed kind "${data.kind}"`);
+  const kind = feedKind(data.kind);
   const units = data.units === undefined ? 1 : int(data.units, "units", 1, 9);
   room("feed", item);
   if (!registerFeed(item, kind, units)) fail("built-in feeds cannot be replaced");
@@ -428,29 +430,26 @@ export function announceReady() {
   send("api_ready", { api: API_VERSION, version: PACK_VERSION, capabilities: CAPABILITIES });
 }
 
+/** Runs a query; a bad one still answers found: false, with its `ref` when the message had one. */
+function answerQuery(message, query, reply) {
+  let info;
+  let data;
+  try {
+    data = object(JSON.parse(String(message ?? "")), "message");
+    info = query(data);
+  } catch (error) {
+    info = { found: false, error: error instanceof ApiError ? error.message : error instanceof SyntaxError ? "message is not valid JSON" : String(error) };
+    if (data?.ref !== undefined) info.ref = String(data.ref).slice(0, 64);
+  }
+  send(reply, info);
+  return info;
+}
+
 /** Handles one incoming script event; returns the api_result payload for register_* (exported for tests). */
 export function handleScriptEvent(id, message) {
   if (id === EV("api_ping")) return announceReady();
-  if (id === EV("query_power")) {
-    let info;
-    try {
-      info = queryPower(object(JSON.parse(String(message ?? "")), "message"));
-    } catch (error) {
-      info = { found: false, error: error instanceof ApiError ? error.message : "message is not valid JSON" };
-    }
-    send("power_info", info);
-    return info;
-  }
-  if (id === EV("query_animal")) {
-    let info;
-    try {
-      info = queryAnimal(object(JSON.parse(String(message ?? "")), "message"));
-    } catch (error) {
-      info = { found: false, error: error instanceof ApiError ? error.message : "message is not valid JSON" };
-    }
-    send("animal_info", info);
-    return info;
-  }
+  if (id === EV("query_power")) return answerQuery(message, queryPower, "power_info");
+  if (id === EV("query_animal")) return answerQuery(message, queryAnimal, "animal_info");
   const handler = HANDLERS[id];
   if (!handler) return undefined;
   const event = id.slice(NS.length + 1);
@@ -475,7 +474,11 @@ export function handleScriptEvent(id, message) {
 }
 
 export function startRanchingApi() {
-  system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceType }) => {
+    // ## Only other add-ons' scripts may register or query (docs/PROPOSAL 對外擴充 API): a player's
+    // ## /scriptevent or a command block could otherwise fill the per-session limits. The config
+    // ## commands (kaleidoscope_ranching:config) are handled by their own systems, not here.
+    if (sourceType !== undefined && sourceType !== "Server") return;
     if (id.startsWith(`${NS}:`)) handleScriptEvent(id, message);
   });
 

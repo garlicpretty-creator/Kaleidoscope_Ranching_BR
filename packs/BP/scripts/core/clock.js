@@ -55,7 +55,9 @@ export function createRegistry(name) {
   return {
     all: read,
     add(key) {
-      const list = read().filter((entry) => entry !== key);
+      // ## Already listed: nothing to write (animated blocks step their states every few ticks).
+      const list = read();
+      if (list.includes(key)) return;
       list.push(key);
       write(list.slice(-REGISTRY_LIMIT));
     },

@@ -18,7 +18,7 @@
 // ## of an unfinished batch and the outputs of a finished one.
 
 import { system } from "@minecraft/server";
-import { defineClockBlock } from "../core/blockClock.js";
+import { defineClockBlock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, countIn, putInto, takeFrom } from "../core/containers.js";
 import { recipesForStation } from "../core/content.js";
@@ -259,8 +259,7 @@ function withSpill(spill, extra = {}) {
       spill(dimensionOf(event), event.block.location, brokenType(event));
     },
   });
-  component.onBreak = (event) => spill(dimensionOf(event), event.block.location, brokenType(event));
-  return component;
+  return alsoOnBreak(component, (event) => spill(dimensionOf(event), event.block.location, brokenType(event)));
 }
 
 export const machineComponent = withSpill(spillMachine);

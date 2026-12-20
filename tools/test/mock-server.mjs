@@ -623,7 +623,11 @@ export const system = {
   clearRun() {},
   sendScriptEvent(id, message) {
     system.__scriptEvents.push({ id, message });
-    system.afterEvents.scriptEventReceive.fire({ id, message });
+    system.afterEvents.scriptEventReceive.fire({ id, message, sourceType: "Server" });
+  },
+  /** Test helper: a /scriptevent typed by a player or run by a command block. */
+  __commandScriptEvent(id, message, sourceType = "Entity") {
+    system.afterEvents.scriptEventReceive.fire({ id, message, sourceType });
   },
   __scriptEvents: [],
   afterEvents: { scriptEventReceive: new Signal() },

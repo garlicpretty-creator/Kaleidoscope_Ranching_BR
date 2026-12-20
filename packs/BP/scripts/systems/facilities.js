@@ -29,7 +29,7 @@
 
 import { system, world } from "@minecraft/server";
 import { playAction } from "../core/actions.js";
-import { clockBlockEvents, defineClockBlock, startBlockClock } from "../core/blockClock.js";
+import { clockBlockEvents, defineClockBlock, startBlockClock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf } from "../core/containers.js";
 import { butcherEntry } from "../core/content.js";
@@ -170,7 +170,7 @@ export const nursingTroughComponent = clockBlockEvents({
     spillTrough(dimensionOf(event), event.block.location, brokenType(event));
   },
 });
-nursingTroughComponent.onBreak = (event) => spillTrough(dimensionOf(event), event.block.location, brokenType(event));
+alsoOnBreak(nursingTroughComponent, (event) => spillTrough(dimensionOf(event), event.block.location, brokenType(event)));
 
 // --- 屠體掛勾架 carcass hook rack ----------------------------------------------------
 
@@ -354,7 +354,7 @@ export const milkingStallComponent = clockBlockEvents({
     free(dimensionOf(event), event.block.location, brokenType(event));
   },
 });
-milkingStallComponent.onBreak = (event) => free(dimensionOf(event), event.block.location, brokenType(event));
+alsoOnBreak(milkingStallComponent, (event) => free(dimensionOf(event), event.block.location, brokenType(event)));
 
 // --- start ------------------------------------------------------------------------
 

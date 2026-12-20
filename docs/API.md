@@ -117,7 +117,7 @@
 - `maleBonus`：公的屠體多切出的數量。
 - `maleOnly`：只有公的屠體才有這一刀。
 - `chance`：這一刀有產物的機率，範圍 0–1。
-- `look`：掛在架上時借用哪種內建動物的外觀，可以是 `cow`、`sheep`、`goat`、`pig`、`chicken`、`rabbit`、`duck`、`goose`、`buffalo`、`yak`。
+- `look`：掛在架上時借用哪種內建動物的外觀，可以是 `cow`、`sheep`、`goat`、`pig`、`chicken`、`rabbit`、`duck`、`goose`、`buffalo`、`yak`、`quail`、`turkey`、`alpaca`。
 
 ## animal_event（樂牧送出）
 
@@ -132,9 +132,9 @@
 | `harvested` | 擠奶、從巢箱取蛋、巢箱把蛋送進漏斗 | `product`（`milk` 或 `egg`）、`items`（`{物品: 數量}`）；擠奶另有 `animal`、`entity` |
 | `butchered` | 一具屠體切完 | `carcass` |
 | `mated` | 母畜受孕（需要 `care_events`） | `animal`、`mother`、`father` |
-| `cared` | 玩家照顧了動物（需要 `care_events`） | `animal`、`entity`、`player`（玩家的實體 id）、`kind` |
+| `cared` | 動物被照顧了（需要 `care_events`） | `animal`、`entity`、`kind`；玩家動手的才有 `player`（玩家的實體 id） |
 
-`cared` 的 `kind` 是 `pet`（撫摸）、`brush`（毛刷）、`treat`（零食）、`ear_tag`（耳標）或 `nursing_bottle`（奶瓶）。撫摸與毛刷每隻動物每天只在第一次生效時送出。
+`cared` 的 `kind` 是 `pet`（撫摸）、`brush`（毛刷）、`treat`（零食）、`ear_tag`（耳標）、`nursing_bottle`（奶瓶），以及沒有玩家動手、所以沒有 `player` 的 `scratching_post`（動物自己去蹭抓癢柱）與 `nursing_trough`（幼獸喝飲水槽）。撫摸與毛刷每隻動物每天只在第一次生效時送出。請忽略不認得的 `kind`，之後的版本可能再加。
 
 ## query_animal（需要 `query_animal` 能力）
 
@@ -191,7 +191,7 @@
 | `animal_1_1` | `register_animal` 多了五個選填欄位，見下表 |
 | `feed_1_1` | `register_feed` 與 `care.eats` 多了 `"ruminant"`（只有反芻動物吃，像青貯料）與 `"calcium"`（只有家禽吃，吃了的母禽隔天有 30% 機率多下一顆蛋） |
 | `remedy` | 新事件 `kaleidoscope_ranching:register_remedy`，`{ "item": "你的命名空間:物品" }`：拿它點生病的動物就會痊癒，用掉一個 |
-| `events_1_1` | `animal_event` 多了 `fell_asleep`、`woke`（附 `reason`）、`slept_well`、`fell_ill`（附 `cause`：`thirst` 或 `dirt`）、`cured`、`moulted`、`foraged`、`herded`（附 `player`） |
+| `events_1_1` | `animal_event` 多了 `fell_asleep`、`woke`（附 `reason`）、`slept_well`、`fell_ill`（附 `cause`：`thirst` 或 `dirt`）、`cured`（附 `by`：用來治好的物品 id，關掉疾病時是 `config`）、`moulted`、`foraged`、`herded`（附 `player`） |
 | `query_1_1` | `animal_info` 多了 `sleeping`、`sick`、`blanket`、`harness`、`packBag`（都是布林值） |
 | `tag_contract` | 見上方「標籤契約」 |
 
@@ -292,6 +292,7 @@
 
 | 附加包 | 樂牧送出／加入 | 效果 |
 | --- | --- | --- |
+| 森羅物語：酒館（非官方）`kaleidoscope_tavern` | 用酒館的 v1 擴充 SDK 送出擴充（`api/tavern_sdk/`） | 樂牧的鮮奶與氂牛奶是酒館的液體，可以在酒桶釀奶酒、用角杯裝；樂牧的乳品能放進調酒器，做兩種調飲（酒館沒有調酒器能力時只送奶酒）；酒館的四種葡萄成為蔬菜類飼料（`api/tavern.js`） |
 | 森羅物語：漁歌 `kaleidoscope_fishing` | `register_bait`；樂牧自己加飼料與配方 | 雞胗、豬肝、三種絞肉、乳酪片當魚餌；魚雜、魚骨當家禽飼料；魚骨在絞肉機磨成鈣粉；海鹽醃鹹鴨蛋、加快風乾（`api/fishing.js`） |
 | 森羅物語：草本 `kaleidoscope_herbal` | `heat_register`（需要 `external_heat`） | 16 樣樂牧食物有寒熱值：羊肉、氂牛肉、麻油豬肝、麻辣菜、酥油茶偏熱；老鴨湯、皮蛋粥、優格偏涼，冰淇淋最涼（`api/herbal.js`，數值與理由在 `data/partners.js`） |
 | 森羅物語：豐收 `kaleidoscope_harvest` | 樂牧自己加配方 | 收到豐收的 `api_ready`，或找得到 `kaleidoscope_harvest:corn` 這個物品（豐收 1.0.0 還沒有自己的 API）時，四根玉米在青貯桶三天做成四份青貯料（`api/harvest.js`） |
