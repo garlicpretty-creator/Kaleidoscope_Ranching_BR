@@ -2104,6 +2104,17 @@ test("a crated animal comes back with its sex, name, wool, affection and pregnan
   equal(overworld.getEntities({ type: "kaleidoscope_ranching:sheep" }).filter(isBaby).length, 1, "the pregnancy carried over");
 });
 
+const CRATE_SYS = await import("../../packs/BP/scripts/systems/crate.js");
+test("audit: a baby whose growth was paused grows again out of the crate, and says so", () => {
+  clearWorld();
+  const calf = ranch("cow", 2, "female");
+  calf.triggerEvent("kaleidoscope_ranching:become_baby");
+  calf.setDynamicProperty("kaleidoscope_ranching:growth_paused", true);
+  const data = CRATE_SYS.snapshot(calf);
+  const back = CRATE_SYS.release(overworld, at(3), data);
+  equal(back.getDynamicProperty("kaleidoscope_ranching:growth_paused"), undefined, "not flagged paused");
+});
+
 test("a leashed animal cannot be crated", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -3085,7 +3096,20 @@ test("M8: the nursing bottle uses skim milk before whole milk", () => {
 // --- 1.1 M9: leather, fluff, cloth, hatching and feed -------------------------------
 
 const textiles = await import("../../packs/BP/scripts/systems/textiles.js");
+const moultModule = await import("../../packs/BP/scripts/systems/moult.js");
 const { tryMoult } = await import("../../packs/BP/scripts/systems/moult.js");
+test("audit: a shorn alpaca rung for by the cowbell still grows its fleece back a day later", () => {
+  clearWorld();
+  const MOULT = moultModule;
+  const alpaca = ranch("alpaca", 2, "female");
+  alpaca.triggerEvent("kaleidoscope_ranching:shear");
+  alpaca.triggerEvent("kaleidoscope_ranching:called");
+  assert(alpaca.hasComponent("minecraft:is_sheared"), "shorn");
+  MOULT.regrowFleece(alpaca);
+  __skipTime(MOULT.FLEECE_REGROW_TICKS);
+  equal(MOULT.regrowFleece(alpaca), true, "a day later the clock regrows it");
+  assert(!alpaca.hasComponent("minecraft:is_sheared"), "fleece back");
+});
 const RUG = COMPONENTS["kaleidoscope_ranching:rug"];
 
 test("M9: the tanning rack takes four rabbit hides, and oils leather with tallow", () => {
@@ -3250,6 +3274,22 @@ test("1.1: a cold incubator pauses with its lamp off; warm again, the eggs go on
   __advance(DAY * 0.8);
   sameLook(eggLook(incubator), [1, 1, 1, false], "warm again: big cracks before it hatches");
   noText(player, "no read-out");
+});
+
+test("audit: a cold incubator in an unloaded chunk does not count down while away", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const incubator = incubatorAt();
+  INCUBATOR.onPlace({ block: incubator, dimension: overworld });
+  hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
+  use(INCUBATOR, incubator, player);
+  nestModule.settleIncubator(incubator);
+  __skipTime(DAY * 10); // the chunk unloaded: no clock passes
+  nestModule.settleIncubator(incubator, 600); // back: the clock's first visit, still cold
+  __place(overworld, { x: 0, y: 63, z: 0 }, "minecraft:campfire");
+  nestModule.settleIncubator(incubator, 600);
+  equal(overworld.getEntities({ type: "kaleidoscope_ranching:chicken" }).length, 0, "the cold days away did not count");
+  sameLook(eggLook(incubator), [1, 0, 0, false], "still a fresh egg");
 });
 
 test("1.1: the candler lights the eggs for a few seconds and puts no text on screen", () => {
@@ -3573,6 +3613,35 @@ test("M10: a hurt or pushed animal wakes and lies down again after a quiet while
   player.location = { ...cow.location };
   sleep.checkSleepers();
   assert(!asleep(cow), "pushed by the player");
+});
+
+test("audit: a dead buffalo drops its harness, plough and blanket, and leaves the plough list", () => {
+  clearWorld();
+  const buffalo = ranch("buffalo", 2, "female");
+  buffalo.setDynamicProperty("kaleidoscope_ranching:harnessed", true);
+  buffalo.setDynamicProperty("kaleidoscope_ranching:ploughing", true);
+  buffalo.setDynamicProperty("kaleidoscope_ranching:blanket", true);
+  world.setDynamicProperty("kaleidoscope_ranching:ploughing_buffalo", JSON.stringify([buffalo.id]));
+  buffalo.kill();
+  for (const item of ["harness", "plough", "animal_blanket"]) equal(dropsOf(`${NS}:${item}`).length, 1, `${item} dropped`);
+  equal(world.getDynamicProperty("kaleidoscope_ranching:ploughing_buffalo"), "[]", "no longer ploughing");
+});
+
+test("audit: sleep survives a reload: an old wake stamp is stale, a cow asleep before it is watched again", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const cow = ranch("cow", 2, "female");
+  toTimeOfDay(15000);
+  cow.setDynamicProperty("kaleidoscope_ranching:woke_at", world.getAbsoluteTime() + 1_000_000);
+  sleep.settleSleep();
+  assert(asleep(cow), "a stamp from the future does not keep it awake for ever");
+  // As after a reload: asleep, but not yet in the watched set.
+  const sheep = ranch("sheep", 4, "female");
+  sheep.triggerEvent("kaleidoscope_ranching:fall_asleep");
+  sleep.settleSleep();
+  player.location = { ...sheep.location };
+  sleep.checkSleepers();
+  assert(!asleep(sheep), "pushed by the player, it wakes");
 });
 
 test("M10: sheltered by a hay rack the cow sleeps well; out in the snow it is cold, unless blanketed or a yak", () => {

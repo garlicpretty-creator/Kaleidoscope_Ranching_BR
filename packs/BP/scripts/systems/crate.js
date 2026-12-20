@@ -20,6 +20,7 @@ import { rid, shortId } from "../core/ids.js";
 import { ANIMAL_NAMES } from "../data/items.js";
 import { updateRoster } from "../ui/roster.js";
 import { adoptPregnancy } from "./breeding.js";
+import { GROWTH_PAUSED } from "./growth.js";
 import { bagContents, resumePackBag, wearsPackBag } from "./packBag.js";
 import { resumePloughing } from "./workAnimals.js";
 import { refuse } from "../core/feedback.js";
@@ -95,6 +96,9 @@ export function release(dimension, location, data) {
   tryEvent(entity, "kaleidoscope_ranching:make_persistent");
   if (data.name) entity.nameTag = data.name;
   for (const [key, value] of Object.entries(data.props ?? {})) {
+    // ## The engine's growth pause stays behind with the old entity; the new one grows again,
+    // ## so the script's flag must not say otherwise (systems/growth.js).
+    if (key === GROWTH_PAUSED) continue;
     try {
       entity.setDynamicProperty(key, value);
     } catch {}

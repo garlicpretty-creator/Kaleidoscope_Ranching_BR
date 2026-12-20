@@ -83,7 +83,7 @@ export function tickHayRack(block) {
       if (clean) mark(animal, "clean");
     }
     if (units > 0 && species.eats.includes(KIND.GRASS) && !isMarkedToday(animal, "fed")) {
-      mark(animal, "fed", { fed_tier: KIND_TIER[KIND.GRASS] ?? 1 });
+      mark(animal, "fed", { fed_tier: KIND_TIER[KIND.GRASS] ?? 1, fed_kind: KIND.GRASS });
       units--;
     }
   }

@@ -13,7 +13,7 @@ import { emitRanchEvent } from "../core/events.js";
 import { getAffection } from "../core/husbandry.js";
 import { dp, rid } from "../core/ids.js";
 import { dropItems } from "../core/inventory.js";
-import { today } from "../core/time.js";
+import { nowTick, today } from "../core/time.js";
 
 export const MOULT_MIN_HEARTS = 4;
 export const MOULT_CHANCE = 0.2;
@@ -36,6 +36,31 @@ export function tryMoult(bird, roll = Math.random()) {
   return true;
 }
 
+// ## An alpaca's fleece regrows on a minecraft:timer in its sheared group, but an entity has one
+// ## timer: the cowbell's `called` group (60 s) replaces it, and the fleece then never came back.
+// ## The clock keeps its own count too, so a shorn alpaca always regrows a day later.
+const ALPACA = rid("alpaca");
+const SHORN_AT = dp("shorn_at");
+export const FLEECE_REGROW_TICKS = 24000;
+export function regrowFleece(alpaca) {
+  if (!alpaca.hasComponent("minecraft:is_sheared")) {
+    if (alpaca.getDynamicProperty(SHORN_AT) !== undefined) alpaca.setDynamicProperty(SHORN_AT, undefined);
+    return false;
+  }
+  const now = nowTick();
+  const at = alpaca.getDynamicProperty(SHORN_AT);
+  if (typeof at !== "number" || at > now) {
+    alpaca.setDynamicProperty(SHORN_AT, now);
+    return false;
+  }
+  if (now - at < FLEECE_REGROW_TICKS) return false;
+  try {
+    alpaca.triggerEvent("kaleidoscope_ranching:regrow_wool");
+  } catch {}
+  alpaca.setDynamicProperty(SHORN_AT, undefined);
+  return true;
+}
+
 export function moultNearPlayers() {
   const seen = new Set();
   for (const player of world.getAllPlayers()) {
@@ -44,9 +69,10 @@ export function moultNearPlayers() {
       entities = player.dimension.getEntities({ location: player.location, maxDistance: MOULT_RANGE });
     } catch {}
     for (const bird of entities) {
-      if (seen.has(bird.id) || !isRanchAnimal(bird) || !moultOf(bird.typeId)) continue;
+      if (seen.has(bird.id)) continue;
       seen.add(bird.id);
-      tryMoult(bird);
+      if (bird.typeId === ALPACA) regrowFleece(bird);
+      else if (isRanchAnimal(bird) && moultOf(bird.typeId)) tryMoult(bird);
     }
   }
 }

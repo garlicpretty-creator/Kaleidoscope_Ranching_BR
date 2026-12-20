@@ -160,7 +160,8 @@ export function wakeUp(animal, reason = "dawn") {
   } catch {
     return false;
   }
-  if (reason !== "dawn") animal.setDynamicProperty(WOKE_AT, system.currentTick);
+  // ## World time, not system.currentTick: the tick count starts again at 0 when the world reloads.
+  if (reason !== "dawn") animal.setDynamicProperty(WOKE_AT, world.getAbsoluteTime());
   emitRanchEvent("woke", { animal: animal.typeId, entity: animal.id, reason });
   return true;
 }
@@ -177,7 +178,9 @@ export function wakeNear(dimension, location, radius, reason) {
 function canSleepNow(animal) {
   if (isLeashed(animal)) return false;
   const woke = animal.getDynamicProperty(WOKE_AT);
-  return typeof woke !== "number" || system.currentTick - woke >= RESLEEP_TICKS;
+  const now = world.getAbsoluteTime();
+  // ## A stamp from the future (saved by an older build as a tick count, or /time set back) is stale.
+  return typeof woke !== "number" || woke > now || now - woke >= RESLEEP_TICKS;
 }
 
 /** One clock pass: animals near players lie down at night and get up at dawn. */
@@ -193,7 +196,8 @@ export function settleSleep() {
       if (seen.has(animal.id) || !isRanchAnimal(animal)) continue;
       seen.add(animal.id);
       if (night) {
-        if (!isAsleep(animal) && canSleepNow(animal)) fallAsleep(animal);
+        if (isAsleep(animal)) sleepers.add(animal.id); // ## asleep since before a reload: watch it again
+        else if (canSleepNow(animal)) fallAsleep(animal);
       } else if (isAsleep(animal)) {
         system.runTimeout(() => animal.isValid && wakeUp(animal), Math.floor(Math.random() * WAKE_SPREAD));
       }

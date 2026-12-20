@@ -369,10 +369,15 @@ function pushShells(block, data) {
 export function settleIncubator(block, elapsed = 0) {
   const data = getBlockData(block, { eggs: [] });
   const heated = isHeated(block);
+  const stamp = nowTick();
+  // ## The time since this block was last settled, not one clock pass: the clock skips
+  // ## unloaded chunks, and a cold incubator must not count down while nobody is near.
+  const since = typeof data.at === "number" ? Math.max(0, stamp - data.at) : elapsed;
+  data.at = stamp;
   if (!heated) {
     // ## Without heat the countdown pauses: push every due time back by the
     // ## time that just passed.
-    for (const egg of data.eggs) egg.due += elapsed;
+    for (const egg of data.eggs) egg.due += since;
   } else {
     const now = nowTick();
     const location = { ...center(block), y: block.location.y + 1 };
