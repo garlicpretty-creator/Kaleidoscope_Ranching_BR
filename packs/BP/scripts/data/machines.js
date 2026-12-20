@@ -63,7 +63,7 @@ export const MACHINES = {
     demand: 2,
     batch: 4,
     recipes: [
-      { id: "chaff/hay", inputs: [{ item: "minecraft:hay_block", count: 1 }], outputs: [{ item: "forage", count: 12 }], passes: 1 },
+      { id: "chaff/hay", inputs: [{ item: "minecraft:hay_block", count: 1 }], outputs: [{ item: "forage", count: 18 }], passes: 1 },
       { id: "chaff/alfalfa", inputs: [{ item: "alfalfa", count: 1 }], outputs: [{ item: "forage", count: 3 }], passes: 1 },
       { id: "chaff/wheat", inputs: [{ item: "minecraft:wheat", count: 1 }], outputs: [{ item: "forage", count: 2 }], passes: 1 },
       { id: "chaff/grass", inputs: [{ anyOf: ["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern"], count: 2 }], outputs: [{ item: "forage", count: 1 }], passes: 1 },

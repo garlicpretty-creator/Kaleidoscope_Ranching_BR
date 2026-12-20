@@ -149,7 +149,6 @@
               "kaleidoscope_ranching:fresh_cheese",
               "kaleidoscope_ranching:aged_cheese_wheel",
               "kaleidoscope_ranching:cheese_slice",
-              "kaleidoscope_ranching:foie_gras_pate",
               "kaleidoscope_ranching:skim_milk",
               "kaleidoscope_ranching:pasteurized_milk",
               "kaleidoscope_ranching:milk_powder",
@@ -249,7 +248,8 @@
               "kaleidoscope_ranching:goose_liver",
               "kaleidoscope_ranching:beef_tripe",
               "kaleidoscope_ranching:cleaned_intestine",
-              "kaleidoscope_ranching:cleaned_tripe"
+              "kaleidoscope_ranching:cleaned_tripe",
+              "kaleidoscope_ranching:foie_gras_pate"
             ]
           },
           {

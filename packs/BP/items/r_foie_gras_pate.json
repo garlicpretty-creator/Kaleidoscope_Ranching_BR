@@ -25,6 +25,7 @@
       },
       "minecraft:tags": {
         "tags": [
+          "minecraft:is_meat",
           "minecraft:is_food"
         ]
       }

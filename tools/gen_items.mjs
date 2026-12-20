@@ -302,7 +302,7 @@ const RECIPES = [
   shaped("shearing_station", ["FSF", "IXI", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, X: { item: "minecraft:shears" }, P: planks }, "shearing_station"),
   shapeless("milk_crate_open", [{ item: rid("milk_crate") }], "pasteurized_milk", 8),
   shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
-  shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 5),
+  shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 4),
   shapeless("smoked_cheese_slices", [{ item: rid("smoked_cheese_wheel") }], "smoked_cheese_slice", 4),
   // 1.1 皮革線、絨毛線、布料線、孵化與飼料線
   shaped("spinning_wheel", ["SSS", "PTP", "P P"], { S: { item: "minecraft:stick" }, T: { item: "minecraft:string" }, P: planks }, "spinning_wheel"),
@@ -330,8 +330,8 @@ const RECIPES = [
   shaped("horn_decor_goat", ["H", "P"], { H: { item: rid("billy_goat_horn") }, P: planks }, "horn_decor"),
   shaped("pack_bag", ["FLF", "L L", "LLL"], { F: { item: rid("felt") }, L: { item: rid("oiled_leather") } }, "pack_bag"),
   shapeless("horn_cup", [{ item: rid("cattle_horn") }], "horn_cup"),
-  // Milk for the Tavern's barrel: a vanilla milk bucket, or three bottles into a bucket.
-  shapeless("fresh_milk_bucket", [{ item: "minecraft:milk_bucket" }], "fresh_milk_bucket"),
+  // Milk for the Tavern's barrel: three bottles into a bucket. (No vanilla milk bucket → fresh milk
+  // bucket recipe: Bedrock hands the milk bucket's empty bucket back from the grid, a free bucket.)
   ...["cow_milk", "goat_milk", "buffalo_milk"].map((milk) =>
     shapeless(`fresh_milk_bucket_${milk}`, [{ item: "minecraft:bucket" }, { item: rid(milk), count: 3 }], "fresh_milk_bucket")
   ),

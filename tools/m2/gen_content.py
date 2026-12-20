@@ -452,7 +452,7 @@ def recipes():
     shapeless("forage_wheat", ["minecraft:wheat"], "forage", 2, tag=cut)
     shapeless("forage_grass", [("minecraft:short_grass", 2)], "forage", 1, tag=cut)
     shapeless("forage_alfalfa", ["alfalfa"], "forage", 3, tag=cut)
-    shapeless("forage_hay", ["minecraft:hay_block"], "forage", 12, tag=cut)
+    shapeless("forage_hay", ["minecraft:hay_block"], "forage", 18, tag=cut)
     mix = f"{NS}_feed_mixer"
     # food_waste: scraps from Ranching's food waste bin (systems/foodWasteBin.js)
     for extra in ["minecraft:wheat_seeds", "minecraft:carrot", "minecraft:potato", "minecraft:beetroot", f"{NS}:food_waste"]:

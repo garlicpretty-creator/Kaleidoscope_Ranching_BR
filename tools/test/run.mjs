@@ -2640,6 +2640,7 @@ test("whey from the cheese press fills a trough as mixed feed that pigs eat", ()
   hold(player, "kaleidoscope_ranching:whey", 1);
   troughComponent.onPlayerInteract({ block: trough, player, dimension: overworld });
   equal(state(trough, "kind"), 4, "mixed feed");
+  equal(player.inventory.count("minecraft:glass_bottle"), 1, "the whey's bottle comes back");
   const pig = ranch("pig", 1, "female");
   runBlockClock();
   equal(care.feedTierToday(pig), 2, "pig fed at tier 2");
@@ -5613,7 +5614,7 @@ test("M19 feed plant: the powered chaff cutter cuts four hay bales a pass; the p
   MACH.tickMachine(cut.machine);
   equal(cut.above.count("minecraft:hay_block"), 1, "four bales at once");
   MACH.tickMachine(cut.machine);
-  equal(below.count(`${NS}:forage`), 48, "twelve forage a bale");
+  equal(below.count(`${NS}:forage`), 72, "eighteen forage a bale, as from its nine wheat");
   const mill = plant("pellet_mill");
   mill.above.addItem(new ItemStack(`${NS}:concentrate_feed`, 7));
   for (let n = 0; n < 3; n++) MACH.tickMachine(mill.machine);
