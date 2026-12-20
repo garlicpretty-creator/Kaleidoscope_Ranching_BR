@@ -430,29 +430,26 @@ export function announceReady() {
   send("api_ready", { api: API_VERSION, version: PACK_VERSION, capabilities: CAPABILITIES });
 }
 
+/** Runs a query; a bad one still answers found: false, with its `ref` when the message had one. */
+function answerQuery(message, query, reply) {
+  let info;
+  let data;
+  try {
+    data = object(JSON.parse(String(message ?? "")), "message");
+    info = query(data);
+  } catch (error) {
+    info = { found: false, error: error instanceof ApiError ? error.message : error instanceof SyntaxError ? "message is not valid JSON" : String(error) };
+    if (data?.ref !== undefined) info.ref = String(data.ref).slice(0, 64);
+  }
+  send(reply, info);
+  return info;
+}
+
 /** Handles one incoming script event; returns the api_result payload for register_* (exported for tests). */
 export function handleScriptEvent(id, message) {
   if (id === EV("api_ping")) return announceReady();
-  if (id === EV("query_power")) {
-    let info;
-    try {
-      info = queryPower(object(JSON.parse(String(message ?? "")), "message"));
-    } catch (error) {
-      info = { found: false, error: error instanceof ApiError ? error.message : error instanceof SyntaxError ? "message is not valid JSON" : String(error) };
-    }
-    send("power_info", info);
-    return info;
-  }
-  if (id === EV("query_animal")) {
-    let info;
-    try {
-      info = queryAnimal(object(JSON.parse(String(message ?? "")), "message"));
-    } catch (error) {
-      info = { found: false, error: error instanceof ApiError ? error.message : error instanceof SyntaxError ? "message is not valid JSON" : String(error) };
-    }
-    send("animal_info", info);
-    return info;
-  }
+  if (id === EV("query_power")) return answerQuery(message, queryPower, "power_info");
+  if (id === EV("query_animal")) return answerQuery(message, queryAnimal, "animal_info");
   const handler = HANDLERS[id];
   if (!handler) return undefined;
   const event = id.slice(NS.length + 1);

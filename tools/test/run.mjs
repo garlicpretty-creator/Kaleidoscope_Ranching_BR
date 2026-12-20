@@ -5086,6 +5086,40 @@ test("M16 power: a redstone signal on the clutch cuts the line; the lever shows 
   equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
 });
 
+test("audit: a power block blown up (not broken by a player) stops powering the line", () => {
+  freshPower();
+  const { wheel, machine } = wheelLine(2);
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(machine), 1, "turning");
+  const shaft = overworld.getBlock(P(0, 64, 1));
+  const brokenBlockPermutation = shaft.permutation;
+  shaft.setType("minecraft:air");
+  COMPONENTS[`${NS}:shaft`].onBreak({ block: shaft, dimension: overworld, brokenBlockPermutation });
+  equal(POWER.machineSpeed(machine), 0, "the gap cuts the line");
+  freshPower();
+  const line = wheelLine(1);
+  POWER.tickSource(line.wheel);
+  const w = line.wheel;
+  const perm = w.permutation;
+  w.setType("minecraft:air");
+  COMPONENTS[`${NS}:water_wheel`].onBreak({ block: w, dimension: overworld, brokenBlockPermutation: perm });
+  equal(POWER.machineSpeed(line.machine), 0, "a removed source no longer gives its last output");
+});
+
+test("audit: a clutch whose signal was on before its first tick cuts the line at once", () => {
+  freshPower();
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  const clutch = power("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  const mill = power(TEST_MILL, P(0, 64, 2));
+  POWER.tickSource(wheel);
+  equal(POWER.machineSpeed(mill), 1, "walked engaged");
+  overworld.redstone.set("0,64,1", 15);
+  POWER.tickClutch(clutch);
+  equal(POWER.machineSpeed(mill), 0, "the first tick sees the signal and cuts");
+  overworld.redstone.delete("0,64,1");
+});
+
 test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drops the belt", () => {
   freshPower();
   const player = __newPlayer(at(0));
@@ -5392,6 +5426,16 @@ test("M18 meat plant: the carcass cutter takes carcasses off a hook rack beside 
   noText(player, "cutter");
 });
 
+test("audit: a carcass cutter broken mid-cut gives the carcass back, not every cut", () => {
+  const { machine, above } = plant("carcass_cutter");
+  above.addItem(carcassFrom("pig", "female"));
+  MEAT.tickCutter(machine);
+  equal(state(machine, "busy"), true, "cutting");
+  breakBlock(MEAT.cutterComponent, machine);
+  equal(dropsOf(`${NS}:pig_carcass`).length, 1, "the carcass back");
+  equal(dropsOf("minecraft:porkchop").length, 0, "no cuts for free");
+});
+
 test("M18 meat plant: the powered grinder minces four at once; the sausage filler only fills sausages", () => {
   const grind = plant("powered_grinder");
   grind.above.addItem(new ItemStack("minecraft:porkchop", 5));
@@ -5540,6 +5584,15 @@ test("M19 circle: the manure scraper pushes a line of piles into the container a
   equal(end.count(`${NS}:manure_item`), 1, "the fresh pile is manure");
   equal(end.count(`${NS}:dried_yak_dung`), 1, "the old yak pile has dried");
   equal(manureCount(), 1, "the pile beyond stays");
+  __place(overworld, P(0, 64, 3), "minecraft:short_grass");
+  __place(overworld, P(0, 64, 5), "minecraft:white_carpet");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  equal(BIO.tickScraper(machine), 1, "grass and carpet do not stop the blade");
+  __place(overworld, P(0, 64, 3), "minecraft:oak_fence");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  equal(BIO.tickScraper(machine), 0, "a fence does");
+  __place(overworld, P(0, 64, 3), "minecraft:air");
+  __place(overworld, P(0, 64, 2), "minecraft:air");
   __place(overworld, P(0, 64, 6), "minecraft:air");
   __place(overworld, P(0, 64, 3), `${NS}:manure`);
   equal(BIO.tickScraper(machine), 0, "no container at the end: nothing scraped");
@@ -5681,6 +5734,17 @@ test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and
   noText(player, "upkeep");
 });
 
+test("audit: an idle scraper or sprinkler turns without wearing", () => {
+  const { machine } = plant("manure_scraper");
+  BIO.tickScraper(machine);
+  BIO.tickScraper(machine);
+  equal(MAINT.wearOf(machine).oil, 0, "nothing scraped: no wear");
+  __place(overworld, P(0, 64, 3), "minecraft:chest");
+  __place(overworld, P(0, 64, 2), `${NS}:manure`);
+  BIO.tickScraper(machine);
+  equal(MAINT.wearOf(machine).oil, 1, "a pile scraped: one pass of wear");
+});
+
 test("M21 upkeep: can be turned off, and a broken machine forgets its wear", () => {
   const { machine } = plant("pasteurizer");
   for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
@@ -5745,8 +5809,9 @@ test("M21 API: other add-ons' power sources and machines join the networks; quer
   equal(sent("power_info").at(-1).found, false, "nothing there");
   system.sendScriptEvent(`${API}:query_power`, "not json");
   assert(sent("power_info").at(-1).error, "bad JSON answered with an error");
-  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 999, z: 0 }));
+  system.sendScriptEvent(`${API}:query_power`, JSON.stringify({ x: 0, y: 999, z: 0, ref: "bad" }));
   assert(sent("power_info").at(-1).error, "y out of range");
+  equal(sent("power_info").at(-1).ref, "bad", "the ref comes back with the error");
   assert(press, "placed");
 });
 

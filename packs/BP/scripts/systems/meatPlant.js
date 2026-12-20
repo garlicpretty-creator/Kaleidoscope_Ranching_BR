@@ -20,7 +20,7 @@
 // and the pieces hanging in it.
 
 import { system } from "@minecraft/server";
-import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
+import { clockBlockEvents, defineClockBlock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, putInto } from "../core/containers.js";
 import { emitRanchEvent } from "../core/events.js";
@@ -33,7 +33,8 @@ import {
   SMOKEHOUSE_SLOTS,
 } from "../data/machines.js";
 import { DRYING, DRYING_TICKS, SMOKING } from "../data/processing.js";
-import { carcassData, cutsOf, nextCut, rollCut } from "./butcherRack.js";
+import { carcassData, carcassStack, cutsOf, isUncut, nextCut, rollCut } from "./butcherRack.js";
+import { butcherEntry } from "../core/content.js";
 import { HOOK_RACK, takeHook } from "./facilities.js";
 import { takeStoredEggs } from "./nest.js";
 import { machineEvent } from "./machines.js";
@@ -76,7 +77,8 @@ function dropAll(dimension, location, outputs) {
 
 // --- 屠體分切機 carcass cutter --------------------------------------------------------
 
-const CARCASSES = new Set(ITEMS.filter((item) => item.category === "carcass").map((item) => rid(item.id)));
+// ## Any carcass with cuts, the API's included (core/content.js).
+const isCarcass = (typeId) => !!butcherEntry(typeId)?.cuts?.length;
 
 /** Every cut a hanging carcass still has, rolled: [{ item, count }]. */
 export function allCuts(data) {
@@ -100,7 +102,7 @@ function nextCarcass(block) {
   if (!above) return undefined;
   for (let i = 0; i < above.size; i++) {
     const stack = above.getItem(i);
-    if (!stack || !CARCASSES.has(stack.typeId)) continue;
+    if (!stack || !isCarcass(stack.typeId)) continue;
     const data = carcassData(stack);
     if (stack.amount > 1) {
       stack.amount -= 1;
@@ -168,6 +170,7 @@ export function tickConveyor(block) {
   const data = getBlockData(block, {}) ?? {};
   const carried = { ...(data.carried ?? {}) };
   const speed = machineSpeed(block);
+  let worked = false;
   if (speed > 0) {
     const above = block.above();
     if (above?.typeId === NEST) {
@@ -182,13 +185,16 @@ export function tickConveyor(block) {
         else delete carried[egg];
         if (count - left > 0) moved[egg] = count - left;
       }
-      if (Object.keys(moved).length) emitRanchEvent("harvested", { product: "egg", items: moved });
+      if (Object.keys(moved).length) {
+        worked = true;
+        emitRanchEvent("harvested", { product: "egg", items: moved });
+      }
     }
   }
   const busy = Object.keys(carried).length > 0;
   setBlockData(block, { ...data, carried });
   setStates(block, { [BUSY]: busy });
-  machineTurning(block, speed > 0);
+  machineTurning(block, speed > 0, worked);
   return carried;
 }
 
@@ -335,7 +341,13 @@ const dimensionOf = (event) => event.dimension ?? event.block.dimension;
 
 function spillBatch(dimension, location, typeId) {
   const data = takeBlockData(dimension, location, null, typeId);
-  if (data?.batch) dropAll(dimension, location, data.batch.outputs);
+  const batch = data?.batch;
+  // ## Broken before the cut was through: the carcass comes back whole, not its cuts for free.
+  if (batch && batch.progress < batch.passes && batch.carcass && isUncut(batch.carcass)) {
+    try {
+      dimension.spawnItem(carcassStack(batch.carcass), at(location));
+    } catch {}
+  } else if (batch) dropAll(dimension, location, batch.outputs);
   const carried = Object.entries(data?.carried ?? {}).map(([item, count]) => ({ item, count }));
   dropAll(dimension, location, carried);
 }
@@ -346,8 +358,7 @@ function powered(spill) {
       spill(dimensionOf(event), event.block.location, brokenType(event));
     },
   });
-  component.onBreak = (event) => spill(dimensionOf(event), event.block.location, brokenType(event));
-  return component;
+  return alsoOnBreak(component, (event) => spill(dimensionOf(event), event.block.location, brokenType(event)));
 }
 
 export const cutterComponent = powered(spillBatch);
@@ -361,7 +372,7 @@ export const smokehouseComponent = clockBlockEvents({
     spillSmokehouse(dimensionOf(event), event.block.location, brokenType(event));
   },
 });
-smokehouseComponent.onBreak = (event) => spillSmokehouse(dimensionOf(event), event.block.location, brokenType(event));
+alsoOnBreak(smokehouseComponent, (event) => spillSmokehouse(dimensionOf(event), event.block.location, brokenType(event)));
 
 let started = false;
 /** Call after startPower(), so the machines tick after the sources. */

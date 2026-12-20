@@ -10,7 +10,7 @@
 // arms are world directions.
 
 import { system } from "@minecraft/server";
-import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
+import { clockBlockEvents, defineClockBlock, alsoOnBreak } from "../core/blockClock.js";
 import { containerOf } from "../core/containers.js";
 import { rid } from "../core/ids.js";
 import { FEED_PIPE } from "../data/machines.js";
@@ -112,12 +112,12 @@ export const feedPipeComponent = clockBlockEvents({
     showAround(event.block);
   },
 });
-feedPipeComponent.onBreak = (event) => {
+alsoOnBreak(feedPipeComponent, (event) => {
   for (const [, offset] of PIPE_FACES) {
     const other = near(event.block, offset);
     if (other?.typeId === PIPE) showPipe(other);
   }
-};
+});
 
 let started = false;
 export function startFeedPipe() {

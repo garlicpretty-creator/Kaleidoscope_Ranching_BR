@@ -74,7 +74,8 @@ export function clockBlockEvents(extra = {}) {
   return {
     ...extra,
     onPlace(event) {
-      trackBlock(event.block);
+      // ## A state step of the same block (turn, busy, fill) is no new block: already tracked.
+      if (event.previousBlock?.type?.id !== event.block.typeId) trackBlock(event.block);
       extra.onPlace?.(event);
     },
     onPlayerInteract(event) {
@@ -89,5 +90,24 @@ export function clockBlockEvents(extra = {}) {
       // ## block placed on the same spot must not inherit them.
       takeBlockData(event.block.dimension, event.block.location, null, typeId);
     },
+    // ## onBreak fires however the block goes (explosion, command, player); the same cleanup,
+    // ## so nothing is left behind. Both are safe to run twice: the data is taken once.
+    onBreak(event) {
+      const typeId = event.brokenBlockPermutation?.type?.id ?? event.block.typeId;
+      const dimension = event.dimension ?? event.block.dimension;
+      untrackBlock(typeId, dimension, event.block.location);
+      extra.onBreak?.(event);
+      takeBlockData(dimension, event.block.location, null, typeId);
+    },
   };
+}
+
+/** `fn` also runs when the block goes by any means, before the clock's own cleanup. */
+export function alsoOnBreak(component, fn) {
+  const base = component.onBreak;
+  component.onBreak = (event) => {
+    fn(event);
+    base?.(event);
+  };
+  return component;
 }

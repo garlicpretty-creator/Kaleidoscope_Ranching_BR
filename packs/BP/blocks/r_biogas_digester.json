@@ -73,6 +73,9 @@
         "explosion_resistance": 3
       },
       "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
       "minecraft:map_color": "#8c4a3a",
       "kaleidoscope_ranching:biogas_digester": {}
     },

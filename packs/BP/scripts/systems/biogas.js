@@ -17,7 +17,7 @@
 // engine's flame show how things stand.
 
 import { system } from "@minecraft/server";
-import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
+import { clockBlockEvents, defineClockBlock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, putInto } from "../core/containers.js";
 import { cue, refuse } from "../core/feedback.js";
@@ -60,6 +60,11 @@ const near = (block, offset) => {
 /** The direction the scraper pushes: away from the player who placed it (its front faces them). */
 const PUSH = { north: { x: 0, z: 1 }, south: { x: 0, z: -1 }, east: { x: -1, z: 0 }, west: { x: 1, z: 0 } };
 
+// ## The blade passes over floor clutter (grass, carpet, snow layers, torches), not only air.
+const CLUTTER = new Set(["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer",
+  "minecraft:torch", "minecraft:dead_bush", "minecraft:leaf_litter"]);
+const passable = (block) => block.isAir || CLUTTER.has(block.typeId) || block.typeId.endsWith("_carpet");
+
 /** One clock pass of a scraper: how many piles it scraped. */
 export function tickScraper(block) {
   const speed = machineSpeed(block);
@@ -74,7 +79,7 @@ export function tickScraper(block) {
       if (!here) break;
       if (here.typeId === MANURE_BLOCK) piles.push(here);
       else if ((container = containerOf(here))) break;
-      else if (!here.isAir) break;
+      else if (!passable(here)) break;
     }
     if (container && piles.length) {
       const day = today();
@@ -89,7 +94,7 @@ export function tickScraper(block) {
       if (scraped) cue(block, "dig.gravel", { pitch: 0.8 });
     }
   }
-  machineTurning(block, speed > 0);
+  machineTurning(block, speed > 0, scraped > 0);
   return scraped;
 }
 
@@ -249,7 +254,7 @@ export function tickSprinkler(block) {
       cue(block, "random.splash", { particle: "minecraft:water_splash_particle", y: 1.2 });
     }
   }
-  machineTurning(block, working);
+  machineTurning(block, working, result !== undefined);
   return result;
 }
 
@@ -274,7 +279,7 @@ export const digesterComponent = clockBlockEvents({
     spillDigester(dimensionOf(event), event.block.location, brokenType(event));
   },
 });
-digesterComponent.onBreak = (event) => spillDigester(dimensionOf(event), event.block.location, brokenType(event));
+alsoOnBreak(digesterComponent, (event) => spillDigester(dimensionOf(event), event.block.location, brokenType(event)));
 
 let started = false;
 /** Call after startPower(), so the machines tick after the sources. */

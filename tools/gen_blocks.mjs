@@ -518,6 +518,8 @@ function blockJson(id, def) {
     "minecraft:destructible_by_mining": { seconds_to_destroy: def.seconds },
     "minecraft:destructible_by_explosion": { explosion_resistance: 3 },
     "minecraft:light_dampening": 0,
+    // Pistons would carry the block away from its stored data and clock entry.
+    "minecraft:movable": { movement_type: "immovable" },
     "minecraft:map_color": def.mapColor ?? "#8a6a44",
     ...(def.loot ? { "minecraft:loot": def.loot } : {}),
     ...(def.component ? { [S(def.component)]: {} } : {}),

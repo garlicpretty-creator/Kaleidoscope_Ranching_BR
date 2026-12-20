@@ -25,7 +25,7 @@
 
 import { system, world } from "@minecraft/server";
 import { blockFxEnabled } from "../core/blockFrames.js";
-import { clockBlockEvents, defineClockBlock, startBlockClock } from "../core/blockClock.js";
+import { clockBlockEvents, defineClockBlock, startBlockClock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, takeFrom } from "../core/containers.js";
 import { cue, refuse } from "../core/feedback.js";
@@ -397,8 +397,10 @@ function noteTurning(block) {
 }
 
 /** A machine's own moving part turns while it works with power (systems/machines.js). */
-export function machineTurning(block, working) {
-  if (working) noteWork(block);
+// ## `worked`: whether this pass did real work, which is what wears the machine (default: `working`).
+// ## A belt or sprinkler may turn while it has nothing to do; that costs no oil.
+export function machineTurning(block, working, worked = working) {
+  if (working && worked) noteWork(block);
   const key = blockKeyOf(block);
   const speed = working ? turnSpeed(networkOf(block)) : 0;
   if (speed > 0) turning.set(key, speed);
@@ -512,30 +514,39 @@ export function powerBlockEvents(extra = {}) {
       system.run(() => refreshAround(block.dimension, block.location));
     },
     onPlayerBreak(event) {
-      invalidate();
-      const dimension = dimensionOf(event);
-      const location = { ...event.block.location };
-      clearWear(dimension, location);
-      networkChanged(dimension, location);
-      turning.delete(keyOf(dimension.id, location));
+      powerBlockGone(dimensionOf(event), { ...event.block.location });
       extra.onPlayerBreak?.(event);
-      system.run(() => refreshAround(dimension, location));
+    },
+    // ## However the block goes (explosion, /setblock, player): forget the networks, its last
+    // ## output, its turning and its wear, or a removed source would keep powering the line.
+    onBreak(event) {
+      powerBlockGone(dimensionOf(event), { ...event.block.location });
+      extra.onBreak?.(event);
     },
   });
 }
 
+function powerBlockGone(dimension, location) {
+  invalidate();
+  const key = keyOf(dimension.id, location);
+  output.delete(key);
+  turning.delete(key);
+  clearWear(dimension, location);
+  networkChanged(dimension, location);
+  system.run(() => refreshAround(dimension, location));
+}
+
 /** 1.2 M21: a power block came or went (api: industry_event power_network_changed). */
+let lastChanged = "";
 function networkChanged(dimension, location) {
+  // ## A player's break fires onPlayerBreak and onBreak: one event for both.
+  const key = `${system.currentTick}|${keyOf(dimension.id, location)}`;
+  if (key === lastChanged) return;
+  lastChanged = key;
   emitRanchEvent("power_network_changed", { dimension: dimension.id, location: { x: location.x, y: location.y, z: location.z } });
 }
 
-const breakAlso = (component, fn) => {
-  component.onBreak = (event) => {
-    invalidate();
-    fn(event);
-  };
-  return component;
-};
+const breakAlso = alsoOnBreak;
 
 export const shaftComponent = powerBlockEvents({
   // Placed against the top or bottom of a block, the shaft stands upright.
@@ -594,7 +605,8 @@ const clutchSeen = new Map();
 export function tickClutch(block) {
   const key = blockKeyOf(block);
   const cut = clutchCut(block);
-  if (clutchSeen.has(key) && clutchSeen.get(key) !== cut) invalidate();
+  // ## First pass after a load or a placement: the networks may have been walked engaged.
+  if (clutchSeen.has(key) ? clutchSeen.get(key) !== cut : cut) invalidate();
   clutchSeen.set(key, cut);
   setStates(block, { [rid("engaged")]: !cut });
   noteTurning(block);
