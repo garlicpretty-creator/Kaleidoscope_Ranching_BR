@@ -58,7 +58,7 @@ export const PLACED_FOODS = [
   drink("cream_cocoa", "mug", 4, { gives: "minecraft:glass_bottle" }),
   drink("yogurt_berry_drink", "bottle", 4, { gives: "minecraft:glass_bottle" }),
   drink("milk_tea", "tumbler", 4, { gives: "minecraft:glass_bottle" }),
-  drink("milk_skin_tea", "saucer_bowl", 5, { gives: "minecraft:glass_bottle" }),
+  drink("milk_skin_tea", "saucer_bowl", 6, { gives: "minecraft:glass_bottle" }),
   drink("hot_cocoa", "cocoa_mug", 5, { gives: "minecraft:glass_bottle" }),
   // Yogurt is eaten with a spoon from its crock, as from the hand.
   drink("yogurt", "crock", 4, { drink: false }),
