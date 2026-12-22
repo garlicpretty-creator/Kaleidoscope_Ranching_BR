@@ -26,7 +26,7 @@ const { BUTCHER_TABLE } = await load("butcher.js");
 const NS = "kaleidoscope_ranching:";
 const full = (id) => (id.includes(":") ? id : NS + id);
 const short = (id) => id.replace(NS, "");
-const MILKS = ["cow_milk", "goat_milk", "buffalo_milk", "yak_milk"];
+const MILKS = ["cow_milk", "goat_milk", "buffalo_milk", "yak_milk", "pasteurized_milk"];
 const EGGS = ["duck_egg", "goose_egg", "quail_egg", "turkey_egg"];
 
 // Uses the data tables do not show: items handled by block or item scripts.

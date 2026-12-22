@@ -1320,6 +1320,28 @@ test("nest boxes and incubators join the shared block clock and leave it when br
   equal(registry("nest_boxes").length + registry("incubators").length, 0, "both left the clock");
 });
 
+const CLOCK = await import("../../packs/BP/scripts/core/clock.js");
+test("1.2.1: a registry spreads over several properties, keeps old saves, and refuses rather than drops when full", () => {
+  const prop = (n) => `${NS}:registry:test_big${n ? `:${n}` : ""}`;
+  world.setDynamicProperty(prop(0), JSON.stringify(Array.from({ length: CLOCK.REGISTRY_CHUNK }, (_, i) => `k${i}`))); // a 1.2.0 save, full
+  const registry = CLOCK.createRegistry("test_big");
+  equal(registry.add("k512"), true, "the 513th joins");
+  equal(registry.all().length, 513, "and nothing was dropped");
+  equal(registry.add("k3"), true, "already listed");
+  equal(registry.all().length, 513, "not listed twice");
+  for (let n = 1; n < CLOCK.REGISTRY_LIMIT / CLOCK.REGISTRY_CHUNK; n++) {
+    world.setDynamicProperty(prop(n), JSON.stringify(Array.from({ length: CLOCK.REGISTRY_CHUNK }, (_, i) => `k${n * CLOCK.REGISTRY_CHUNK + i}`)));
+  }
+  equal(registry.add("late"), false, "full: refused");
+  assert(registry.all().includes("k0"), "the oldest still runs");
+  registry.remove("k700");
+  equal(registry.add("late"), true, "room again");
+  equal(registry.all().length, CLOCK.REGISTRY_LIMIT, "at the limit");
+  const longest = JSON.stringify(Array.from({ length: CLOCK.REGISTRY_CHUNK }, () => "minecraft:overworld|-29999999,-64,-29999999"));
+  assert(longest.length < 32767, "a chunk of the longest keys fits one property");
+  for (let n = 0; n < CLOCK.REGISTRY_LIMIT / CLOCK.REGISTRY_CHUNK; n++) world.setDynamicProperty(prop(n), undefined);
+});
+
 test("the incubator hatches only while heated; the countdown pauses when cold", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -4172,6 +4194,15 @@ test("1.1: gear put on an animal sets its synced property, and taking it off cle
   __interact(player, sheep);
   __advance(1);
   assert(on(sheep, "blanket"), "blanket shows");
+
+  hold(player, "minecraft:shears", 1);
+  player.isSneaking = true;
+  __interact(player, sheep);
+  __advance(1);
+  player.isSneaking = false;
+  assert(!on(sheep, "blanket"), "1.2.1: sneaking with shears takes the blanket off");
+  assert(!sheep.hasComponent("minecraft:is_sheared"), "without shearing it");
+  equal(player.inventory.count("kaleidoscope_ranching:animal_blanket"), 1, "the blanket comes back");
 
   const yak = ranch("yak", 8, "female");
   hold(player, "kaleidoscope_ranching:pack_bag", 1);

@@ -192,6 +192,34 @@ WOK_MEATS.forEach((pair) => [pair.raw, pair.cooked].forEach(note));
     note(prep.id);
     prep.makes.flat().forEach((id) => checkIngredient(prep.id, id));
   }
+  // 1.2.1: a dish feeds at least as much as its ingredients eaten one by one (the cheapest choice
+  // of each slot). Hunger of the vanilla and Cookery (v1.6.10) ingredients used; 0 = not food.
+  const HUNGER = {
+    "minecraft:egg": 0, "minecraft:bowl": 0, "minecraft:sugar": 0, "minecraft:stick": 0, "minecraft:bamboo": 0, "minecraft:cocoa_beans": 0,
+    "minecraft:brown_mushroom": 0, "minecraft:red_mushroom": 0, "minecraft:bread": 5, "minecraft:potato": 1, "minecraft:carrot": 3,
+    "minecraft:apple": 4, "minecraft:beetroot": 1, "minecraft:sweet_berries": 2, "minecraft:beef": 3, "minecraft:porkchop": 3,
+    "minecraft:chicken": 2, "minecraft:mutton": 2, "minecraft:rabbit": 3, "minecraft:cooked_beef": 8, "minecraft:cooked_porkchop": 8,
+    "minecraft:cooked_chicken": 6, "minecraft:cooked_mutton": 6, "minecraft:cooked_rabbit": 5,
+    "kaleidoscope_cookery:raw_dough": 0, "kaleidoscope_cookery:rice": 0, "kaleidoscope_cookery:flour": 0, "kaleidoscope_cookery:raw_noodles": 0,
+    "kaleidoscope_cookery:dried_tea_leaves": 0, "kaleidoscope_cookery:tomato": 2, "kaleidoscope_cookery:lettuce": 2,
+    "kaleidoscope_cookery:red_chili": 1, "kaleidoscope_cookery:green_chili": 1, "kaleidoscope_cookery:cooked_rice": 6,
+  };
+  const hunger = (id) => {
+    if (typeof id !== "string") return 0; // a tag of milks or eggs: never the bulk of a dish
+    if (id in HUNGER) return HUNGER[id];
+    const [ns, name] = id.includes(":") ? id.split(":") : ["kaleidoscope_ranching", id];
+    const file = join(root, "packs/BP/items", `r_${name}.json`);
+    if (ns === "kaleidoscope_ranching" && existsSync(file)) return JSON.parse(readFileSync(file, "utf8"))["minecraft:item"].components["minecraft:food"]?.nutrition ?? 0;
+    fail(`dishes.js: the hunger of "${id}" is unknown; add it to HUNGER in tools/validate.mjs`);
+    return 0;
+  };
+  const total = (slots) => slots.reduce((sum, slot) => sum + Math.min(...[slot].flat().map(hunger)), 0);
+  const prepped = new Map(DISH_PREPS.map((prep) => [prep.id, Math.min(...prep.makes.map(total))]));
+  for (const dish of DISHES) {
+    const input = dish.input?.split(":").at(-1);
+    const parts = dish.slots ? total(dish.slots) : prepped.get(input) ?? hunger(dish.input);
+    if (dish.food[0] < parts) fail(`dishes.js: ${dish.id} feeds ${dish.food[0]}, less than its ingredients (${parts})`);
+  }
 }
 
 // 1.1: every crafting and furnace recipe the generators wrote counts too, as a

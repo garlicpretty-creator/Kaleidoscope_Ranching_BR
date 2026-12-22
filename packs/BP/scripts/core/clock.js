@@ -13,8 +13,10 @@ import { dp } from "./ids.js";
 /** Interval between clock runs, in ticks (30 seconds). */
 export const CLOCK_INTERVAL = 600;
 
-/** Upper bound for any registry, so a broken world cannot grow it forever. */
-export const REGISTRY_LIMIT = 512;
+/** Keys kept in one dynamic property: a string property holds at most 32767 characters. */
+export const REGISTRY_CHUNK = 512;
+/** Upper bound for any registry (8 properties), so a broken world cannot grow it forever. */
+export const REGISTRY_LIMIT = REGISTRY_CHUNK * 8;
 
 const tasks = [];
 let started = false;
@@ -36,13 +38,15 @@ export function registerClockTask(id, run) {
 }
 
 /**
- * A persisted list of string keys (entity ids or block keys).
- * Adding beyond REGISTRY_LIMIT drops the oldest entry.
+ * A persisted list of string keys (entity ids or block keys), REGISTRY_CHUNK to a property:
+ * `registry:<name>` (the only one before 1.2.1), then `registry:<name>:1`, `:2`...
+ * ## Full, it refuses the new key and says so; it never drops one that is already working.
  */
 export function createRegistry(name) {
-  const property = dp(`registry:${name}`);
-  const read = () => {
-    const raw = world.getDynamicProperty(property);
+  const property = (n) => dp(`registry:${name}${n ? `:${n}` : ""}`);
+  const chunks = REGISTRY_LIMIT / REGISTRY_CHUNK;
+  const read = (n) => {
+    const raw = world.getDynamicProperty(property(n));
     if (typeof raw !== "string") return [];
     try {
       const list = JSON.parse(raw);
@@ -51,20 +55,39 @@ export function createRegistry(name) {
       return [];
     }
   };
-  const write = (list) => world.setDynamicProperty(property, JSON.stringify(list));
+  // An emptied extra property is removed; the first stays, as it always has.
+  const write = (n, list) => world.setDynamicProperty(property(n), n && !list.length ? undefined : JSON.stringify(list));
+  const all = () => {
+    const keys = [];
+    for (let n = 0; n < chunks; n++) for (const key of read(n)) keys.push(key);
+    return keys;
+  };
   return {
-    all: read,
+    all,
+    /** Returns whether the key is listed now: false only when the registry is full. */
     add(key) {
-      // ## Already listed: nothing to write (animated blocks step their states every few ticks).
-      const list = read();
-      if (list.includes(key)) return;
-      list.push(key);
-      write(list.slice(-REGISTRY_LIMIT));
+      let free = -1;
+      let into;
+      for (let n = 0; n < chunks; n++) {
+        const list = read(n);
+        // ## Already listed: nothing to write (animated blocks step their states every few ticks).
+        if (list.includes(key)) return true;
+        if (free < 0 && list.length < REGISTRY_CHUNK) {
+          free = n;
+          into = list;
+        }
+      }
+      if (free < 0) return false;
+      into.push(key);
+      write(free, into);
+      return true;
     },
     remove(key) {
-      const list = read();
-      const next = list.filter((entry) => entry !== key);
-      if (next.length !== list.length) write(next);
+      for (let n = 0; n < chunks; n++) {
+        const list = read(n);
+        const next = list.filter((entry) => entry !== key);
+        if (next.length !== list.length) write(n, next);
+      }
     },
   };
 }

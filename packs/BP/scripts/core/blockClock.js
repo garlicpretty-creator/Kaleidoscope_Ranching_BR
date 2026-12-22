@@ -10,6 +10,7 @@
 import { world } from "@minecraft/server";
 import { createRegistry, registerClockTask } from "../core/clock.js";
 import { takeBlockData } from "./blockStore.js";
+import { cue, refuse } from "./feedback.js";
 
 const TYPES = new Map(); // typeId → { registry, tick }
 
@@ -28,8 +29,9 @@ function decode(key) {
   return { dimensionId, location: { x, y, z } };
 }
 
+/** Returns false when the type's registry is full: the block will not run until another one goes. */
 export function trackBlock(block) {
-  TYPES.get(block.typeId)?.registry.add(encode(block.dimension.id, block.location));
+  return TYPES.get(block.typeId)?.registry.add(encode(block.dimension.id, block.location)) ?? true;
 }
 
 export function untrackBlock(typeId, dimension, location) {
@@ -75,11 +77,12 @@ export function clockBlockEvents(extra = {}) {
     ...extra,
     onPlace(event) {
       // ## A state step of the same block (turn, busy, fill) is no new block: already tracked.
-      if (event.previousBlock?.type?.id !== event.block.typeId) trackBlock(event.block);
+      // ## No room left on the clock: the "no" note, as the block will stand idle.
+      if (event.previousBlock?.type?.id !== event.block.typeId && !trackBlock(event.block)) cue(event.block, "note.bass", { pitch: 0.7, volume: 0.6 });
       extra.onPlace?.(event);
     },
     onPlayerInteract(event) {
-      trackBlock(event.block);
+      if (!trackBlock(event.block)) refuse(event.player);
       extra.onPlayerInteract?.(event);
     },
     onPlayerBreak(event) {

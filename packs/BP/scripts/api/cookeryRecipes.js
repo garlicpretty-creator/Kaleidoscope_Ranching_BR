@@ -164,7 +164,7 @@ export function guidebookPayload() {
   return {
     api: 1,
     id: GUIDEBOOK_ID,
-    version: "1.2.0",
+    version: "1.2.1",
     order: 200,
     icon: "textures/ui/kr_guidebook", // the series star, as every Kaleidoscope add-on shows in the guidebook list
     titleKey: "title",
