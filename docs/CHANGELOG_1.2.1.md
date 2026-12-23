@@ -46,6 +46,7 @@
 
 ### 修正：動物
 
+- 牛、綿羊、山羊、豬、雞、兔現在會計入遊戲的動物數量上限，避免野生動物一直生成、越積越多。已經多出來的不會立刻消失，玩家走遠後才會慢慢減少。
 - 重新載入世界後，被吵醒過的動物不再一直睡不著；睡著的動物照樣會被驚醒。
 - 動物死亡時掉落挽具、犁和披毯。
 - 冷的孵蛋器在區塊未載入時不再倒數。
@@ -109,6 +110,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 ### Fixed: animals
 
+- Cows, sheep, goats, pigs, chickens and rabbits now count toward the game's animal cap, so wild animals should not keep piling up. Extra ones already in a world go away gradually, while you are far from them.
 - After a world reload, animals that had been woken no longer stay awake for good, and sleeping ones can be startled again.
 - Animals drop their harness, plow and blanket when they die.
 - A cold incubator no longer counts down while its chunk is unloaded.

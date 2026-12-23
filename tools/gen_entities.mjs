@@ -520,6 +520,21 @@ for (const [id, rules] of Object.entries(SPAWN)) {
   );
 }
 
+// ## Animals that replace a vanilla one spawn as the vanilla animal and are swapped by script
+// ## (systems/conversion.js). Without a rule of their own they belong to no population pool, so
+// ## the game's animal cap would not see them and would keep spawning more. A rule with no
+// ## `conditions` only names the pool and never spawns anything, as vanilla does for the blaze.
+for (const animal of ANIMALS.filter((entry) => entry.replaces)) {
+  writeFileSync(
+    join(spawnDir, `${animal.id}.json`),
+    JSON.stringify(
+      { format_version: "1.8.0", "minecraft:spawn_rules": { description: { identifier: rid(animal.id), population_control: "animal" } } },
+      null,
+      2
+    ) + "\n"
+  );
+}
+
 // --- Hitch knot (M4) -------------------------------------------------------------
 // An invisible, motionless entity the hitching post leashes animals to
 // (systems/hitchingPost.js). Bedrock only lets entities hold leads.

@@ -1107,6 +1107,20 @@ for (const item of ITEMS) {
   }
 }
 
+// ## Every animal is in the game's "animal" population pool, or the spawn cap ignores it. Animals
+// ## swapped in for a vanilla one must not also spawn by themselves.
+for (const animal of ANIMALS) {
+  const path = join(bp, "spawn_rules", `${animal.id}.json`);
+  if (!existsSync(path)) {
+    fail(`spawn_rules/${animal.id}.json is missing: the animal cap would not count it`);
+    continue;
+  }
+  const rules = readJson(path)["minecraft:spawn_rules"];
+  if (rules.description.identifier !== `kaleidoscope_ranching:${animal.id}`) fail(`spawn_rules/${animal.id}.json: wrong identifier`);
+  if (rules.description.population_control !== "animal") fail(`spawn_rules/${animal.id}.json: population_control must be "animal"`);
+  if (Boolean(rules.conditions?.length) === Boolean(animal.replaces)) fail(`spawn_rules/${animal.id}.json: only animals with no vanilla counterpart spawn by themselves`);
+}
+
 if (errors.length) {
   console.error(`validate: ${errors.length} problem(s)`);
   for (const message of errors) console.error("  - " + message);
