@@ -57,7 +57,7 @@ const OVERRIDES = {
   // 1.1 蛋奶線與起司線
   skim_milk: { stack: 16, ...food(2, 0.3, { drink: true, converts: "minecraft:glass_bottle", always: true }) },
   // 1.2 M17: 鮮乳 drinks like milk and a little better.
-  pasteurized_milk: { stack: 16, ...food(3, 0.5, { drink: true, converts: "minecraft:glass_bottle", always: true }) },
+  pasteurized_milk: { stack: 16, tags: [rid("milk")], ...food(3, 0.5, { drink: true, converts: "minecraft:glass_bottle", always: true }) },
   vanilla_ice_cream: { stack: 16, ...food(4, 0.4, { always: true }) },
   berry_ice_cream: { stack: 16, ...food(5, 0.5, { always: true }) },
   chocolate_ice_cream: { stack: 16, ...food(5, 0.5, { always: true }) },
@@ -110,6 +110,9 @@ const OVERRIDES = {
   nursing_bottle: { stack: 1, components: { "minecraft:durability": { max_durability: 32 } } },
 };
 
+/** 1.2.1: cooked poultry feeds by its size (vanilla cooked chicken is 6); the red meats keep 8. */
+const COOKED_HUNGER = { cooked_quail_meat: 4, cooked_duck_meat: 6, cooked_goose_meat: 7, cooked_turkey_meat: 7, cooked_turkey_breast: 7 };
+
 function componentsFor(item) {
   const c = {};
   let stack = 64;
@@ -134,7 +137,7 @@ function componentsFor(item) {
       tags.push(`${NAMESPACE}:carcass`);
       break;
     case "meat":
-      Object.assign(c, item.id.startsWith("cooked_") ? food(8, 0.8) : food(3, 0.3));
+      Object.assign(c, item.id.startsWith("cooked_") ? food(COOKED_HUNGER[item.id] ?? 8, 0.8) : food(3, 0.3));
       tags.push("minecraft:is_meat");
       break;
     case "dish": {
@@ -174,6 +177,7 @@ function componentsFor(item) {
   // 1.5 facilities (data/items.js FACILITIES): the item is the block's own item, so the block
   // shows this icon in the inventory, is picked and drops as it.
   if (item.category === "facility") c["minecraft:block_placer"] = { block: rid(item.id), replace_block_item: true };
+  tags.push(...(override.tags ?? []));
   if (c["minecraft:food"] && !tags.includes("minecraft:is_food")) tags.push("minecraft:is_food");
   // 1.1 標籤契約 (data/tags.js).
   for (const tag of CONTRACT_TAGS.get(item.id) ?? []) if (!tags.includes(tag)) tags.push(tag);

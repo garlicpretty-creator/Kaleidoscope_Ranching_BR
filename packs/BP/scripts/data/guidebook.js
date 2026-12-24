@@ -555,7 +555,7 @@ export const GUIDE_TEXT = {
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
   powered_churn: [
-    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，成品放進下方容器。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time, into the container below."],
+    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，成品放進下方容器。奶會先做成奶油（氂牛奶是酥油）；要鮮奶油請用動力分離機。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time, into the container below. Milk goes to butter first (yak milk to ghee); for cream use the powered separator."],
     ["所有機器都一樣：沒有動力就不開工；網路不夠力時變慢。打掉時，沒做完的原料、做好的成品會掉出來。", "Like every machine: without power it starts nothing, and it slows when the network is short. Broken, it drops the ingredients of an unfinished batch or the finished goods."],
   ],
   powered_separator: [
@@ -604,7 +604,7 @@ export const GUIDE_TEXT = {
   ],
   pellet_mill: [
     ["耗 3 轉。3 份混合飼料、精飼料或鈣質飼料壓成 2 份顆粒飼料，1 分鐘一批。", "Uses 3 power. Three mixed, concentrate or calcium feeds press into two pellets of the same feed, a batch a minute."],
-    ["顆粒飼料放進飼料槽時 1 份抵 2 份；自動餵食器有顆粒飼料時先用它。", "In a trough each pellet counts as two of its feed; an auto feeder uses pellets before anything else."],
+    ["顆粒飼料放進飼料槽時 1 份抵 2 份，等於 3 份飼料變成 4 份；自動餵食器有顆粒飼料時先用它。", "In a trough each pellet counts as two of its feed, so three feeds become four; an auto feeder uses pellets before anything else."],
   ],
   feed_pipe: [
     ["不用動力。相連的輸料管（最多 16 節）算一條；自動餵食器上方放一節輸料管，就從管線旁邊的任何容器拿飼料，不必再每個餵食器上放一個箱子。", "No power. Pipes joined face to face (up to 16) make one line; an auto feeder with a pipe on top takes feed from any container beside the line, so one store serves every feeder."],
@@ -658,7 +658,7 @@ export const GUIDE_TEXT = {
     ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],
   ],
   pasteurized_milk: [
-    ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。可以用來餵奶瓶，也能裝箱。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It works in the nursing bottle, and the bottler crates it."],
+    ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。做菜時當任何一種奶用，可以用來餵奶瓶，也能裝箱。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It cooks as any milk does, works in the nursing bottle, and the bottler crates it."],
   ],
   milk_powder: [
     ["噴霧乾燥塔做的，放進飼料槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
@@ -729,6 +729,7 @@ export const GUIDE_TEXT = {
   ],
   animal_blanket: [
     ["披在牛、羊、山羊、豬或水牛身上，晚上就不會受寒。", "Put it on a cow, sheep, goat, pig or buffalo and it no longer feels the cold at night."],
+    ["蹲著拿剪刀點牠就取下披毯。", "Sneak and use shears on the animal to take the blanket off."],
     ["受寒：入睡時頭上沒遮蔽、腳邊 2 格內有雪、粉雪或冰，好感度 −4 點。氂牛不怕冷。", "Cold: falling asleep with no roof and snow, powder snow or ice within 2 blocks costs 4 affection points. Yaks never feel it."],
   ],
   leather_gloves: [["戴在副手，替睡著的動物擠奶時不會吵醒牠。耐久度 100。", "Worn in the off hand: milking a sleeping animal does not wake it. 100 durability."]],
@@ -1015,12 +1016,12 @@ export const GUIDE_TEXT = {
     ["分切鵪鶉屠體取得。", "Cut from a Quail Carcass."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
   ],
-  cooked_quail_meat: [["生鵪鶉肉烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Raw quail cooked in a furnace or the wok. 8 hunger."]],
+  cooked_quail_meat: [["生鵪鶉肉烤熟或在炒鍋煎熟。可以吃，4 點飢餓值。", "Raw quail cooked in a furnace or the wok. 4 hunger."]],
   turkey_meat: [
     ["分切火雞屠體取得。", "Cut from a Turkey Carcass."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
   ],
-  cooked_turkey_meat: [["生火雞肉烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Raw turkey cooked in a furnace or the wok. 8 hunger."]],
+  cooked_turkey_meat: [["生火雞肉烤熟或在炒鍋煎熟。可以吃，7 點飢餓值。", "Raw turkey cooked in a furnace or the wok. 7 hunger."]],
   turkey_leg: [["分切火雞屠體取得，一具 2 隻。", "Cut from a Turkey Carcass, 2 each."]],
   turkey_breast: [
     ["分切火雞屠體取得，一具 1 塊。", "Cut from a Turkey Carcass, 1 each."],
@@ -1030,7 +1031,7 @@ export const GUIDE_TEXT = {
     ["火雞拔完毛（第一刀）、還沒切其他部位時，蹲下空手點屠宰掛架，就能把整隻取下。", "Once a turkey is plucked (the first stroke) and nothing else is cut, sneak and use the Butcher Rack with an empty hand to take it down whole."],
     ["放進熔爐或煙燻爐烤成烤全火雞。", "Roast it into a Roast Turkey in a furnace or smoker."],
   ],
-  cooked_turkey_breast: [["火雞胸烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Turkey breast cooked in a furnace or the wok. 8 hunger."]],
+  cooked_turkey_breast: [["火雞胸烤熟或在炒鍋煎熟。可以吃，7 點飢餓值。", "Turkey breast cooked in a furnace or the wok. 7 hunger."]],
   alpaca_meat: [
     ["分切羊駝屠體取得，公的多一份。", "Cut from an Alpaca Carcass; a male gives one more."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
@@ -1049,13 +1050,13 @@ export const GUIDE_TEXT = {
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
     ["用來做老鴨湯。", "Goes into Old Duck Soup."],
   ],
-  cooked_duck_meat: [["生鴨肉烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Raw duck cooked in a furnace or the wok. 8 hunger."]],
+  cooked_duck_meat: [["生鴨肉烤熟或在炒鍋煎熟。可以吃，6 點飢餓值。", "Raw duck cooked in a furnace or the wok. 6 hunger."]],
   goose_meat: [
     ["分切鵝屠體取得。", "Cut from a Goose Carcass."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
     ["用來做鐵鍋燉大鵝。", "Goes into Iron Pot Goose Stew."],
   ],
-  cooked_goose_meat: [["生鵝肉烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Raw goose cooked in a furnace or the wok. 8 hunger."]],
+  cooked_goose_meat: [["生鵝肉烤熟或在炒鍋煎熟。可以吃，7 點飢餓值。", "Raw goose cooked in a furnace or the wok. 7 hunger."]],
   beef_brisket: [
     ["分切牛、水牛、氂牛屠體取得。", "Cut from cow, buffalo and yak carcasses."],
     ["燉牛腩要 2 份；也能代替肉做奶油燉菜。", "2 make Braised Beef Brisket; it can stand in for the meat in Cream Stew."],
@@ -1313,7 +1314,7 @@ export const GUIDE_TEXT = {
 
   // --- Dish preparations (crafting table) ---------------------------------------------------
   egg_custard: [
-    ["工作台：1 顆蛋（雞蛋、鴨蛋、鵝蛋、鵪鶉蛋或火雞蛋）、1 瓶任何奶、1 個碗。", "Crafting table: 1 egg (hen, duck, goose, quail or turkey), 1 milk of any kind and a bowl."],
+    ["工作台：1 顆蛋（雞蛋、鴨蛋、鵝蛋或火雞蛋）、1 瓶任何奶、1 個碗。鵪鶉蛋要先用 4 顆換 1 顆蛋。", "Crafting table: 1 egg (hen, duck, goose or turkey), 1 milk of any kind and a bowl. Quail eggs first craft four into one egg."],
     ["放進廚房的蒸籠蒸成蒸蛋。", "Steams into Steamed Egg Custard in Cookery's steamer."],
   ],
   raw_cheese_gratin: [

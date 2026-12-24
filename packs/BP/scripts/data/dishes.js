@@ -12,14 +12,16 @@
 //   crafting  shapeless crafting table recipe from `slots` (one item each).
 // carrier: what the player holds to take the dish out of a Cookery station;
 //   eating the dish gives it back. "" = taken by hand, nothing given back.
+// food: [hunger, saturation]. Never less hunger than the ingredients eaten raw
+//   (the cheapest choice of each slot); tools/validate.mjs checks it.
 // look: placeholder icon until the RetroDiffusion icons are picked.
 
 const NS = "kaleidoscope_ranching";
 const r = (id) => (id.includes(":") ? id : `${NS}:${id}`);
 const KC = (id) => `kaleidoscope_cookery:${id}`;
 
-/** Any Ranching milk. */
-export const ANY_MILK = ["cow_milk", "goat_milk", "buffalo_milk", "yak_milk"].map(r);
+/** Any Ranching milk, pasteurized too. */
+export const ANY_MILK = ["cow_milk", "goat_milk", "buffalo_milk", "yak_milk", "pasteurized_milk"].map(r);
 /** A duck egg. */
 export const ANY_DUCK_EGG = [r("duck_egg")];
 
@@ -127,7 +129,7 @@ export const DISHES = [
     look: ["plate", [236, 196, 100]],
   },
   {
-    id: "berry_yogurt", zh: "莓果優格", en: "Berry Yogurt", food: [5, 0.6], station: "crafting", carrier: BOWL,
+    id: "berry_yogurt", zh: "莓果優格", en: "Berry Yogurt", food: [6, 0.6], station: "crafting", carrier: BOWL,
     slots: [[r("yogurt")], ["minecraft:sweet_berries"], [BOWL]],
     look: ["bowl", [230, 150, 180]],
   },
@@ -201,7 +203,7 @@ export const DISHES = [
     look: ["bowl", [130, 80, 50]],
   },
   {
-    id: "pate_toast", zh: "鵝肝醬吐司", en: "Pâté Toast", food: [8, 0.8], station: "crafting", carrier: "",
+    id: "pate_toast", zh: "鵝肝醬吐司", en: "Pâté Toast", food: [9, 0.8], station: "crafting", carrier: "",
     slots: [["minecraft:bread"], [r("foie_gras_pate")]],
     look: ["plate", [214, 170, 120]],
   },
@@ -215,17 +217,17 @@ export const DISHES = [
     look: ["bottle", [244, 226, 180]],
   },
   {
-    id: "milk_skin", zh: "奶皮", en: "Milk Skin", food: [3, 0.5], station: "stockpot", carrier: "", time: 600,
+    id: "milk_skin", zh: "奶皮", en: "Milk Skin", food: [4, 0.5], station: "stockpot", carrier: "", time: 600,
     slots: [ANY_MILK, ANY_MILK],
     look: ["plate", [246, 236, 200]],
   },
   {
-    id: "condensed_milk_toast", zh: "煉乳吐司", en: "Condensed Milk Toast", food: [7, 0.7], station: "crafting", carrier: "",
+    id: "condensed_milk_toast", zh: "煉乳吐司", en: "Condensed Milk Toast", food: [9, 0.7], station: "crafting", carrier: "",
     slots: [["minecraft:bread"], [r("condensed_milk")]],
     look: ["plate", [236, 206, 150]],
   },
   {
-    id: "milk_skin_tea", zh: "奶皮子奶茶", en: "Milk Skin Tea", food: [5, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 300,
+    id: "milk_skin_tea", zh: "奶皮子奶茶", en: "Milk Skin Tea", food: [6, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 300,
     slots: [[KC("dried_tea_leaves")], [r("milk_skin")], ANY_MILK],
     look: ["bottle", [210, 176, 130]],
   },
@@ -281,7 +283,7 @@ export const DISHES = [
     look: ["bowl", [190, 130, 80]],
   },
   {
-    id: "turkey_breast_sandwich", zh: "火雞胸三明治", en: "Turkey Breast Sandwich", food: [8, 0.75], station: "crafting", carrier: "",
+    id: "turkey_breast_sandwich", zh: "火雞胸三明治", en: "Turkey Breast Sandwich", food: [14, 0.75], station: "crafting", carrier: "",
     slots: [[r("cooked_turkey_breast")], ["minecraft:bread"], [KC("lettuce")]],
     look: ["plate", [226, 190, 130]],
   },
@@ -313,7 +315,7 @@ export const DISHES = [
     look: ["plate", [200, 150, 80]],
   },
   {
-    id: "goat_cheese_salad", zh: "山羊乳酪沙拉", en: "Goat Cheese Salad", food: [7, 0.7], station: "crafting", carrier: BOWL,
+    id: "goat_cheese_salad", zh: "山羊乳酪沙拉", en: "Goat Cheese Salad", food: [8, 0.7], station: "crafting", carrier: BOWL,
     slots: [[r("aged_goat_cheese")], [KC("lettuce")], [KC("tomato")], [BOWL]],
     look: ["bowl", [150, 190, 90]],
   },
@@ -353,17 +355,17 @@ export const DISHES = [
   // --- 1.2 料理擴充: dishes for rarely used ingredients (docs/材料用量統計.md) ------------
   // Cooked meats of the Ranching animals: any three make a platter (tag cooked_meat, data/tags.js).
   {
-    id: "turkey_rice", zh: "火雞肉飯", en: "Turkey Rice", food: [9, 0.75], station: "wok", carrier: BOWL, time: 200,
+    id: "turkey_rice", zh: "火雞肉飯", en: "Turkey Rice", food: [13, 0.75], station: "wok", carrier: BOWL, time: 200,
     slots: [[r("cooked_turkey_meat")], [KC("cooked_rice")], [r("pork_fat")]],
     look: ["bowl", [236, 214, 170]],
   },
   {
-    id: "goose_rice", zh: "鵝肉飯", en: "Goose Rice", food: [9, 0.75], station: "wok", carrier: BOWL, time: 200,
+    id: "goose_rice", zh: "鵝肉飯", en: "Goose Rice", food: [15, 0.75], station: "wok", carrier: BOWL, time: 200,
     slots: [[r("cooked_goose_meat")], [KC("cooked_rice")], [KC("lettuce")]],
     look: ["bowl", [220, 190, 140]],
   },
   {
-    id: "roast_duck_wrap", zh: "烤鴨捲餅", en: "Roast Duck Wrap", food: [8, 0.75], station: "crafting", carrier: "",
+    id: "roast_duck_wrap", zh: "烤鴨捲餅", en: "Roast Duck Wrap", food: [13, 0.75], station: "crafting", carrier: "",
     slots: [[r("cooked_duck_meat")], ["minecraft:bread"], [KC("lettuce")]],
     look: ["plate", [210, 150, 90]],
   },
@@ -395,12 +397,12 @@ export const DISHES = [
     look: ["bowl", [210, 160, 100]],
   },
   {
-    id: "jerky_stew", zh: "牛肉乾燉菜", en: "Jerky Stew", food: [11, 0.8], station: "stockpot", carrier: BOWL, time: 600,
+    id: "jerky_stew", zh: "牛肉乾燉菜", en: "Jerky Stew", food: [12, 0.8], station: "stockpot", carrier: BOWL, time: 600,
     slots: [[r("beef_jerky")], [r("beef_jerky")], ["minecraft:potato"], ["minecraft:carrot"]],
     look: ["bowl", [140, 80, 50]],
   },
   {
-    id: "herder_rations", zh: "牧人乾糧", en: "Herder's Rations", food: [9, 0.8], station: "crafting", carrier: "",
+    id: "herder_rations", zh: "牧人乾糧", en: "Herder's Rations", food: [11, 0.8], station: "crafting", carrier: "",
     slots: [[r("beef_jerky")], ["minecraft:bread"], ["minecraft:sweet_berries"]],
     look: ["plate", [170, 110, 70]],
   },
@@ -492,12 +494,12 @@ export const DISHES = [
     look: ["plate", [230, 170, 80]],
   },
   {
-    id: "dulce_de_leche", zh: "牛奶焦糖醬", en: "Dulce de Leche", food: [5, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 600,
+    id: "dulce_de_leche", zh: "牛奶焦糖醬", en: "Dulce de Leche", food: [8, 0.6], station: "stockpot", carrier: "minecraft:glass_bottle", time: 600,
     slots: [[r("condensed_milk")], [r("condensed_milk")]],
     look: ["bottle", [176, 110, 60]],
   },
   {
-    id: "dulce_de_leche_toast", zh: "焦糖醬吐司", en: "Dulce de Leche Toast", food: [8, 0.7], station: "crafting", carrier: "",
+    id: "dulce_de_leche_toast", zh: "焦糖醬吐司", en: "Dulce de Leche Toast", food: [13, 0.7], station: "crafting", carrier: "",
     slots: [["minecraft:bread"], [r("dulce_de_leche")]],
     look: ["plate", [200, 140, 80]],
   },
@@ -524,7 +526,7 @@ export const DISHES = [
     look: ["plate", [210, 150, 70]],
   },
   {
-    id: "cheeseburger", zh: "起司牛肉漢堡", en: "Cheeseburger", food: [13, 0.85], station: "crafting", carrier: "",
+    id: "cheeseburger", zh: "起司牛肉漢堡", en: "Cheeseburger", food: [19, 0.85], station: "crafting", carrier: "",
     slots: [[r("hamburg_steak")], ["minecraft:bread"], [r("cheese_slice")], [KC("lettuce")]],
     look: ["plate", [190, 120, 60]],
   },
@@ -556,7 +558,7 @@ export const DISHES = [
     look: ["bowl", [180, 210, 130]],
   },
   {
-    id: "turkey_breast_salad", zh: "火雞胸沙拉", en: "Turkey Breast Salad", food: [7, 0.7], station: "crafting", carrier: BOWL,
+    id: "turkey_breast_salad", zh: "火雞胸沙拉", en: "Turkey Breast Salad", food: [11, 0.7], station: "crafting", carrier: BOWL,
     slots: [[r("cooked_turkey_breast")], [KC("lettuce")], [KC("tomato")], [BOWL]],
     look: ["bowl", [170, 200, 120]],
   },
@@ -575,10 +577,8 @@ export const DISHES = [
 export const DISH_PREPS = [
   {
     id: "egg_custard", zh: "生蛋液", en: "Egg Custard Mix",
-    makes: [
-      ["minecraft:egg", { tag: `${NS}:milk` }, BOWL],
-      [{ tag: `${NS}:egg` }, { tag: `${NS}:milk` }, BOWL],
-    ],
+    // ## No quail egg: four of them make one hen's egg (tools/gen_items.mjs), so one is not enough.
+    makes: ["minecraft:egg", r("duck_egg"), r("goose_egg"), r("turkey_egg")].map((egg) => [egg, { tag: `${NS}:milk` }, BOWL]),
   },
   {
     id: "raw_cheese_gratin", zh: "焗烤生料", en: "Unbaked Cheese Gratin",

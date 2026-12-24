@@ -9,7 +9,7 @@
     ],
     "ingredients": [
       {
-        "tag": "kaleidoscope_ranching:egg"
+        "item": "kaleidoscope_ranching:duck_egg"
       },
       {
         "tag": "kaleidoscope_ranching:milk"

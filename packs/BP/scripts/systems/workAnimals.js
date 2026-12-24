@@ -170,6 +170,15 @@ export function putBlanket(player, animal) {
   cue(animal, "armor.equip_leather");
 }
 
+/** 1.2.1: sneaking with shears takes the blanket off (standing, shears still shear or unharness). */
+export function takeBlanket(player, animal) {
+  if (animal.getDynamicProperty(BLANKET) !== true) return;
+  animal.setDynamicProperty(BLANKET, undefined);
+  showGear(animal, "blanket", false);
+  give(player, rid("animal_blanket"));
+  cue(animal, "mob.horse.leather", { pitch: 0.8 });
+}
+
 // --- Herding horn and sheepdogs -----------------------------------------------------
 
 const herds = new Map(); // player id → { rally, until, herded:Set }
@@ -379,6 +388,12 @@ export function startWorkAnimals() {
     priority: 40,
     match: (c) => c.item?.typeId === "minecraft:shears" && takesHarness(c.entity) && c.entity.getDynamicProperty(HARNESSED) === true,
     handle: ({ player, entity }) => unharness(player, entity),
+  });
+  registerEntityInteraction({
+    id: "m10:unblanket",
+    priority: 30,
+    match: (c) => c.item?.typeId === "minecraft:shears" && c.player.isSneaking && c.entity.getDynamicProperty(BLANKET) === true,
+    handle: ({ player, entity }) => takeBlanket(player, entity),
   });
   registerEntityInteraction({ id: "m10:blanket", priority: 40, match: (c) => held("animal_blanket")(c) && BLANKETED.includes(c.entity.typeId), handle: ({ player, entity }) => putBlanket(player, entity) });
   registerEntityInteraction({ id: "m10:sheepdog", priority: 40, match: (c) => held("herding_horn")(c) && c.entity.typeId === "minecraft:wolf", handle: ({ player, entity }) => makeSheepdog(player, entity) });

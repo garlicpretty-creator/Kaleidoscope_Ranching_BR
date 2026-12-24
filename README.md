@@ -25,6 +25,7 @@
 - 1.1 各階段說明：[M7 肉類與內臟](docs/M7_說明.md)、[M8 蛋奶與起司](docs/M8_說明.md)、[M9 皮革、絨毛、布料與孵化飼料](docs/M9_說明.md)、[M10 役用、管理與作息](docs/M10_說明.md)、[M11 健康、API 與握手](docs/M11_說明.md)
 - 1.1 發佈文件：[1.1 更新說明](docs/RELEASE_NOTES_1.1.md)、[1.1 發佈頁文字](docs/RELEASE_PAGE_1.1.md)
 - 1.2：[1.2 企劃書](docs/1.2_企劃書.md)、[1.1 → 1.2 更新紀錄（中英）](docs/CHANGELOG_1.2.md)
+- 接下來：[1.2.1 修復企劃書](docs/1.2.1_修復企劃書.md)、[1.2.1 更新紀錄（中英）](docs/CHANGELOG_1.2.1.md)、[1.3 企劃書（草案）](docs/1.3_企劃書.md)
 - [對外擴充 API](docs/API.md)（範例附加包在 `examples/api-example/`）
 
 ## 目前進度
