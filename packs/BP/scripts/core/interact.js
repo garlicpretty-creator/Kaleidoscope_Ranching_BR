@@ -30,7 +30,9 @@ import { mainHand } from "./inventory.js";
  */
 
 const handlers = [];
+const blockHandlers = [];
 let started = false;
+let blocksStarted = false;
 const acted = new Set(); // ids of the animals that answered a click in tick `actedAt`
 let actedAt = -1;
 
@@ -77,5 +79,58 @@ function start() {
       });
       return;
     }
+  });
+}
+
+// --- a held item used on a block ---------------------------------------------------------
+//
+// ## The game gives a click to one side only: when the block answers onPlayerInteract itself (the
+// ## aging cellar, a Cookery crop, a crafting table), the held item's onUseOn is never called. An
+// ## item that must work on such a block registers here: the click is taken before the block sees it.
+
+/**
+ * @typedef {object} BlockInteraction
+ * @property {string} id   For logs.
+ * @property {(ctx: BlockContext) => boolean} match   Read-only check; runs in a before-event.
+ * @property {(ctx: BlockContext) => void} handle     Runs one tick later with full write access.
+ *
+ * @typedef {object} BlockContext
+ * @property {import("@minecraft/server").Player} player
+ * @property {import("@minecraft/server").Block} block
+ * @property {import("@minecraft/server").ItemStack | undefined} item   Main-hand item at click time.
+ */
+
+/** @param {BlockInteraction} handler */
+export function registerBlockInteraction(handler) {
+  blockHandlers.push(handler);
+  if (blocksStarted) return;
+  blocksStarted = true;
+  world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    const ctx = { player: event.player, block: event.block, item: event.itemStack };
+    const handler = blockHandlers.find(({ id, match }) => {
+      try {
+        return match(ctx);
+      } catch (error) {
+        console.warn(`[kaleidoscope_ranching] interaction ${id} match failed: ${error}`);
+        return false;
+      }
+    });
+    if (!handler) return;
+    event.cancel = true;
+    if (!event.isFirstEvent) return; // the button is held down: one use a press
+    nextTick(ctx.block, ctx.player, () => {
+      if (mainHand(ctx.player)?.getItem()?.typeId === ctx.item?.typeId) handler.handle(ctx);
+    });
+  });
+}
+
+/**
+ * Runs `act(block, player)` a tick after a click on `block`.
+ * ## Not when the block has gone or changed in that tick: what the player held would go into nothing.
+ */
+export function nextTick(block, player, act) {
+  const { typeId } = block;
+  system.run(() => {
+    if (player.isValid && block.isValid && block.typeId === typeId) act(block, player);
   });
 }
