@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ENTITY_DEFS = new Map();
 for (const file of readdirSync(join(root, "packs/BP/entities"))) {
-  const def = JSON.parse(readFileSync(join(root, "packs/BP/entities", file), "utf8"))["minecraft:entity"];
+  const json = JSON.parse(readFileSync(join(root, "packs/BP/entities", file), "utf8"));
+  const def = { ...json["minecraft:entity"], format: json.format_version };
   ENTITY_DEFS.set(def.description.identifier, def);
 }
 
@@ -202,24 +203,23 @@ export class Entity {
     this.events = [];
     const def = ENTITY_DEFS.get(typeId);
     this.def = def;
+    this.components = new Map(Object.entries(def?.components ?? {})); // as the events so far left them
     if (def) {
       for (const [key, prop] of Object.entries(def.description.properties ?? {})) this.properties.set(key, prop.default);
     }
   }
   componentMap() {
-    const map = new Map(Object.entries(this.def?.components ?? {}));
-    for (const group of this.groups) {
-      for (const [key, value] of Object.entries(this.def.component_groups[group] ?? {})) map.set(key, value);
-    }
+    const map = new Map(this.components);
     for (const [key, value] of this.extraComponents) map.set(key, value);
+    // A vanilla wolf: once tamed the engine takes minecraft:tameable off, and with it the tamer's id;
+    // only minecraft:is_tamed is left. Tests tame it with `tamedTo`, or let a bone do it (`tamesWithBone`).
+    if (this.typeId === "minecraft:wolf") map.set(this.tamedTo ? "minecraft:is_tamed" : "minecraft:tameable", {});
     return map;
   }
   hasComponent(id) {
     return this.componentMap().has(id);
   }
   getComponent(id) {
-    // Vanilla wolves in tests: tamed by setting `tamedTo` to a player id.
-    if (id === "minecraft:tameable" && this.typeId === "minecraft:wolf") return { isTamed: Boolean(this.tamedTo), tamedToPlayerId: this.tamedTo };
     const data = this.componentMap().get(id);
     if (data === undefined) return undefined;
     if (id === "minecraft:color" || id === "minecraft:variant") return { value: data.value };
@@ -232,13 +232,19 @@ export class Entity {
         get isLeashed() {
           return Boolean(entity.leashedTo?.isValid);
         },
-        leashTo: (holder) => (entity.leashedTo = holder),
+        // Like the game: a lead longer than max_distance is refused with an error, and the holder stays.
+        leashTo: (holder) => {
+          const [a, b] = [entity.location, holder.location];
+          if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > (data.max_distance ?? 10)) throw new Error("Failed to call function 'leashTo'.");
+          entity.leashedTo = holder;
+        },
         unleash: () => {
           if (entity.leashedTo) entity.dimension.spawnItem(new ItemStack("minecraft:lead", 1), entity.location);
           entity.leashedTo = undefined;
         },
       };
     }
+    if (id === "minecraft:movement") return { ...data, defaultValue: data.value, currentValue: data.value };
     if (id === "minecraft:rideable") return { ...data, getRiders: () => this.riders ?? [] };
     // An entity's own inventory (the yak's pack bag); it lives as long as the entity.
     if (id === "minecraft:inventory") {
@@ -285,7 +291,10 @@ export class Entity {
     this.events.push(name);
     const response = this.def?.events?.[name];
     if (!response) throw new Error(`${this.typeId} has no event ${name}`);
-    this.applyResponse(response);
+    // Like the game: what an event changes (components and properties) is not there yet for the rest of
+    // the tick, only from the next one. Outside the pack's own running code a test sees it at once.
+    if (inTick) engineWork.push(() => this.isValid && this.applyResponse(response));
+    else this.applyResponse(response);
   }
   applyResponse(response) {
     if (response.sequence) for (const step of response.sequence) this.applyResponse(step);
@@ -300,13 +309,39 @@ export class Entity {
         }
       }
     }
-    for (const group of response.remove?.component_groups ?? []) this.groups.delete(group);
+    // Like the game (Bedrock Dedicated Server 1.26.71): removing a group takes its components away, also
+    // those the base `components` or another group had put there, and also when the group was not on the
+    // entity; nothing comes back. Movement is a number and stays at the removed group's value.
+    for (const group of response.remove?.component_groups ?? []) {
+      this.groups.delete(group);
+      for (const [key, value] of Object.entries(this.def.component_groups[group] ?? {})) {
+        if (key === "minecraft:movement") this.components.set(key, value);
+        else this.components.delete(key);
+      }
+    }
     for (const group of response.add?.component_groups ?? []) {
       if (!this.def.component_groups[group]) throw new Error(`${this.typeId} has no component group ${group}`);
       this.groups.add(group);
+      for (const [key, value] of Object.entries(this.def.component_groups[group])) this.components.set(key, value);
     }
     for (const [key, value] of Object.entries(response.set_property ?? {})) this.properties.set(key, value);
     if (response.trigger) this.triggerEvent(typeof response.trigger === "string" ? response.trigger : response.trigger.event);
+  }
+  /**
+   * Hurts the entity as the game does: its damage_sensor may stop or lessen it, and entityHurt fires
+   * even when nothing is left (damage 0: a goat's own jumps). Only the boolean `deals_damage: false`
+   * stops it: in files older than format 1.26 the engine ignores the text "no".
+   */
+  applyDamage(amount, { cause = "none", damagingEntity } = {}) {
+    const sensor = this.componentMap().get("minecraft:damage_sensor")?.triggers;
+    const trigger = [sensor ?? []].flat().find((entry) => !entry.cause || entry.cause === "all" || entry.cause === cause);
+    const textCounts = Number(this.def?.format?.split(".")[1]) >= 26;
+    if (trigger?.deals_damage === false || (textCounts && trigger?.deals_damage === "no")) return false;
+    const damage = Math.max(0, amount * (trigger?.damage_multiplier ?? 1) + (trigger?.damage_modifier ?? 0));
+    this.health = (this.health ?? this.componentMap().get("minecraft:health")?.value ?? 20) - damage;
+    world.afterEvents.entityHurt.fire({ hurtEntity: this, damage, damageSource: { cause, damagingEntity } });
+    if (this.health <= 0) this.kill();
+    return true;
   }
   remove() {
     this.isValid = false;
@@ -605,6 +640,8 @@ export const world = {
 const queue = [];
 const intervals = [];
 let tick = 0;
+let inTick = false; // whether the pack's own code is running (a callback, an interval or an event)
+const engineWork = []; // what the engine does before the next tick's scripts run
 
 export const system = {
   get currentTick() {
@@ -649,17 +686,24 @@ export function __advance(ticks) {
   for (let i = 0; i < ticks; i++) {
     tick++;
     absoluteTime++;
-    for (const job of queue.filter((job) => job.at <= tick)) {
-      queue.splice(queue.indexOf(job), 1);
-      job.callback();
-    }
-    for (const interval of intervals) {
-      if (interval.next <= tick) {
-        interval.next = tick + interval.every;
-        interval.callback();
+    for (const work of engineWork.splice(0)) work();
+    inTick = true;
+    try {
+      for (const job of queue.filter((job) => job.at <= tick)) {
+        queue.splice(queue.indexOf(job), 1);
+        job.callback();
       }
+      for (const interval of intervals) {
+        if (interval.next <= tick) {
+          interval.next = tick + interval.every;
+          interval.callback();
+        }
+      }
+    } finally {
+      inTick = false;
     }
   }
+  for (const work of engineWork.splice(0)) work(); // the test looks at the world between two ticks
 }
 
 /** Jumps absolute time without running per-tick work (e.g. sleeping, being away). */
@@ -671,6 +715,9 @@ export function __skipTime(ticks) {
 export function __interact(player, entity) {
   const event = { player, target: entity, itemStack: player.getComponent("minecraft:equippable").getEquipmentSlot().getItem(), cancel: false };
   world.beforeEvents.playerInteractWithEntity.fire(event);
+  // The game's own part of the click, unless a pack cancelled it: a bone may tame a wolf.
+  const wolf = !event.cancel && entity.typeId === "minecraft:wolf" && event.itemStack?.typeId === "minecraft:bone" && !entity.tamedTo && entity.tamesWithBone;
+  if (wolf) engineWork.push(() => (entity.tamedTo = player.id));
   __advance(1);
   return event.cancel;
 }
