@@ -7887,11 +7887,19 @@ test("1.2.1: fertilizer grows Cookery's crops, which answer clicks themselves; a
   __click(player, tomato);
   equal(clicked, 1, "ripe: Cookery's harvest");
   equal(left(), 7, "and no fertilizer");
+  // The tea tree is ripe at 5, though the state runs to 7 on the other crops.
+  mc.__foreignBlock("kaleidoscope_cookery:tea_tree", { onPlayerInteract: () => clicked++ }, { [GROWTH]: [0, 1, 2, 3, 4, 5] });
+  const tea = __place(overworld, at(2), "kaleidoscope_cookery:tea_tree", { [GROWTH]: 4 });
+  __click(player, tea);
+  equal(tea.permutation.getState(GROWTH), 5, "one stage from ripe: ripe, not back to a seedling");
+  __click(player, tea);
+  equal(clicked, 2, "and then picked");
+  equal(left(), 6, "one used on it");
   // Rice stands in three sections that grow as one; any of them may be clicked.
   const rice = [0, 1, 2].map((n) => __place(overworld, P(3, 64 + n, 0), "kaleidoscope_cookery:rice", { [GROWTH]: 1, [LOCATION]: n }));
   __click(player, rice[1]);
   equal(rice.map((b) => `${b.permutation.getState(LOCATION)}:${b.permutation.getState(GROWTH)}`).join(" "), "0:3 1:3 2:3", "all three sections");
-  equal(left(), 6, "for one fertilizer");
+  equal(left(), 5, "for one fertilizer");
   noText(player, "fertilizer");
 });
 

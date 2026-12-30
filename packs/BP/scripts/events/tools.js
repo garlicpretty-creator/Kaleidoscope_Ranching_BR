@@ -37,7 +37,8 @@ function growthState(permutation) {
 /**
  * The crop a few stages on, or null when it cannot grow.
  * ## Blocks share a state's values (`age` runs to 15), so a crop that is ripe earlier (nether wart
- * ## at 3, cocoa at 2) refuses the values above it: take the largest step it accepts.
+ * ## at 3, cocoa at 2) refuses the values above it: take the largest step it accepts. An add-on's
+ * ## block (Cookery's tea tree, ripe at 5) does not refuse, it quietly takes its first value.
  */
 function grown(permutation) {
   const g = growthState(permutation);
@@ -45,7 +46,8 @@ function grown(permutation) {
   const max = Math.min(g.max, RIPE[permutation.type.id] ?? g.max);
   for (let step = Math.min(CARE.FERTILIZER_STAGES, max - g.value); step > 0; step--) {
     try {
-      return permutation.withState(g.name, g.value + step);
+      const next = permutation.withState(g.name, g.value + step);
+      if (next.getState(g.name) === g.value + step) return next;
     } catch {}
   }
   return null;

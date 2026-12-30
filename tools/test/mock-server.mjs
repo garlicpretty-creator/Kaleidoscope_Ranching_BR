@@ -402,6 +402,14 @@ export class Player extends Entity {
 
 // --- Blocks ---------------------------------------------------------------
 
+/** The values an add-on's block declares for a state, if it does. */
+function stateValues(typeId, name) {
+  const declared = BLOCK_DEFS.get(typeId)?.def.description?.states?.[name];
+  if (!declared || Array.isArray(declared)) return declared;
+  const { min, max } = declared.values;
+  return Array.from({ length: max - min + 1 }, (_, i) => min + i);
+}
+
 export class BlockPermutation {
   constructor(typeId, states = {}) {
     this.type = { id: typeId };
@@ -419,6 +427,9 @@ export class BlockPermutation {
   withState(name, value) {
     // The game knows each block's states; here only air is known to have none.
     if (this.type.id === "minecraft:air") throw new Error(`minecraft:air has no state ${name}`);
+    // ## A value an add-on's block does not have is no error: the state takes its first value.
+    const values = stateValues(this.type.id, name);
+    if (values && !values.includes(value)) value = values[0];
     return new BlockPermutation(this.type.id, { ...this.states, [name]: value });
   }
   matches(typeId) {
@@ -743,10 +754,10 @@ function fireBefore(signal, event) {
 /** Custom components by id, blocks' and items' alike; run.mjs fills it from the startup event. */
 export const __components = {};
 
-/** Test helper: another add-on's block with a custom component of its own (a Cookery crop, say). */
-export function __foreignBlock(typeId, component) {
+/** Test helper: another add-on's block with a custom component of its own (a Cookery crop, say) and its states. */
+export function __foreignBlock(typeId, component, states = {}) {
   __components[typeId] = component;
-  BLOCK_DEFS.set(typeId, { def: {}, format: "1.21.100", handlers: [typeId] });
+  BLOCK_DEFS.set(typeId, { def: { description: { states } }, format: "1.21.100", handlers: [typeId] });
 }
 
 /** Vanilla blocks that answer a click themselves (those the tests use, and the common ones). */
