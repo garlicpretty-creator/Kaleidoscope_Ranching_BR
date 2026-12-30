@@ -7,7 +7,7 @@ Turning parts are flip-books like the stations' (station_frames.py): custom bloc
 animations, so each turning part is modelled in TURN_FRAMES positions, bones <part>_0..3, turned
 by a quarter of its symmetry each frame, and the block's `turn` state shows one of them
 (tools/gen_blocks.mjs). A square shaft turns 22.5 degrees a frame (90 degrees a cycle looks the
-same), the eight-paddled water wheel 11.25.
+same), the eight-paddled water wheel and the eight-sided pulley and flywheel 11.25.
 
 Bones the block files need (tools/gen_blocks.mjs):
   shaft         h_0..3 (lying along z), v_0..3 (standing: the `vertical` state)
@@ -187,7 +187,15 @@ def rim(f, i, j, w, h, fi):
     """The pulley's crowned rim: leather belt-worn face, iron sides."""
     if f in ("top", "bottom", "north", "south"):
         return LEATHER if (i + j) % 3 else LEATHER_DK
-    return IRON
+    return IRON_DK if j in (0, h - 1) else IRON
+
+
+def flywheel(f, i, j, w, h, fi):
+    """A cast flywheel: a bright worn rim, dark at the edge. No bars on its sides, which would jump
+    as the turn starts over."""
+    if f in ("east", "west"):
+        return STEEL_DK if j in (0, h - 1) else STEEL
+    return STEEL_LT
 
 
 def stand(f, i, j, w, h, fi):
@@ -340,9 +348,10 @@ BELT_PULLEY = [
         ("cheek", [5, 2, -2], [2, 9, 4]),
         ("hub", [-8, 7, -2], [16, 4, 4]),
     ]),
-    *frames("p", "stand", [0, 9, 0], "x", 22.5, [
-        ("rim", [-2, 2, -7], [4, 14, 14]),
-        ("rim", [-2, 2, -7], [4, 14, 14], rot("x", 45, [0, 9, 0])),
+    # Four slabs make a round (eight-sided) wheel that clears the base and stays in its block; each
+    # sits a hair further along the axle so their sides do not flicker. It looks the same every 45.
+    *frames("p", "stand", [0, 9, 0], "x", 11.25, [
+        ("rim", [-2 + k * 0.05, 2.5, -2.7], [4, 13, 5.4], rot("x", 45 * k, [0, 9, 0])) for k in range(4)
     ]),
 ]
 
@@ -374,7 +383,8 @@ WATER_WHEEL = [
         ("hub", [-8, 11, -2], [16, 4, 4]),
     ]),
     *frames("w", "frame", WHEEL_C, "x", 11.25, [
-        *spokes("spoke", 4, "x", WHEEL_C, [-0.5, 1, -0.5], [1, 24, 1]),
+        # Four beams right across, so all eight paddles hang on one (offset: they cross at the hub).
+        *[("spoke", [-0.5 + k * 0.1, 1.5, -0.5], [1, 23, 1], rot("x", 45 * k, WHEEL_C)) for k in range(4)],
         *spokes("paddle", 8, "x", WHEEL_C, [-6, 1, -1], [12, 4, 2]),
     ]),
 ]
@@ -392,7 +402,9 @@ WINDMILL = [
         ("hub", [-1.5, 12.5, -6], [3, 3, 3]),
     ]),
     *frames("s", "tower", MILL_C, "z", 22.5, [
-        *spokes("stock", 2, "z", MILL_C, [-0.5, 1, -6], [1, 26, 1]),
+        # Two spars right across, one behind each pair of sails, clear of each other and the hub.
+        ("stock", [-0.5, 1, -6.1], [1, 26, 1]),
+        ("stock", [-0.5, 1, -6.2], [1, 26, 1], rot("z", 90, MILL_C)),
         *[("sail", [0.5, 15, -5.5], [4, 11, 0.5], rot("z", a, MILL_C)) for a in (0, 90, 180, -90)],
     ]),
 ]
@@ -413,9 +425,9 @@ STEAM_BOILER = [
     *[(f"gauge_{n}", "boiler", [-2.5, 11.5, -6.6],
        [("needle", [-3, 11, -6.75], [1, 0.25, 0.25], rot("z", -45 * n, [-2.5, 11.5, -6.6]))])
       for n in range(5)],
-    *frames("f", "boiler", [8, 8, 0], "x", 22.5, [
-        ("fly", [8, 4, -4], [1, 8, 8]),
-        ("fly", [8, 4, -4], [1, 8, 8], rot("x", 45, [8, 8, 0])),
+    # Round like the belt pulley's wheel.
+    *frames("f", "boiler", [8, 8, 0], "x", 11.25, [
+        ("fly", [8 + k * 0.05, 4, -1.65], [1, 8, 3.3], rot("x", 45 * k, [8, 8, 0])) for k in range(4)
     ]),
 ]
 
@@ -449,7 +461,7 @@ PAINT = {
     "water_wheel": {"post": frame, "hub": hub, "spoke": axle, "paddle": paddle},
     "windmill": {"frame": frame, "cap": wood(WOOD), "hub": hub, "stock": axle, "sail": sail},
     "steam_boiler": {"firebox": firebox, "shell": boiler_shell, "shell_band": steel, "chimney": chimney,
-                     "dial": dial, "pipe": brass, "hub": hub, "flame": flame, "needle": needle, "fly": steel},
+                     "dial": dial, "pipe": brass, "hub": hub, "flame": flame, "needle": needle, "fly": flywheel},
     "treadmill": {"rail": rail, "leg": frame, "upright": frame, "bar": bar, "roller": roller, "slat": slat},
 }
 

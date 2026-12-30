@@ -515,6 +515,24 @@ def tex_fill(base, var=12, border=None):
             im.putpixel((x, y), c + (255,))
     return im
 
+def tex_auto_waterer():
+    """Iron plate with a dark frame, rivets and a blue drop, so it does not pass for a full water
+    trough. The model shows rows 9-15 on its sides, and the edges of the tile on its rim."""
+    im = tex_fill(PAL["iron"][0], 8)
+    dark, rivet = (74, 78, 88), PAL["iron"][2]
+    for i in range(16):
+        for p in [(i, 0), (i, 9), (i, 15), (0, i), (15, i)]:
+            im.putpixel(p, dark + (255,))
+    for x in (2, 13):
+        for y in (11, 13):
+            im.putpixel((x, y), rivet + (255,))
+    drop = {"B": (40, 98, 206), "b": (78, 150, 242), "L": (206, 232, 255)}
+    for y, row in enumerate([".BB.", ".bB.", "bbbB", "LbbB", ".BB."], 10):
+        for x, ch in enumerate(row, 6):
+            if ch != ".":
+                im.putpixel((x, y), drop[ch] + (255,))
+    return im
+
 def tex_speckle(base, dots, density=0.25):
     im = tex_fill(base, 8)
     for y in range(16):
@@ -564,7 +582,7 @@ def blocks_textures():
                  "mixed": (170, 150, 90), "concentrate": (150, 110, 70)}.items():
         T[f"kr_feed_{k}"] = tex_speckle(c, [(120, 160, 60), (230, 210, 140)], 0.2)
     T["kr_water_trough"] = tex_fill(PAL["stone"][1], 10)
-    T["kr_auto_waterer"] = tex_fill(PAL["iron"][0], 8)
+    T["kr_auto_waterer"] = tex_auto_waterer()
     T["kr_water"] = tex_fill((60, 110, 200), 8)
     T["kr_auto_feeder_side"] = tex_fill(PAL["iron"][3], 8, border=(70, 70, 74))
     T["kr_auto_feeder_top"] = tex_top_with_inner((50, 50, 54), rim=(70, 70, 74))

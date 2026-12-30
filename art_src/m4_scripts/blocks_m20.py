@@ -12,7 +12,7 @@ import json
 
 from boxuv import Painter
 from blocks_m4 import WOOD, WOOD_DK, WOOD_LT, mix, wood
-from blocks_m16 import BRASS, ROOT, STEEL, STEEL_DK, STEEL_LT, autouv, brass, frames, gear, geo, hub, rnd, spokes, steel, tooth
+from blocks_m16 import BRASS, ROOT, STEEL, STEEL_DK, STEEL_LT, autouv, brass, frames, gear, geo, hub, rnd, rot, steel, tooth
 from blocks_m17 import base_plate
 
 YARN, YARN_DK = (236, 228, 210), (204, 192, 170)
@@ -72,11 +72,12 @@ POWERED_SPINNING_WHEEL = [
     ]),
     ("busy", "frame", [0, 0, 0], [("yarn", [-6.5, 8, -2], [3, 3, 3])]),
     *frames("m", "frame", [1.5, 9, 3], "x", 22.5, [
-        *spokes("spoke", 4, "x", [1.5, 9, 3], [1, 2, 2.5], [1, 14, 1]),
-        ("rim", [1, 2, -0.5], [1, 1, 7]),
-        ("rim", [1, 15, -0.5], [1, 1, 7]),
-        ("rim", [1, 2.5, -4], [1, 13, 1]),
-        ("rim", [1, 2.5, 9], [1, 13, 1]),
+        ("spoke", [1, 3, 2.5], [1, 12, 1]),
+        ("spoke", [1.05, 3, 2.5], [1, 12, 1], rot("x", 90, [1.5, 9, 3])),
+        # Eight boards end to end, a round rim that clears the base; every other one a hair wider, so
+        # their ends do not flicker where they meet.
+        *[("rim", [0.9 - k % 2 * 0.05, 14.3, 0.4], [1.2 + k % 2 * 0.1, 1, 5.2], rot("x", 45 * k, [1.5, 9, 3]))
+          for k in range(8)],
     ]),
 ]
 
@@ -109,9 +110,10 @@ TANNING_VAT = [
         ("beam", [-8, 13, -1], [16, 2, 2]),
     ]),
     ("busy", "vat", [0, 0, 0], [("hide", [-5, 10, -5], [4, 0.5, 6]), ("hide", [1, 10, -1], [4, 0.5, 5])]),
-    *frames("m", "vat", [0, 12, 0], "y", 22.5, [
+    # The board looks the same every half turn; its top stands just clear of the liquor.
+    *frames("m", "vat", [0, 12, 0], "y", 45, [
         ("paddle", [-0.5, 7, -0.5], [1, 7, 1]),
-        ("paddle", [-4, 8, -0.5], [8, 2, 1]),
+        ("paddle", [-4, 8.2, -0.5], [8, 2, 1]),
     ]),
 ]
 
@@ -128,10 +130,11 @@ SHEARING_STATION = [
         ("bar", [-8, 10, 7], [16, 1, 1]),
         ("hub", [-1, 11, -8], [2, 2, 2]),
     ]),
-    *frames("m", "deck", [0, 11, -7], "z", 22.5, [
-        ("arm", [-0.5, 5, -7.5], [1, 6, 1]),
-        ("clipper", [-1.5, 4, -8], [3, 1, 2]),
-    ]),
+    # The arm sweeps to one side, back, and to the other.
+    *[(f"m_{n}", "deck", [0, 11, -7], [
+        ("arm", [-0.5, 5, -7.5], [1, 6, 1], rot("z", a, [0, 11, -7])),
+        ("clipper", [-1.5, 4, -8], [3, 1, 2], rot("z", a, [0, 11, -7])),
+    ]) for n, a in enumerate((0, 25, 0, -25))],
 ]
 
 PAINT = {

@@ -6256,6 +6256,47 @@ test("1.2.1: turning parts more than 16 blocks below every player stand still; t
   assert(turns(shaft), "a windmill high above still turns");
 });
 
+/** The corners of a bone's cubes, turned as the cubes are. */
+function corners(bone) {
+  return bone.cubes.flatMap(({ origin, size, rotation = [0, 0, 0], pivot = bone.pivot }) =>
+    Array.from({ length: 8 }, (_, k) => {
+      const p = origin.map((v, i) => v + (k >> i & 1 ? size[i] : 0) - pivot[i]);
+      for (const [axis, i, j] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) {
+        const a = rotation[axis] * Math.PI / 180;
+        [p[i], p[j]] = [p[i] * Math.cos(a) - p[j] * Math.sin(a), p[i] * Math.sin(a) + p[j] * Math.cos(a)];
+      }
+      return p.map((v, i) => v + pivot[i]);
+    }));
+}
+/** How far a part's outline moves from one frame to the next: the farthest any corner of either
+ *  is from the nearest corner of the other. */
+function frameStep(from, to) {
+  const far = (a, b) => Math.max(...a.map((p) => Math.min(...b.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))));
+  return Math.max(far(from, to), far(to, from));
+}
+
+test("M16 power: a moving part's four frames run on into the first without a jump", () => {
+  const dir = new URL("../../art/blocks/", import.meta.url);
+  // Belts of slats: one leaves at the end as another comes in, so their outline always jumps.
+  const belts = ["treadmill", "egg_conveyor"];
+  let parts = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".geo.json"))) {
+    const id = file.replace(".geo.json", "");
+    if (belts.includes(id)) continue;
+    const { bones } = JSON.parse(readFileSync(new URL(file, dir), "utf8"))["minecraft:geometry"][0];
+    const cubesOf = (name) => bones.find((b) => b.name === name && b.cubes?.length);
+    for (const { name } of bones.filter((b) => b.name.endsWith("_0"))) {
+      const frames = [0, 1, 2, 3].map((n) => cubesOf(name.replace(/0$/, n)));
+      if (!frames.every(Boolean) || cubesOf(name.replace(/0$/, 4))) continue; // five looks: a gauge, not a turn
+      const shapes = frames.map(corners);
+      const steps = shapes.map((shape, n) => frameStep(shape, shapes[(n + 1) % 4]));
+      assert(steps[3] <= Math.max(...steps.slice(0, 3)) + 0.05, `${id}: ${name} jumps back to its start (${steps.map((v) => v.toFixed(2)).join(", ")})`);
+      parts++;
+    }
+  }
+  assert(parts >= 25, `every moving part looked at (${parts})`);
+});
+
 test("M16 power: a shaft placed against a top or bottom face stands upright", () => {
   const SHAFT = COMPONENTS[`${NS}:shaft`];
   const event = { face: "Up", permutationToPlace: BlockPermutation.resolve(`${NS}:shaft`, { [`${NS}:vertical`]: false }) };
