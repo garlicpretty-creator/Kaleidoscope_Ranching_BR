@@ -120,7 +120,9 @@ def walk_animation(species, hand=None):
         parents = {b["name"]: b.get("parent") for b in hand[0]["minecraft:geometry"][0]["bones"]}
         if "b_head" in parents and parents["b_head"] != "head":
             # the baby's head is not under `head`, so look_at_target does not turn it
-            bones["b_head"] = {"rotation": ["q.target_x_rotation", "q.target_y_rotation", 0]}
+            # and, as there, only while no action moves it (art_src/m4_scripts/client.py IDLE)
+            idle = f"q.property('{NS}:action') == 'none' && !q.is_grazing"
+            bones["b_head"] = {"rotation": [f"({idle}) ? q.target_x_rotation : 0", f"({idle}) ? q.target_y_rotation : 0", 0]}
     return {
         "format_version": "1.8.0",
         "animations": {f"animation.{NS}.{species.id}.walk": {"loop": True, "bones": bones}},

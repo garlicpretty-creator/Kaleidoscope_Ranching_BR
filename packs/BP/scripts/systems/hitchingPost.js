@@ -3,6 +3,7 @@
 // Use the post while leading animals: every animal you lead within 12 blocks
 // is tied to it. Use it again with nothing leashed to you: the tied animals
 // are handed back to you on their leads. Breaking the post drops the leads.
+// With the herding horn in hand it only becomes your rally point (workAnimals.js).
 //
 // ## Bedrock only lets entities hold leads, so each post keeps one invisible
 // ## "hitch knot" entity (kaleidoscope_ranching:hitch_knot) on top of it and
@@ -13,6 +14,8 @@ import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js
 import { isRanchAnimal } from "../core/animal.js";
 import { rid } from "../core/ids.js";
 import { cue, refuse } from "../core/feedback.js";
+import { mainHand } from "../core/inventory.js";
+import { pointRally } from "./workAnimals.js";
 
 export const KNOT = rid("hitch_knot");
 const GATHER_RADIUS = 12;
@@ -73,7 +76,9 @@ const brokenType = (event) => event.brokenBlockPermutation?.type?.id;
 
 export const hitchingPostComponent = {
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => use(block, player));
+    if (!player) return;
+    if (mainHand(player)?.getItem()?.typeId === rid("herding_horn")) return pointRally(player, block);
+    system.run(() => use(block, player));
   },
   onPlayerBreak(event) {
     free(event.dimension ?? event.block.dimension, event.block.location, brokenType(event));

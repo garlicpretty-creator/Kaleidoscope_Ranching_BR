@@ -9,7 +9,9 @@
 // - Waking early: being hurt, a lead or lasso, a hostile within HOSTILE_RANGE
 //   (a male goose keeps watch: GOOSE_WATCH_RANGE), being pushed by a player,
 //   the cowbell or the herding horn. A woken animal lies down again after
-//   RESLEEP_TICKS of quiet. Walking up, petting and bottle feeding do not wake.
+//   RESLEEP_TICKS of quiet; after the cowbell or the horn it stays up as long as
+//   the call or the drive lasts (CALL_QUIET). Nor does an animal with a rider lie
+//   down. Walking up, petting and bottle feeding do not wake.
 // - Once a night, when it falls asleep: sheltered (a block overhead) and next
 //   to a hay rack or a rug → 睡得好, +SLEPT_WELL_POINTS affection. Out in the
 //   open where it snows (snow or ice by its feet) without a blanket → a cold
@@ -20,7 +22,7 @@
 // ## The clock task decides who sleeps; a faster interval only looks at the
 // ## animals that are asleep, so waking stays responsive without scanning.
 
-import { system, world } from "@minecraft/server";
+import { BlockVolume, system, world } from "@minecraft/server";
 import { isRanchAnimal } from "../core/animal.js";
 import { registerClockTask } from "../core/clock.js";
 import { emitRanchEvent } from "../core/events.js";
@@ -34,18 +36,23 @@ export const SLEEP_START = 13000;
 export const WAKE = 23000;
 export const WAKE_SPREAD = 200;
 export const RESLEEP_TICKS = 100;
+/** Ticks every animal in earshot stays up: a bell call lasts a minute, a drive (HERD_TICKS) half of one. */
+export const CALL_QUIET = { cowbell: 1200, horn: 600 };
 export const HOSTILE_RANGE = 10;
 export const GOOSE_WATCH_RANGE = 16;
 export const SLEPT_WELL_POINTS = 4;
 export const COLD_NIGHT_POINTS = 4;
 const RANGE = 64;
 const CHECK_INTERVAL = 20;
+/** The sleepers are looked at in this many shares, spread over CHECK_INTERVAL. */
+const CHECK_SHARES = 5;
 
 /** Poses register_animal may name (1.1 API); built-in animals pose by their model. */
 export const SLEEP_POSES = ["lie", "side", "roost", "curl"];
 export const SLEEPING = "kaleidoscope_ranching:sleeping";
 export const CFG_SLEEP = "kr:cfg:sleep";
 const WOKE_AT = dp("woke_at");
+const WOKE_QUIET = dp("woke_quiet"); // only after a call: how long it stays up instead of RESLEEP_TICKS
 const NIGHT_DONE = dp("sleep_night");
 export const BLANKET = dp("blanket");
 /** How the last settled night went: "slept_well", "cold" or "plain" (observation journal). */
@@ -82,6 +89,14 @@ function isLeashed(animal) {
   }
 }
 
+function isRidden(animal) {
+  try {
+    return animal.getComponent("minecraft:rideable")?.getRiders().length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function blockAt(dimension, x, y, z) {
   try {
     return dimension.getBlock({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
@@ -100,15 +115,14 @@ export function isSheltered(animal) {
   return false;
 }
 
+/** Whether one of the blocks lies within `radius` of the animal, a block up or down.
+ *  ## One search by the game: a whole herd lies down in the same tick. */
 function near(animal, typeIds, radius) {
-  const { x, y, z } = animal.location;
-  for (let dx = -radius; dx <= radius; dx++) {
-    for (let dz = -radius; dz <= radius; dz++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        if (typeIds.includes(blockAt(animal.dimension, x + dx, y + dy, z + dz)?.typeId)) return true;
-      }
-    }
-  }
+  const [x, y, z] = [animal.location.x, animal.location.y, animal.location.z].map(Math.floor);
+  const volume = new BlockVolume({ x: x - radius, y: y - 1, z: z - radius }, { x: x + radius, y: y + 1, z: z + radius });
+  try {
+    for (const _ of animal.dimension.getBlocks(volume, { includeTypes: typeIds }, true).getBlockLocationIterator()) return true;
+  } catch {}
   return false;
 }
 
@@ -162,25 +176,33 @@ export function wakeUp(animal, reason = "dawn") {
   }
   // ## World time, not system.currentTick: the tick count starts again at 0 when the world reloads.
   if (reason !== "dawn") animal.setDynamicProperty(WOKE_AT, world.getAbsoluteTime());
+  animal.setDynamicProperty(WOKE_QUIET, undefined);
   emitRanchEvent("woke", { animal: animal.typeId, entity: animal.id, reason });
   return true;
 }
 
-/** Wakes every sleeping ranch animal within `radius` of a location (cowbell, horn). */
+/**
+ * Wakes every sleeping ranch animal within `radius` of a location (cowbell, horn).
+ * ## The call keeps those already awake up as well: they follow it too.
+ */
 export function wakeNear(dimension, location, radius, reason) {
   let woken = 0;
   for (const entity of dimension.getEntities({ location, maxDistance: radius })) {
-    if (isRanchAnimal(entity) && wakeUp(entity, reason)) woken++;
+    if (!isRanchAnimal(entity)) continue;
+    if (wakeUp(entity, reason)) woken++;
+    if (!CALL_QUIET[reason]) continue;
+    entity.setDynamicProperty(WOKE_AT, world.getAbsoluteTime());
+    entity.setDynamicProperty(WOKE_QUIET, CALL_QUIET[reason]);
   }
   return woken;
 }
 
 function canSleepNow(animal) {
-  if (isLeashed(animal)) return false;
+  if (isLeashed(animal) || isRidden(animal)) return false;
   const woke = animal.getDynamicProperty(WOKE_AT);
   const now = world.getAbsoluteTime();
   // ## A stamp from the future (saved by an older build as a tick count, or /time set back) is stale.
-  return typeof woke !== "number" || woke > now || now - woke >= RESLEEP_TICKS;
+  return typeof woke !== "number" || woke > now || now - woke >= (animal.getDynamicProperty(WOKE_QUIET) ?? RESLEEP_TICKS);
 }
 
 /** One clock pass: animals near players lie down at night and get up at dawn. */
@@ -221,9 +243,9 @@ function pushedByPlayer(animal) {
   }
 }
 
-/** The fast check on sleeping animals only. */
-export function checkSleepers() {
-  for (const id of [...sleepers]) {
+/** The fast check on sleeping animals only (all of them, or the given share). */
+export function checkSleepers(ids = [...sleepers]) {
+  for (const id of ids) {
     const animal = world.getEntity(id);
     if (!animal?.isValid) {
       sleepers.delete(id);
@@ -233,13 +255,27 @@ export function checkSleepers() {
     const watchful = (animal.typeId === rid("goose") || animal.typeId === rid("alpaca")) && sexOf(animal) === "male";
     if (isLeashed(animal)) wakeUp(animal, "lead");
     else if (hostileNear(animal, watchful ? GOOSE_WATCH_RANGE : HOSTILE_RANGE)) wakeUp(animal, "hostile");
-    else if (pushedByPlayer(animal)) wakeUp(animal, "pushed");
+    else if (isRidden(animal) || pushedByPlayer(animal)) wakeUp(animal, "pushed");
   }
+}
+
+/** Looks at every sleeper once per CHECK_INTERVAL, a share at a time, so a big herd is not all searched round in one tick. */
+function watchSleepers() {
+  let due = [];
+  let share = 0;
+  let beat = 0; // ## its own count: the interval need not start on a round tick
+  system.runInterval(() => {
+    if (beat++ % CHECK_SHARES === 0) {
+      due = [...sleepers];
+      share = Math.ceil(due.length / CHECK_SHARES);
+    }
+    if (due.length) checkSleepers(due.splice(0, share));
+  }, CHECK_INTERVAL / CHECK_SHARES);
 }
 
 export function startSleep() {
   registerClockTask("sleep", settleSleep);
-  system.runInterval(checkSleepers, CHECK_INTERVAL);
+  watchSleepers();
   world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
     if (isRanchAnimal(hurtEntity)) wakeUp(hurtEntity, "hurt");
   });

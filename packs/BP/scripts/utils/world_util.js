@@ -5,6 +5,7 @@ import { CARE, TEST_WITH_VANILLA } from "../data/care_config.js";
 import { SPECIES } from "../data/species.js";
 import { FAMILY_LIVESTOCK } from "../data/m1_contract.js";
 import { getBlockData, setBlockData, clearBlockData } from "../core/blockStore.js";
+import { CLOCK_INTERVAL } from "../core/clock.js";
 import { dropItems, stacksOf } from "../core/inventory.js";
 
 /** Current game day and absolute tick, from the shared clock (core/time.js). */
@@ -90,13 +91,20 @@ export function center(block) {
   const { x, y, z } = block.location;
   return { x: x + 0.5, y: y + 0.5, z: z + 0.5 };
 }
-/** Ranching animals within the care radius of a block (capped). */
+/**
+ * Ranching animals within the care radius of a block (capped).
+ * ## In a crowded pen the window of MAX_ANIMALS_PER_TICK moves on with every clock pass, so
+ * ## each animal gets its turn. The tick count drives it: world time can stand still.
+ */
 export function animalsNear(block, radius = CARE.RADIUS) {
   const query = { location: center(block), maxDistance: radius };
   if (!TEST_WITH_VANILLA) query.families = [FAMILY_LIVESTOCK];
   let list = block.dimension.getEntities(query);
   if (TEST_WITH_VANILLA) list = list.filter((e) => SPECIES[e.typeId]);
-  return list.slice(0, CARE.MAX_ANIMALS_PER_TICK);
+  const most = CARE.MAX_ANIMALS_PER_TICK;
+  if (list.length <= most) return list;
+  const from = (Math.floor(system.currentTick / CLOCK_INTERVAL) * most) % list.length;
+  return [...list.slice(from), ...list.slice(0, from)].slice(0, most);
 }
 /** Count blocks of a type in the pen volume around a block. */
 export function countBlocksNear(block, typeId, radius = CARE.RADIUS, half = CARE.PEN_HALF_HEIGHT) {

@@ -20,7 +20,7 @@ import { dp, rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
 import { consumeMainHand } from "../core/inventory.js";
 import { today } from "../core/time.js";
-import { refuse } from "../core/feedback.js";
+import { AMBIENT, cue, refuse } from "../core/feedback.js";
 import { cleanNeedEnabled, mark, readRecord } from "../care/state.js";
 
 export const SICK_CHANCE = 0.2;
@@ -104,6 +104,7 @@ function treat(player, animal, item) {
   try {
     animal.dimension.spawnParticle("minecraft:heart_particle", { ...animal.location, y: animal.location.y + 1 });
   } catch {}
+  cue(animal, AMBIENT[animal.typeId], { pitch: 1.2, particle: "minecraft:villager_happy", y: 1.2 }); // well again, it says so
 }
 
 export function soap(player, animal) {

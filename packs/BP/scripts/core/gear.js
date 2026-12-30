@@ -7,9 +7,13 @@
 //
 // ## Animals from other add-ons do not declare these properties; setProperty
 // ## throws for them and the gear simply stays invisible.
+//
+// ## An animal wearing gear is a player's: it is kept from despawning here, so the
+// ## harness, plough, blanket and pack bag (and what is in it) never vanish with it.
 
 import { world } from "@minecraft/server";
 import { GEAR, gearProperty } from "../data/gear.js";
+import { keep } from "./animal.js";
 import { dp } from "./ids.js";
 
 /** Gear id → the dynamic property that says the animal wears it. */
@@ -22,6 +26,7 @@ export const WORN = {
 
 /** Shows or hides one kind of gear on the animal. */
 export function showGear(entity, id, on) {
+  if (on) keep(entity);
   try {
     entity.setProperty(gearProperty(id), Boolean(on));
   } catch {}
@@ -32,6 +37,7 @@ export function syncGear(entity) {
   for (const { id } of GEAR) {
     try {
       const worn = entity.getDynamicProperty(WORN[id]) === true;
+      if (worn) keep(entity); // ## geared before 1.2.1, it could still despawn
       if (worn !== (entity.getProperty(gearProperty(id)) === true)) showGear(entity, id, worn);
     } catch {}
   }

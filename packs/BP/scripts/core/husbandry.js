@@ -13,7 +13,7 @@
 // ## breed, produces every day. (Products have no quality grades.)
 
 import { AFFECTION, FERTILIZED_CHANCE_BY_AFFECTION } from "../data/animals.js";
-import { speciesOf } from "./animal.js";
+import { keep, speciesOf } from "./animal.js";
 import { emitRanchEvent } from "./events.js";
 
 const DEFAULTS = {
@@ -107,6 +107,7 @@ export function notifyBorn(baby, mother, inheritedAffection) {
 }
 
 export function notifyCared(entity, player, kind) {
+  if (player) keep(entity); // cared for by hand: a player's animal, no longer a wild one
   safe("onCared", undefined, entity, player, kind);
   try {
     emitRanchEvent("cared", { animal: entity.typeId, entity: entity.id, player: player?.id, kind });

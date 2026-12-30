@@ -197,6 +197,73 @@ test("a pregnant female cannot be put in love again", () => {
   refused(player, "player is told she is pregnant");
 });
 
+test("one meal is one love: more clicks use no food, and a pair in love that then meets mates", () => {
+  clearWorld();
+  __advance(640); // the love of the tests before this one has passed
+  const player = __newPlayer(at(0));
+  const cow = ranch("cow", 1, "female");
+  const bull = ranch("cow", 10.5, "male");
+  careFor(cow);
+  careFor(bull);
+  hold(player, "minecraft:wheat", 5);
+  for (let i = 0; i < 4; i++) __interact(player, cow);
+  equal(player.inventory.count("minecraft:wheat"), 4, "four clicks, one wheat");
+  __interact(player, bull);
+  equal(player.inventory.count("minecraft:wheat"), 3, "one for the bull");
+  __advance(80);
+  equal(cow.getDynamicProperty("kaleidoscope_ranching:pregnant_due"), undefined, "too far apart");
+  overworld.particles = [];
+  __advance(40);
+  equal(overworld.particles.filter((p) => p.id === "minecraft:heart_particle").length, 2, "a heart from each: the love shows");
+  bull.location = at(2);
+  __advance(40);
+  assert(cow.getDynamicProperty("kaleidoscope_ranching:pregnant_due") > 0, "they met and mated");
+  overworld.particles = [];
+  __advance(80);
+  equal(overworld.particles.length, 0, "and the hearts stop");
+  noText(player, "courting");
+});
+
+test("love that finds no mate ends after thirty seconds", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const cow = ranch("cow", 1, "female");
+  careFor(cow);
+  hold(player, "minecraft:wheat", 2);
+  __interact(player, cow);
+  __advance(640);
+  overworld.particles = [];
+  __advance(80);
+  equal(overworld.particles.filter((p) => p.id === "minecraft:heart_particle").length, 0, "no more hearts");
+  __interact(player, cow);
+  equal(player.inventory.count("minecraft:wheat"), 0, "and she can be fed again");
+});
+
+test("a birth that cannot spawn the baby waits for the next clock pass", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const cow = ranch("cow", 1, "female");
+  const bull = ranch("cow", 2, "male");
+  careFor(cow);
+  careFor(bull);
+  hold(player, "minecraft:wheat", 2);
+  __interact(player, cow);
+  __interact(player, bull);
+  __skipTime(24000 * 3);
+  overworld.spawnEntity = () => {
+    throw new Error("unloaded");
+  };
+  try {
+    __advance(700);
+  } finally {
+    delete overworld.spawnEntity;
+  }
+  assert(cow.getDynamicProperty("kaleidoscope_ranching:pregnant_due") > 0, "still pregnant");
+  __advance(1300);
+  equal(overworld.getEntities({ type: "kaleidoscope_ranching:cow" }).filter(isBaby).length, 1, "one calf, on the next pass");
+  equal(cow.getDynamicProperty("kaleidoscope_ranching:pregnant_due"), undefined, "born once");
+});
+
 test("a lamb inherits its mother's wool colour", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -220,6 +287,29 @@ test("chickens do not breed by feeding", () => {
   const hen = ranch("chicken", 1, "female");
   hold(player, "minecraft:wheat_seeds", 1);
   assert(!__interact(player, hen), "seeds are not intercepted");
+});
+
+test("baby birds: seeds are left to the engine, which grows them up a little; no script takes the click", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  for (const type of ["chicken", "duck", "goose", "quail", "turkey"]) {
+    const chick = ranch(type, 1);
+    chick.triggerEvent("kaleidoscope_ranching:become_baby");
+    const ageable = chick.getComponent("minecraft:ageable");
+    assert(ageable.feed_items.includes("minecraft:wheat_seeds"), `${type} chicks eat seeds`);
+    assert(ageable.pause_growth_items.includes("minecraft:golden_dandelion"), `${type}: the golden dandelion as before`);
+    for (const food of ageable.feed_items) {
+      hold(player, food, 2);
+      equal(__interact(player, chick), false, `${food} on a ${type} chick is not cancelled`);
+      equal(player.inventory.count(food), 2, `nor used up by a script (${food}, ${type})`);
+    }
+    const dynamic = [...chick.dynamic.keys()].filter((key) => /love|nursing|growth/.test(key));
+    equal(dynamic.length, 0, `nothing noted on the ${type} chick`);
+    chick.remove();
+  }
+  const calf = ranch("cow", 1);
+  calf.triggerEvent("kaleidoscope_ranching:become_baby");
+  equal(calf.getComponent("minecraft:ageable").feed_items, undefined, "calves have the nursing bottle");
 });
 
 // --- M2 bridge ------------------------------------------------------------
@@ -276,6 +366,48 @@ test("M2's ear tag makes an animal persistent", () => {
   hold(player, "kaleidoscope_ranching:ear_tag", 1);
   assert(__interact(player, pig), "ear tag handled by M2");
   assert(pig.hasComponent("minecraft:persistent") && !pig.hasComponent("minecraft:despawn"), "tagged pig stays");
+});
+
+test("an animal cared for, milked or given gear stays; a wild one can still despawn", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const stays = (animal) => animal.hasComponent("minecraft:persistent") && !animal.hasComponent("minecraft:despawn");
+  const petted = ranch("goat", 1);
+  player.isSneaking = true;
+  __interact(player, petted);
+  player.isSneaking = false;
+  assert(stays(petted), "petted");
+  const milked = ranch("cow", 2, "female");
+  player.inventory.setItem(1, new ItemStack("minecraft:glass_bottle", 1));
+  hold(player, "kaleidoscope_ranching:milking_pail");
+  __interact(player, milked);
+  assert(stays(milked), "milked");
+  const buffalo = ranch("buffalo", 3, "female");
+  care.setAffection(buffalo, 100);
+  hold(player, "kaleidoscope_ranching:harness");
+  __interact(player, buffalo);
+  assert(stays(buffalo), "harnessed");
+  const yak = ranch("yak", 4, "female");
+  hold(player, "kaleidoscope_ranching:pack_bag");
+  __interact(player, yak);
+  assert(stays(yak), "carrying a pack bag");
+  const pig = ranch("pig", 5);
+  pig.triggerEvent("kaleidoscope_ranching:on_saddled");
+  assert(stays(pig), "saddled");
+  // Saved by 1.2.0 with its blanket on, or its saddle, but still free to despawn.
+  const oldSheep = ranch("sheep", 6);
+  oldSheep.setDynamicProperty("kaleidoscope_ranching:blanket", true);
+  const oldPig = ranch("pig", 7);
+  oldPig.groups.add("kaleidoscope_ranching:saddled");
+  for (const entity of [oldSheep, oldPig]) {
+    assert(!stays(entity), "as saved");
+    world.afterEvents.entityLoad.fire({ entity });
+    assert(stays(entity), "kept once it loads");
+  }
+  const wild = ranch("cow", 8);
+  world.afterEvents.entityLoad.fire({ entity: wild });
+  husbandry.notifyCared(wild, undefined, "scratching_post");
+  assert(!stays(wild), "a wild one, even by a scratching post");
 });
 
 // --- M2: care core ---------------------------------------------------------
@@ -369,6 +501,20 @@ test("M2 acceptance: an auto feeder under a hopper feeds eight cows for three da
     runBlockClock();
   }
   assert(state(trough, "fill") > 0, "trough still has feed");
+});
+
+test("a crowded pen: past 32 animals round a water trough, each gets its turn", () => {
+  clearWorld();
+  place("auto_waterer", at(0));
+  __place(overworld, { x: 0, y: 64, z: -1 }, "minecraft:water");
+  const herd = herdOf(40).map((cow, i) => Object.assign(cow, { location: at((i % 8) * 0.5, 1 + Math.floor(i / 8) * 0.5) }));
+  toTimeOfDay(2000);
+  const day = Math.floor(world.getAbsoluteTime() / DAY);
+  const watered = () => herd.filter((cow) => cow.getDynamicProperty("kr:water_day") === day).length;
+  __advance(600);
+  equal(watered(), 32, "32 in one clock pass");
+  __advance(600);
+  equal(watered(), 40, "the rest in the next");
 });
 
 test("M2: an unfed animal loses a heart every second day", () => {
@@ -1159,6 +1305,20 @@ test("three bottle feedings make a calf grow up and return the bottles", () => {
   equal(player.inventory.count("minecraft:glass_bottle"), 3, "bottles returned");
 });
 
+test("nursing makes a drinking sound, and in creative gives no empty bottle", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const calf = ranch("cow", 1, "female");
+  calf.triggerEvent("kaleidoscope_ranching:become_baby");
+  player.inventory.setItem(1, new ItemStack("kaleidoscope_ranching:cow_milk", 3));
+  hold(player, "kaleidoscope_ranching:nursing_bottle");
+  player.gameMode = mc.GameMode.Creative;
+  __interact(player, calf);
+  assert(overworld.sounds.some((s) => s.id === "random.drink"), "it drinks");
+  equal(player.inventory.count("kaleidoscope_ranching:cow_milk"), 3, "the milk stays");
+  equal(player.inventory.count("minecraft:glass_bottle"), 0, "so no bottle comes back");
+});
+
 // --- M3: nest box, hopper, hatching, incubator ----------------------------
 
 const nestAt = (x = 0, z = 0) => __place(overworld, { x, y: 64, z }, "kaleidoscope_ranching:nest_box", { "kaleidoscope_ranching:eggs": 0 });
@@ -1905,7 +2065,33 @@ test("dye recolours a sheep and is used up", () => {
   __interact(player, sheep);
   equal(sheep.getComponent("minecraft:color").value, 5, "lime");
   equal(player.inventory.count("minecraft:lime_dye"), 0, "dye used");
+  assert(overworld.sounds.some((s) => s.id === "sign.dye.use"), "with a sound");
   equal(sheep.getProperty("kaleidoscope_ranching:wool_color"), 5, "the client sees lime through wool_color");
+});
+
+test("shears take the saddle off a pig, unless someone rides it", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const pig = ranch("pig", 1);
+  pig.triggerEvent("kaleidoscope_ranching:on_saddled");
+  hold(player, "minecraft:shears");
+  pig.riders = [player];
+  assert(!__interact(player, pig), "not while ridden");
+  pig.riders = [];
+  assert(__interact(player, pig), "handled");
+  assert(!pig.hasComponent("minecraft:is_saddled") && !pig.hasComponent("minecraft:rideable"), "saddle off");
+  assert(pig.hasComponent("minecraft:interact"), "and it can be saddled again");
+  equal(player.inventory.count("minecraft:saddle"), 1, "the saddle comes back");
+  equal(player.inventory.getItem(0).getComponent("minecraft:durability").damage, 1, "the shears wear");
+  assert(!__interact(player, pig), "nothing more to take");
+  equal(player.inventory.count("minecraft:saddle"), 1, "one saddle");
+  assert(pig.getComponent("minecraft:behavior.tempt").items.includes("minecraft:carrot_on_a_stick"), "pigs follow a carrot on a stick");
+  noText(player, "unsaddling");
+});
+
+test("goats land as softly as the vanilla goat", () => {
+  const { triggers } = ranch("goat", 1).getComponent("minecraft:damage_sensor");
+  equal(JSON.stringify(triggers), JSON.stringify({ cause: "fall", deals_damage: "yes", damage_modifier: -10 }), "10 points off every fall");
 });
 
 test("a sheep saved before wool_color existed gets its colour on load", () => {
@@ -2172,6 +2358,33 @@ test("the hitching post ties led animals and hands them back", () => {
   assert(!cow.getComponent("minecraft:leashable").isLeashed, "freed when the post breaks");
   equal(dropsOf("minecraft:lead").length, 2, "one lead back per animal, not more");
   equal(overworld.getEntities({ type: "kaleidoscope_ranching:hitch_knot" }).length, 0, "knot removed");
+});
+
+test("the herding horn on a hitching post only sets the rally point: tied animals stay tied", () => {
+  const HORN = COMPONENTS["kaleidoscope_ranching:herding_horn"];
+  // Bedrock may report the click to the block, to the item, or to both.
+  for (const [byBlock, byItem] of [[true, true], [true, false], [false, true]]) {
+    clearWorld();
+    const player = __newPlayer(at(0));
+    const post = place("hitching_post", at(0), {});
+    const cow = ranch("cow", 2, "female");
+    cow.getComponent("minecraft:leashable").leashTo(player);
+    POST.onPlayerInteract({ block: post, player });
+    __advance(1);
+    const knot = cow.getComponent("minecraft:leashable").leashHolder;
+    hold(player, "kaleidoscope_ranching:herding_horn");
+    overworld.sounds = [];
+    if (byItem) HORN.onUseOn({ source: player, block: post });
+    HORN.onUse({ source: player });
+    if (byBlock) POST.onPlayerInteract({ block: post, player });
+    __advance(2);
+    const why = `${byBlock ? "block" : ""} ${byItem ? "item" : ""}`;
+    equal(cow.getComponent("minecraft:leashable").leashHolder, knot, `still tied (${why})`);
+    assert(player.getDynamicProperty("kaleidoscope_ranching:rally"), `rally point set (${why})`);
+    equal(overworld.sounds.filter((s) => s.id === "random.orb").length, 1, `one sound (${why})`);
+    assert(!overworld.sounds.some((s) => s.id === "horn.call.0"), `the horn is not blown (${why})`);
+    equal(player.sounds.length, 0, `no refusal (${why})`);
+  }
 });
 
 test("the cowbell calls only animals with three hearts or more", () => {
@@ -3102,6 +3315,24 @@ test("M8: a full-hearted pig in a forest roots up truffles; others do not", () =
   assert(!rootForTruffle(shy, 0), "not without full hearts");
 });
 
+test("a pig whose roll fails does not have the woods searched for it", () => {
+  clearWorld();
+  __place(overworld, { x: 1, y: 63, z: 0 }, "minecraft:podzol");
+  const pig = ranch("pig", 1, "female");
+  care.setAffection(pig, 100);
+  let reads = 0;
+  overworld.getBlock = function (location) {
+    reads++;
+    return Object.getPrototypeOf(this).getBlock.call(this, location);
+  };
+  try {
+    assert(!rootForTruffle(pig, 0.99), "no truffle");
+  } finally {
+    delete overworld.getBlock;
+  }
+  assert(reads <= 2, `only the ground under it is read (${reads})`);
+});
+
 test("M8: the nursing bottle uses skim milk before whole milk", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -3638,6 +3869,83 @@ test("M10: a hurt or pushed animal wakes and lies down again after a quiet while
   assert(!asleep(cow), "pushed by the player");
 });
 
+test("M10: animals called by the bell or driven by the horn stay up for it, and so does a ridden pig", () => {
+  for (const [call, quiet] of [["cowbell", 1200], ["horn", 600]]) {
+    clearWorld();
+    const player = __newPlayer(at(0, -10));
+    const sleeping = ranch("cow", 2, "female");
+    toTimeOfDay(15000);
+    sleep.settleSleep();
+    const awake = ranch("cow", 4, "female");
+    if (call === "horn") work.blowHorn(player);
+    else COWBELL.onUse({ source: player });
+    __advance(1);
+    equal(sleep.CALL_QUIET[call], quiet, `${call}: as long as it lasts`);
+    __advance(quiet - 10);
+    sleep.settleSleep();
+    assert(!asleep(sleeping) && !asleep(awake), `${call}: both still up, the woken one and the one that was awake`);
+    __advance(10);
+    sleep.settleSleep();
+    assert(asleep(sleeping) && asleep(awake), `${call}: then they lie down`);
+    // Woken by something else after that, the usual short quiet counts again.
+    world.afterEvents.entityHurt.fire({ hurtEntity: sleeping });
+    __advance(sleep.RESLEEP_TICKS + 1);
+    sleep.settleSleep();
+    assert(asleep(sleeping), "asleep again after a hurt");
+  }
+  clearWorld();
+  const rider = __newPlayer(at(0, -10));
+  const pig = ranch("pig", 2, "female");
+  pig.triggerEvent("kaleidoscope_ranching:on_saddled");
+  pig.riders = [rider];
+  toTimeOfDay(15000);
+  sleep.settleSleep();
+  assert(!asleep(pig), "not under a rider");
+  pig.riders = [];
+  sleep.settleSleep();
+  assert(asleep(pig), "once the rider is off");
+  pig.riders = [rider];
+  sleep.checkSleepers();
+  assert(!asleep(pig), "getting on wakes it");
+});
+
+test("M10: a sleeping herd is looked at in shares, every animal once a second, whatever tick it starts on", () => {
+  for (const offset of [0, 1, 2, 3]) {
+    clearWorld();
+    __newPlayer(at(0, -10));
+    const herd = Array.from({ length: 23 }, (_, i) => ranch("cow", i, "female"));
+    toTimeOfDay(15000);
+    sleep.settleSleep();
+    __advance(40 + offset); // the sleepers of other tests are forgotten by then
+    let inTick = 0;
+    let most = 0;
+    const looked = new Map();
+    overworld.getEntities = function (query) {
+      if (query?.families?.includes("monster")) {
+        inTick++;
+        looked.set(query.location.x, (looked.get(query.location.x) ?? 0) + 1);
+      }
+      return Object.getPrototypeOf(this).getEntities.call(this, query);
+    };
+    try {
+      for (let i = 0; i < 20; i++) {
+        inTick = 0;
+        __advance(1);
+        most = Math.max(most, inTick);
+      }
+    } finally {
+      delete overworld.getEntities;
+    }
+    equal(looked.size, herd.length, "every sleeper looked at within a second");
+    assert([...looked.values()].every((n) => n === 1), "and only once");
+    equal(most, 5, "a fifth of them at a time");
+    const zombie = overworld.__spawnVanilla("minecraft:zombie", at(11), { "minecraft:type_family": { family: ["zombie", "monster", "mob"] } });
+    __advance(20);
+    assert(!asleep(herd[11]), "a zombie among them wakes them within a second");
+    zombie.remove();
+  }
+});
+
 test("audit: a dead buffalo drops its harness, plough and blanket, and leaves the plough list", () => {
   clearWorld();
   const buffalo = ranch("buffalo", 2, "female");
@@ -3763,6 +4071,23 @@ test("M10: a harnessed buffalo with a plough tills three blocks wide while led",
   equal(overworld.getBlock({ x: 1, y: 63, z: 0 }).typeId, "minecraft:farmland", "farmland");
 });
 
+test("M10: the plough also works from a dirt path and from ploughed ground, which are a little lower", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -6));
+  const buffalo = ranch("buffalo", 0, "female");
+  buffalo.getComponent("minecraft:leashable").leashTo(player);
+  buffalo.viewDirection = { x: 0, y: 0, z: 1 };
+  const row = (middle, y) => {
+    for (const x of [-1, 0, 1]) __place(overworld, { x, y: 63, z: 0 }, x ? "minecraft:grass_block" : middle);
+    buffalo.location = { x: 0, y, z: 0 };
+    return work.plough(buffalo);
+  };
+  equal(row("minecraft:grass_path", 63.9375), 3, "on a path");
+  equal(row("minecraft:farmland", 63.9375), 2, "back on farmland: the grass beside it");
+  equal(row("minecraft:grass_block", 64), 3, "on grass, as before");
+  equal(row("minecraft:grass_block", 64.4), 3, "and in the middle of a hop, as before");
+});
+
 test("M10: a sheepdog drives the animals to the rally point when the horn is blown", () => {
   clearWorld();
   toTimeOfDay(6000);
@@ -3810,6 +4135,47 @@ test("M10: the pen gate opens for a player close by and shuts behind them", () =
   equal(dropsOf("kaleidoscope_ranching:pen_gate").length, 1, "and drops it once");
 });
 
+test("M10: the pen gate's upper half faces as the gate does, and opening does not put it back", () => {
+  clearWorld();
+  const facing = "minecraft:cardinal_direction";
+  const gate = __place(overworld, { x: 0, y: 64, z: 0 }, "kaleidoscope_ranching:pen_gate", { "kaleidoscope_ranching:open": false, [facing]: "east" });
+  PEN_GATE.onPlace({ block: gate, previousBlock: new BlockPermutation("minecraft:air") });
+  const top = overworld.getBlock({ x: 0, y: 65, z: 0 });
+  equal(top.permutation.getState(facing), "east", "placed the same way");
+  // A gate from 1.2.0: its top was placed facing the default way.
+  top.setPermutation(top.permutation.withState(facing, "south"));
+  const before = gate.permutation;
+  __newPlayer({ x: 1.5, y: 64, z: 0.5 });
+  work.tendGates();
+  equal(top.permutation.getState(facing), "east", "an older gate rights itself as it opens");
+  PEN_GATE.onPlace({ block: gate, previousBlock: before }); // the game reports a state step as a placing too
+  equal(top.permutation.getState("kaleidoscope_ranching:open"), true, "the top stays open with the gate");
+});
+
+test("M10: gates and night comforts are found with one search each, not block by block", () => {
+  clearWorld();
+  __newPlayer(at(0, -10));
+  for (let i = 0; i < 4; i++) {
+    ranch("cow", i * 2, "female");
+    __place(overworld, { x: i * 2, y: 67, z: 0 }, "minecraft:oak_planks");
+  }
+  toTimeOfDay(14000);
+  work.tendGates(); // shuts what the test before left open
+  let reads = 0;
+  overworld.getBlock = function (location) {
+    reads++;
+    return Object.getPrototypeOf(this).getBlock.call(this, location);
+  };
+  try {
+    work.tendGates();
+    equal(reads, 0, "no gate: no block read");
+    sleep.settleSleep();
+  } finally {
+    delete overworld.getBlock;
+  }
+  assert(reads <= 4 * 8, `only the shelter overhead (${reads})`);
+});
+
 test("M10: every animal's client entity plays its sleep pose while asleep", () => {
   for (const { id } of animalsData.ANIMALS) {
     const entity = JSON.parse(readFileSync(new URL(`../../packs/RP/entity/${id}.entity.json`, import.meta.url), "utf8"))["minecraft:client_entity"].description;
@@ -3848,6 +4214,7 @@ test("M11: two days without water can make an animal sick: no milk, no breeding,
   __interact(player, cow);
   __advance(1);
   assert(!disease.isSick(cow), "medicine cures it");
+  assert(overworld.sounds.some((s) => s.id === "mob.cow.say") && overworld.particles.some((p) => p.id === "minecraft:villager_happy"), "and she lets it be known");
   equal(player.inventory.count("kaleidoscope_ranching:vet_medicine"), 0, "one used");
 });
 
@@ -4250,6 +4617,7 @@ test("1.1: a crated ploughing buffalo still ploughs when let out", () => {
   const list = JSON.parse(world.getDynamicProperty("kaleidoscope_ranching:ploughing_buffalo") ?? "[]");
   assert(list.includes(back.id), "back on the ploughing list");
   assert(!list.includes(buffalo.id), "the crated one is off it");
+  back.location = { ...back.location, z: back.location.z + 1 }; // a step on: the spot it came out on may have had its pass already
   const { x, y, z } = back.location;
   for (const dx of [-1, 0, 1]) __place(overworld, { x: Math.floor(x) + dx, y: Math.floor(y) - 1, z: Math.floor(z) }, "minecraft:grass_block");
   back.getComponent("minecraft:leashable").leashTo(player);
