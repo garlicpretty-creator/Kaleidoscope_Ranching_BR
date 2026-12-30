@@ -208,12 +208,21 @@ const isTamedBy = (wolf, player) => {
   return owner === undefined || owner === player.id;
 };
 
-/** A bone given to a wild wolf: tamed a tick later, it is this player's. */
+const TAMING_TICKS = 5;
+const feeders = new Map(); // wolf id → { by: player id }, the last bone it had while it was wild
+
+/** A bone given to a wild wolf: if it is tamed a moment later, it is this player's. */
 function noteTamer({ player, target: wolf, itemStack }) {
   if (itemStack?.typeId !== "minecraft:bone" || wolf?.typeId !== WOLF || isTamed(wolf)) return;
-  system.run(() => {
-    if (wolf.isValid && isTamed(wolf)) wolf.setDynamicProperty(TAMED_BY, player.id);
-  });
+  const id = wolf.id;
+  const bone = { by: player.id };
+  feeders.set(id, bone);
+  // ## The game tames it after this event, and scripts see that a tick later.
+  system.runTimeout(() => {
+    const tamed = wolf.isValid && isTamed(wolf);
+    if (tamed && feeders.has(id)) wolf.setDynamicProperty(TAMED_BY, feeders.get(id).by);
+    if (tamed || feeders.get(id) === bone) feeders.delete(id); // else another bone followed: its turn comes
+  }, TAMING_TICKS);
 }
 
 export function makeSheepdog(player, wolf) {

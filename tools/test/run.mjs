@@ -5836,7 +5836,6 @@ test("1.2.1: a wolf tamed with a bone becomes its tamer's sheepdog, and nobody e
   const bone = (player) => {
     hold(player, "minecraft:bone", 5);
     __interact(player, wolf);
-    __advance(1);
   };
   const horn = (player, dog = wolf) => {
     hold(player, "kaleidoscope_ranching:herding_horn");
@@ -5846,7 +5845,8 @@ test("1.2.1: a wolf tamed with a bone becomes its tamer's sheepdog, and nobody e
   };
   bone(bob); // this one does not take
   wolf.tamesWithBone = true;
-  bone(ann);
+  bone(ann); // a tick after his
+  __advance(5);
   assert(wolf.hasComponent("minecraft:is_tamed") && !wolf.hasComponent("minecraft:tameable"), "tamed, as the game leaves it");
   bone(bob); // feeding a tamed wolf changes nothing
   equal(horn(bob), undefined, "not Bob's");
@@ -5858,6 +5858,23 @@ test("1.2.1: a wolf tamed with a bone becomes its tamer's sheepdog, and nobody e
   equal(horn(bob, old), bob.id, "the first to ask");
   equal(horn(ann, old), bob.id, "and it stays so");
   refused(ann, "Bob's dog");
+});
+
+test("1.2.1: petting an animal that has not eaten yet does not stop it looking for the trough", () => {
+  const SEEK = "minecraft:behavior.move_to_block";
+  clearWorld();
+  const cow = ranch("cow", 1, "female");
+  care.mark(cow, "groom");
+  assert(cow.getComponent(SEEK)?.target_blocks.includes(`${NS}:trough`), "petted while hungry: still looks for feed");
+  care.mark(cow, "fed", { fed_tier: 1 });
+  care.mark(cow, "water");
+  assert(!cow.hasComponent(SEEK), "fed, watered and groomed: nothing left to look for");
+  const other = ranch("cow", 3, "female");
+  care.mark(other, "fed", { fed_tier: 1 });
+  care.mark(other, "water");
+  assert(other.getComponent(SEEK)?.target_blocks.includes(`${NS}:scratching_post`), "not groomed: looks for a post");
+  care.mark(other, "groom");
+  assert(!other.hasComponent(SEEK), "groomed: done");
 });
 
 test("1.2.1: a pack bag goes on at the first use, once, and only on an animal with room for it", () => {
