@@ -6695,7 +6695,7 @@ test("M16 power: a redstone signal on the clutch cuts the line; the lever shows 
   equal(state(clutch, "engaged"), false, "the lever shows it cut");
   equal(POWER.machineSpeed(mill), 0, "cut: the mill stops");
   overworld.redstone.delete("0,64,1");
-  __advance(2); // its lever has just moved: nothing can be read for two ticks
+  __advance(2); // its lever has just moved: it cannot be read in that tick and the next
   POWER.tickClutch(clutch);
   equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
 });
@@ -7949,16 +7949,16 @@ test("1.2.1: the clutch answers a torch, a daylight sensor and a signal through 
   POWER.machineTurning(mill, true);
   for (const from of ["torch", "daylight sensor", "a solid block"]) {
     overworld.redstone.set("0,64,1", { power: 15, from });
-    __advance(POWER_DATA.TURN_TICKS);
+    for (let n = 0; n < POWER_DATA.TURN_TICKS && state(clutch, "engaged"); n++) __advance(1);
     equal(state(clutch, "engaged"), false, `cut by ${from}`);
-    let flickers = 0;
-    for (let n = 0; n < 40; n++) {
-      clutch.setPermutation(clutch.permutation.withState(`${NS}:turn`, n % 4)); // the reading goes blank
-      if (POWER.machineSpeed(mill) > 0) flickers++;
+    // Its lever has just moved: whatever looks at it in the next ticks must not take the blank for no signal.
+    for (let n = 0; n < 8; n++) {
+      if (n % 2) runBlockClock();
+      POWER.invalidate(); // a block of the line placed or broken
+      equal(POWER.machineSpeed(mill), 0, `stays cut by ${from}, ${n} ticks on`);
+      equal(state(clutch, "engaged"), false, `and shows it, ${n} ticks on`);
       __advance(1);
-      if (state(clutch, "engaged")) flickers++;
     }
-    equal(flickers, 0, `stays cut by ${from}`);
     overworld.redstone.delete("0,64,1");
     __advance(POWER_DATA.TURN_TICKS * 2);
     equal(state(clutch, "engaged"), true, `joined again after ${from}`);

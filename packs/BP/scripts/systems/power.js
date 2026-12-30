@@ -111,7 +111,7 @@ const stateOf = (block, name) => {
 /** Whether `block` joins its neighbour on face [dx, dy, dz]. */
 function joins(block, [dx, dy, dz]) {
   const id = shortId(block.typeId);
-  if (id === "clutch" && clutchCut(block)) return false;
+  if (id === "clutch" && (clutchSeen.get(blockKeyOf(block)) ?? clutchCut(block))) return false;
   if (TRANSMISSION[id] !== "axis") return true;
   if (stateOf(block, VERTICAL)) return dy !== 0;
   const facing = stateOf(block, CARDINAL) ?? "north";
@@ -120,8 +120,9 @@ function joins(block, [dx, dy, dz]) {
 
 const clutchCut = (block) => {
   try {
-    // ## Unreadable for two ticks after the block changes a state (`turn` steps every four): the
-    // ## last answer holds until then.
+    // ## Right after the block changes a state (`turn`, `engaged`) the game answers undefined, and 0
+    // ## on the tick after that, whatever the signal: only watchClutches() reads it again and again,
+    // ## and always just before the next step, four ticks later. The last answer holds until then.
     const power = block.getRedstonePower();
     return power === undefined ? clutchSeen.get(blockKeyOf(block)) === true : power > 0;
   } catch {
@@ -499,7 +500,7 @@ function warnTooLong(block) {
 
 /** Moves every turning part near a player one frame on (fast ones every step, slow every other). */
 export function stepTurning() {
-  watchClutches(); // ## first: a step blanks the clutch's reading for two of the four ticks to the next
+  watchClutches(); // ## before the step, never after: see clutchCut
   step++;
   if (!turning.size || !blockFxEnabled()) return;
   const players = world.getAllPlayers();
@@ -614,6 +615,7 @@ function powerBlockGone(dimension, location) {
   const key = keyOf(dimension.id, location);
   output.delete(key);
   turning.delete(key);
+  clutchSeen.delete(key);
   workedLast.delete(key);
   clearWear(dimension, location);
   networkChanged(dimension, location);
@@ -693,8 +695,9 @@ export const POWER_COMPONENTS = {
   treadmill: treadmillComponent,
 };
 
-/** A clutch's signal changed since the last pass: the networks are walked again. */
+/** Clutch key → whether a signal cut it when it was last read. */
 const clutchSeen = new Map();
+/** Reads a clutch's signal; a change since the last reading has the networks walked again. */
 export function tickClutch(block) {
   const key = blockKeyOf(block);
   const cut = clutchCut(block);
@@ -703,6 +706,12 @@ export function tickClutch(block) {
   clutchSeen.set(key, cut);
   setStates(block, { [rid("engaged")]: !cut });
   noteTurning(block);
+}
+
+/** The clock's visit: a clutch it has seen before is left to watchClutches (see clutchCut). */
+function visitClutch(block) {
+  if (clutchSeen.has(blockKeyOf(block))) noteTurning(block);
+  else tickClutch(block);
 }
 
 /** Between passes: a clutch whose signal changed cuts or joins its line at once, as a lever or button should. */
@@ -738,7 +747,7 @@ export function startPower() {
   });
   // Sources first, so the transmission sees this pass's supply.
   for (const id of Object.keys(SOURCES)) defineClockBlock(rid(id), `power_${id}`, tickSource);
-  defineClockBlock(rid("clutch"), "power_clutch", tickClutch);
+  defineClockBlock(rid("clutch"), "power_clutch", visitClutch);
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);

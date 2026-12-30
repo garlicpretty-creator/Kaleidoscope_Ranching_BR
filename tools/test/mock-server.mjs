@@ -460,9 +460,10 @@ export class Block {
   }
   setPermutation(permutation) {
     writable();
-    // ## A redstone consumer reads nothing (undefined) for two ticks after any of its states changes.
+    // ## When a state of a redstone consumer changes, its power reads undefined in that tick and 0 in
+    // ## the next, whatever the signal (checked on 1.26.33).
     if (isConsumer(this.typeId) && permutation.type.id === this.typeId && JSON.stringify(permutation.states) !== JSON.stringify(this.permutation.states)) {
-      this.dimension.blanked.set(this.key, tick + 2);
+      this.dimension.blanked.set(this.key, tick);
     }
     this.dimension.blocks.set(this.key, permutation);
   }
@@ -506,7 +507,8 @@ export class Block {
    * through a solid block: only a block with minecraft:redstone_consumer reads those.
    */
   getRedstonePower() {
-    if ((this.dimension.blanked.get(this.key) ?? 0) > tick) return undefined;
+    const since = tick - (this.dimension.blanked.get(this.key) ?? -Infinity);
+    if (since < 2) return since < 1 ? undefined : 0;
     const signal = this.dimension.redstone.get(this.key) ?? 0;
     if (typeof signal === "number") return signal;
     return isConsumer(this.typeId) ? signal.power : 0;
@@ -533,7 +535,7 @@ class Dimension {
     this.blocks = new Map();
     this.containers = new Map();
     this.redstone = new Map();
-    this.blanked = new Map(); // block key → the tick from which its redstone can be read again
+    this.blanked = new Map(); // block key → the tick in which a state of the block last changed
   }
   /** The highest placed block (not air) in the column, or undefined. */
   getTopmostBlock({ x, z }) {
