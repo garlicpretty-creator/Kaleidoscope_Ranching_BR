@@ -12,6 +12,7 @@
 // ## does not cover yet: add them to CHARS when a new name needs them.
 
 export const TERMS = [
+  ["廚房的油脂", "厨房的食用油"], // Cookery's own item; Ranching's 油脂 is tallow
   ["奶油", "黄油"],
   ["鮮奶油", "淡奶油"],
   ["奶油燉菜", "奶油炖菜"],

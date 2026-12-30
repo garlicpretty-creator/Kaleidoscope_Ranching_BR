@@ -155,5 +155,8 @@ M3 的方塊用四個自訂元件：`kaleidoscope_ranching:butcher_rack`、`nest
 | `refuse(player, animal?)` | 拒絕：只有該玩家聽得到的低音，每半秒最多一次；帶動物時動物叫一聲、冒怒氣粒子 |
 | `levelPitch(n, max)` | 裝填量對應的音高（空 0.7、滿 1.3） |
 | `AMBIENT` | 各動物的叫聲（與 `packs/RP/sounds.json` 一致，驗證會比對） |
+| `voice(animal, options)` | 動物用自己的音高叫一聲。要讓動物出聲時用這個，不要直接播 `AMBIENT` |
+| `answer(player, animal)` | 沒有事可做、也沒做錯時，動物輕聲回應；按住不放時和 `refuse` 一樣有間隔 |
+| `topOf(animal, baby?)` | 粒子要高過動物背部時用的 y |
 
 不要用 `setActionBar`、`setTitle`、`sendMessage` 或 `title`/`tellraw` 指令；安裝類的問題（例如沒有廚房）用 `console.warn` 寫進內容記錄。

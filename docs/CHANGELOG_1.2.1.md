@@ -31,7 +31,7 @@
 - 1 乾草捆鍘成 18 飼草（原本 12），和拆成 9 小麥再鍘一樣。
 - 飼槽的配方改成上面 2 根木棍、下面 3 塊木材，不再和船撞在一起。
 - 工作台做飼草改成 2 小麥換 1 份（原本 3 換 2），不再和麵包撞在一起。用鍘草機比較划算。
-- 拴畜樁、擠奶架、多欄擠奶架、風車、剪毛站、踏車改用木材製作，任何木頭都可以，不再限定橡木柵欄。
+- 拴畜樁、擠奶架、多欄擠奶架、風車、剪毛站、踏車的配方把橡木柵欄換成木材，哪種樹的木材都可以。
 - 打掉乾草架會掉出飼草，不再掉乾草捆和小麥（原本可以刷出乾草）。
 - 肥料只對作物有用，不能再拿來催堆肥槽。
 - 移除「原版牛奶桶 → 桶裝鮮奶」配方，它會多出一個空桶。桶裝鮮奶用空桶加 3 瓶奶做。
@@ -83,7 +83,7 @@
 - 睡床到天亮也聽得到公雞啼叫。
 - 當天照料過的動物，再摸一次不會生氣；再刷也不會消耗毛刷。
 - 火雞開屏或鵪鶉沙浴到一半時你走遠了，牠之後還會再做這些動作。
-- 豬要在真的樹旁才拱得出松露，南瓜和西瓜的莖不算。
+- 豬旁邊 4 格內要有原木才拱得出松露，南瓜和西瓜的莖不再算數。
 - 冷的孵化器在區塊未載入時不再倒數。
 - 剪過毛的羊駝被牧鈴叫過後，毛會照常長回。
 - 停止生長的幼崽從運畜籠放出後會繼續長大。
@@ -102,7 +102,7 @@
 - 飼槽和水槽看得出剩多少；鹽磚會越舔越小。
 - 水槽已滿時不會再倒掉整桶水。
 - 草場界樁的範圍還沒全部載入時會晚一點再數草，不會讓動物餓一整天。
-- 肥料可以催熟只差一階段的地獄疙瘩和可可豆，也不會再浪費在仙人掌、甘蔗這類植物上。
+- 肥料可以催熟只差一階段的地獄疙瘩和可可豆，也不會再浪費在仙人掌、甘蔗和已經成熟的甜莓灌木叢上。
 - 打掉氂牛的糞便後，別的動物在同一格留下的糞便不會再變成乾氂牛糞。
 - 乳清倒進飼槽、飼料袋或自動餵食器時，還回玻璃瓶。
 
@@ -115,7 +115,7 @@
 - 鵪鶉和剪過毛的綿羊，頭和身體接起來了；動物吃草時，頭會低到草邊；家禽拍翅膀不再插進身體。
 - 輸料管東西向的接頭不再接反；鍋爐的壓力錶看得到指針；離合器的拉桿和握把接在一起。
 - 修正殺菌槽視窗、風車的帆、機器火焰、小鵝的嘴等薄零件的貼圖錯位。
-- 開啟 Vibrant Visuals 時，白色地毯、掛架上的屠體和牛奶不再像金屬，機器的火焰會發光。
+- 開啟「絢麗視覺」（Vibrant Visuals）時，白色地毯、掛架上的屠體和牛奶不再像金屬，機器的火焰會發光。
 - 鍋爐和煙燻房燒著火時會持續冒煙；沼氣池發酵、沼氣機運轉時持續冒氣；灑水器澆水時看得到水珠。
 - 熟成架上了乳酪再點營火也會冒煙；自動熟成庫煙燻時看得到煙；冰的優格、起司蛋糕和奶酒不再冒熱氣。
 - 自動飲水器和水槽一眼分得出來；水槽改成石塊外觀；田裡的苜蓿重新繪製，成熟時開紫花；放下的陳年乳酪輪改成黑色外皮。
@@ -183,7 +183,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - A Feed Bag of grass feed can fill a Hay Rack.
 - Feeding seeds to chicks and other baby birds helps them grow a little faster.
 - The Pasture Post has a recipe at last: 1 Pasture Seed and 2 planks. It could not be made in survival before.
-- Fresh Milk fills a Bucket of Fresh Milk, wool of any color makes a Brush, and the Chaff Cutter also cuts tall grass and ferns.
+- Fresh Milk fills a Bucket of Fresh Milk, wool of any color makes a Grooming Brush, and the Chaff Cutter also cuts tall grass and ferns.
 - A pig killed with a Cookery kitchen knife drops Oil, as Cookery's guidebook says.
 
 ### Fixed: machines and power
@@ -222,7 +222,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - You hear the roosters even if you sleep through the night.
 - Petting an animal already groomed today no longer makes it angry, and brushing it again does not wear the brush.
 - A turkey or quail you walked away from while it was displaying or dust-bathing does so again later.
-- Pigs dig up truffles only near real trees; pumpkin and melon stems do not count.
+- Pigs dig up truffles only with a log within 4 blocks; pumpkin and melon stems no longer count.
 - A cold incubator no longer counts down while its chunk is unloaded.
 - A shorn alpaca called with the cowbell regrows its fleece.
 - A baby whose growth was paused grows again once let out of an Animal Crate.
@@ -241,7 +241,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - Troughs and water troughs show how much is left, and a salt lick wears down as it is used.
 - A full water trough no longer wastes a water bucket.
 - A Pasture Post whose area is not fully loaded waits to count its grass, instead of leaving the herd unfed all day.
-- Fertilizer finishes nether wart and cocoa one stage from ripe, and is no longer wasted on cactus, sugar cane and similar plants.
+- Fertilizer finishes nether wart and cocoa one stage from ripe, and is no longer wasted on cactus, sugar cane or a ripe sweet berry bush.
 - Manure dropped where a yak's pile was broken no longer turns into dried yak dung.
 - Whey poured into a trough, feed bag or auto feeder gives its glass bottle back.
 
@@ -258,7 +258,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - Boilers and smokehouses keep smoking while their fire burns, a working biogas digester steams and the biogas engine smokes, and the sprinkler visibly sprays water.
 - An aging rack smokes even if the campfire is lit later, an aging cellar shows its smoke, and cold yogurt, cheesecake and milk wine no longer steam.
 - The Auto Waterer no longer looks like a Water Trough, which now looks like stone. Alfalfa in the field is redrawn with purple flowers when ripe, and a placed Vintage Cheese Wheel has a black rind.
-- Look-alike icons redrawn: Fresh Milk, Empanada, Butter Shortbread, Grain Cake, quail egg, ear tag, Pâté Toast, Condensed Milk Toast, turkey egg, Cooked Turkey Breast, Fine Yarn, Gearbox, Shaft, Manure Scraper, Hot Cocoa, Lion's Head Meatballs, Yak Stew, Cheesecake and Smoked Cheese Wheel.
+- Look-alike icons redrawn: Fresh Milk, Empanada, Butter Shortbread, Grain Cake, quail egg, ear tag, Pâté Toast, Condensed Milk Toast, turkey egg, Cooked Turkey Breast, Fine Yarn, Gearbox, Shaft, Manure Scraper, Hot Cocoa, Braised Lion's Head Meatballs, Yak Meat Stew, Cheesecake and Smoked Cheese Wheel.
 - Loading wool, yarn, hides or cheese into a station no longer sounds like scooping water.
 - Animals answer the cowbell, petting and refusals in their own voice, a big herd answers one after another, and footsteps are as quiet as in vanilla.
 - Hatching, curing an animal, bottle feeding, dyeing a sheep or a rug and boosting a ridden pig make a sound. A sheepdog that runs out of time no longer barks as if the herd were in.

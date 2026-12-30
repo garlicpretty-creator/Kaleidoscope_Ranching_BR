@@ -845,6 +845,11 @@ test("audit: fertilizer ripens crops that share a longer state, and is not spent
   equal(use1("minecraft:nether_wart", "age", 3, 3), "3/0", "ripe: none used");
   equal(use1("minecraft:cocoa", "age", 1, 2), "2/1", "cocoa at its middle stage");
   equal(use1("minecraft:wheat", "growth", 6, 7), "7/1", "wheat");
+  // These accept 0-7 but are ripe earlier.
+  for (const [id, ripe] of [["sweet_berry_bush", 3], ["torchflower_crop", 1], ["pitcher_crop", 4]]) {
+    equal(use1(`minecraft:${id}`, "growth", ripe - 1, 7), `${ripe}/1`, `${id}: its last stage`);
+    equal(use1(`minecraft:${id}`, "growth", ripe, 7), `${ripe}/0`, `${id}: ripe, none used`);
+  }
   for (const [id, name, max] of [["cactus", "age", 15], ["reeds", "age", 15], ["fire", "age", 15], ["pink_petals", "growth", 7], ["leaf_litter", "growth", 7]]) {
     equal(use1(`minecraft:${id}`, name, 1, max), "1/0", `${id} is no crop`);
   }
@@ -2418,11 +2423,13 @@ test("1.2.1: an animal groomed today is not cross about another pat, and a secon
   care.mark(cow, "groom"); // a scratching post did it
   const angry = () => overworld.particles.some((p) => p.id === "minecraft:villager_angry");
   player.isSneaking = true;
-  __interact(player, cow);
+  for (let i = 0; i < 20; i++) __interact(player, cow); // one click a tick
   player.isSneaking = false;
-  assert(overworld.sounds.some((s) => s.id === "mob.cow.say"), "it answers");
+  const calls = overworld.sounds.filter((s) => s.id === "mob.cow.say").length;
+  assert(calls >= 1 && calls <= 3, `it answers, but not on every click of a held button: ${calls}`);
   equal(player.sounds.length, 0, "no refusal");
   assert(!angry(), "no angry puff");
+  __advance(20);
   overworld.sounds = [];
   hold(player, `${NS}:brush`);
   __interact(player, cow);

@@ -11,7 +11,7 @@ import { mark, addAffection, isMarkedToday, ensureSettled } from "../care/state.
 import { consumeMainhand, damageMainhand, dropAt } from "../utils/world_util.js";
 import { showAnimal, showRoster } from "../ui/notebook.js";
 import { nextTagNumber, updateRoster, removeFromRoster } from "../ui/roster.js";
-import { cue, refuse, topOf, voice } from "../core/feedback.js";
+import { answer, cue, refuse, topOf, voice } from "../core/feedback.js";
 import { registerEntityInteraction } from "../core/interact.js";
 import { notifyCared } from "../core/husbandry.js";
 
@@ -37,7 +37,7 @@ function pet(player, e) {
     hearts(e);
     notifyCared(e, player, "pet");
     voice(e, { pitch: 1.2, volume: 0.6 });
-  } else voice(e, { volume: 0.4 }); // already groomed today (a scratching post counts): it only answers
+  } else answer(player, e); // already groomed today (a scratching post counts): it only answers
 }
 
 function brush(player, e) {

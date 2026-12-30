@@ -15,6 +15,9 @@ const VANILLA_CROPS = new Set(
   ["wheat", "carrots", "potatoes", "beetroot", "melon_stem", "pumpkin_stem", "nether_wart", "cocoa", "sweet_berry_bush", "torchflower_crop", "pitcher_crop"].map((id) => `minecraft:${id}`)
 );
 
+/** Crops whose `growth` accepts more values than they have stages: the last real one. */
+const RIPE = { "minecraft:sweet_berry_bush": 3, "minecraft:torchflower_crop": 1, "minecraft:pitcher_crop": 4 };
+
 /** Find an integer growth-like state on any crop (vanilla, Cookery, Ranching). */
 function growthState(permutation) {
   const states = permutation.getAllStates();
@@ -37,7 +40,8 @@ function growthState(permutation) {
 function grown(permutation) {
   const g = growthState(permutation);
   if (!g) return null;
-  for (let step = Math.min(CARE.FERTILIZER_STAGES, g.max - g.value); step > 0; step--) {
+  const max = Math.min(g.max, RIPE[permutation.type.id] ?? g.max);
+  for (let step = Math.min(CARE.FERTILIZER_STAGES, max - g.value); step > 0; step--) {
     try {
       return permutation.withState(g.name, g.value + step);
     } catch {}

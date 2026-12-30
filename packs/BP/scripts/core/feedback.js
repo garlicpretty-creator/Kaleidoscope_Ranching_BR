@@ -11,9 +11,17 @@
 
 import { system, world } from "@minecraft/server";
 
-/** Ticks between two refusals heard by one player (one held click is one "no"). */
+/** Ticks between two refusals or answers heard by one player (one held click is one "no"). */
 const HINT_GAP = 10;
-const last = new Map(); // player id → tick of the last refusal
+const last = new Map(); // player id → tick of the last refusal or answer
+
+function tooSoon(player) {
+  const now = system.currentTick;
+  const prev = last.get(player.id);
+  if (prev !== undefined && now - prev >= 0 && now - prev < HINT_GAP) return true;
+  last.set(player.id, now);
+  return false;
+}
 
 /** The ambient sound of each Ranching animal (packs/RP/sounds.json; tools/validate.mjs checks they match). */
 export const AMBIENT = {
@@ -111,16 +119,17 @@ export function grumble(animal) {
   voice(animal, { particle: "minecraft:villager_angry", y: topOf(animal), pitch: 0.8 });
 }
 
+/** Nothing to do, and nothing wrong: the animal only answers, at most every HINT_GAP ticks per player. */
+export function answer(player, animal) {
+  if (player && !tooSoon(player)) voice(animal, { volume: 0.4 });
+}
+
 /**
  * The action was refused: a low note heard only by this player, at most every HINT_GAP ticks.
  * With an animal it also grumbles (its own sound and an angry puff).
  */
 export function refuse(player, animal) {
-  if (!player) return;
-  const now = system.currentTick;
-  const prev = last.get(player.id);
-  if (prev !== undefined && now - prev >= 0 && now - prev < HINT_GAP) return;
-  last.set(player.id, now);
+  if (!player || tooSoon(player)) return;
   try {
     player.playSound("note.bass", { pitch: 0.7, volume: 0.6 });
   } catch {}

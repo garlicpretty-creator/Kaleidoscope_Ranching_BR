@@ -1315,7 +1315,7 @@ export const GUIDE_TEXT = {
   ],
   pig_bristle: [
     ["用毛刷刷豬，有 35% 機率掉落。", "Brushing a pig has a 35% chance to give one."],
-    ["加 1 根木棍做毛刷；3 根加 1 根木棍做機器清潔刷。", "With a stick it makes a Brush; three and a stick make a Machine Brush."],
+    ["加 1 根木棍做毛刷；3 根加 1 根木棍做機器清潔刷。", "With a stick it makes a Grooming Brush; three and a stick make a Machine Brush."],
   ],
   manure_item: [
     ["動物每天約有一半機率在地上留下一坨糞便；用糞叉清理得到。", "Each animal leaves a pile on the ground about every other day; clear it with a Manure Fork."],
