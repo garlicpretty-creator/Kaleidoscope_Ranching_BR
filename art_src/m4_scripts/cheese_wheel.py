@@ -19,8 +19,8 @@ H = 5  # wheel height in pixels: a body of 4 and a shoulder of 1
 # block id -> (rind, rind dark, rind light, paste, paste dark, hole), how far the rind colours the paste
 WHEELS = {
     "cheese_wheel": (((198, 140, 58), (150, 98, 40), (222, 170, 84), (248, 218, 126), (230, 194, 100), (204, 162, 72)), 0.25),
-    # vintage: a darker, drier rind and a deep amber paste with crystals
-    "vintage_cheese_wheel": (((168, 104, 44), (118, 70, 30), (196, 134, 66), (236, 186, 92), (212, 158, 70), (250, 232, 180)), 0.35),
+    # vintage: a black waxed rind, as on its icon and slices, and a deep amber paste with crystals
+    "vintage_cheese_wheel": (((62, 58, 60), (40, 38, 42), (92, 88, 88), (236, 186, 92), (212, 158, 70), (250, 232, 180)), 0.35),
     # smoked: a brown smoke-stained rind over an ordinary paste, the smoke reaching into it
     "smoked_cheese_wheel": (((122, 78, 44), (82, 50, 28), (154, 104, 62), (240, 206, 128), (220, 182, 104), (190, 148, 80)), 0.6),
 }

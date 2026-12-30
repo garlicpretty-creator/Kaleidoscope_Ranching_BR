@@ -178,9 +178,15 @@ def tooth(f, i, j, w, h, fi):
 
 
 def hub(f, i, j, w, h, fi):
-    if f in ("north", "south", "east", "west") and (i + j) % 2 == 0:
-        return STEEL_LT
-    return STEEL
+    """A turned steel axle: lit along the top, dark below, one groove round the middle; its end is
+    a rim round a dark socket."""
+    if w == h and w >= 4:
+        return STEEL_DK if 0 < i < w - 1 and 0 < j < h - 1 else STEEL_LT if j == 0 else STEEL
+    if f in ("top", "bottom"):
+        return STEEL_LT if f == "top" else STEEL_DK
+    if j == h - 1 or (w > 2 and i == w // 2):
+        return STEEL_DK
+    return STEEL_LT if j == 0 else STEEL
 
 
 def rim(f, i, j, w, h, fi):
@@ -272,12 +278,12 @@ def chimney(f, i, j, w, h, fi):
 
 
 def dial(f, i, j, w, h, fi):
-    """The pressure gauge: a brass rim, a cream face with a red mark near the top end."""
+    """The pressure gauge: a brass rim, a cream face, a red mark at the full end (the right)."""
     if f == "north":
+        if (i, j) == (w - 1, h // 2):
+            return (200, 40, 36)
         if i in (0, w - 1) or j in (0, h - 1):
             return BRASS
-        if (i, j) == (w - 2, 1):
-            return (200, 40, 36)
         return (240, 232, 210)
     return BRASS_DK
 
@@ -367,9 +373,9 @@ CLUTCH = [
         ("hub", [5, 6, -2], [3, 4, 4]),
     ]),
     *frames("c", "housing", [0, 8, 0], "z", 22.5, [("collar", [-3.5, 4.5, -4], [7, 7, 8])]),
-    ("lever_on", "housing", [0, 11, 0], [("lever", [-0.5, 11, -0.5], [1, 5, 1], rot("x", -22.5, [0, 11, 0])),
+    ("lever_on", "housing", [0, 11, 0], [("lever", [-0.5, 11, -0.5], [1, 5, 1], rot("x", 22.5, [0, 11, 0])),
                                          ("knob_on", [-1, 15.5, -2.5], [2, 2, 2])]),
-    ("lever_off", "housing", [0, 11, 0], [("lever", [-0.5, 11, -0.5], [1, 5, 1], rot("x", 22.5, [0, 11, 0])),
+    ("lever_off", "housing", [0, 11, 0], [("lever", [-0.5, 11, -0.5], [1, 5, 1], rot("x", -22.5, [0, 11, 0])),
                                           ("knob_off", [-1, 15.5, 0.5], [2, 2, 2])]),
 ]
 
@@ -422,8 +428,9 @@ STEAM_BOILER = [
         ("hub", [6, 7, -1], [2, 2, 2]),
     ]),
     ("fire", "boiler", [0, 0, 0], [("flame", [-3, 1, -7.25], [6, 3, 0.25])]),
-    *[(f"gauge_{n}", "boiler", [-2.5, 11.5, -6.6],
-       [("needle", [-3, 11, -6.75], [1, 0.25, 0.25], rot("z", -45 * n, [-2.5, 11.5, -6.6]))])
+    # The needle starts at the middle of the dial and sweeps from the viewer's left (-x) over the top.
+    *[(f"gauge_{n}", "boiler", [-2.5, 11.5, -6.65],
+       [("needle", [-3.9, 11.35, -6.8], [1.4, 0.3, 0.3], rot("z", 45 * n, [-2.5, 11.5, -6.65]))])
       for n in range(5)],
     # Round like the belt pulley's wheel.
     *frames("f", "boiler", [8, 8, 0], "x", 11.25, [

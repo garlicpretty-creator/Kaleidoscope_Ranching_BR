@@ -551,6 +551,23 @@ test("M2: a salt lick wears away after seven days of use", () => {
   equal(lick.typeId, "minecraft:air", "salt lick gone");
 });
 
+test("1.2.1: troughs, water troughs and salt licks show how much is left in them", () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../packs/${path}`, import.meta.url), "utf8"));
+  /** The bone of `kind` (feed_, water_, lick_) shown in these states, and the height of its top. */
+  const look = (id, model, kind, states = {}) => {
+    const rules = read(`BP/blocks/${id}.json`)["minecraft:block"].components["minecraft:geometry"].bone_visibility;
+    const bones = read(`RP/models/blocks/${NS}.${model}.geo.json`)["minecraft:geometry"][0].bones.filter((b) => b.name.startsWith(kind));
+    const named = Object.fromEntries(Object.entries(states).map(([k, v]) => [`${NS}:${k}`, v]));
+    const shown = bones.filter((b) => (b.name in rules ? eggMolang(rules[b.name])(named) : true));
+    return shown.map((b) => Math.max(...b.cubes.map((c) => c.origin[1] + c.size[1]))).join();
+  };
+  const row = (n, of) => Array.from({ length: n }, (_, i) => of(i)).join(" ");
+  equal(row(16, (fill) => look("trough", "trough", "feed_", { fill })), ` ${"3 ".repeat(5)}${"4 ".repeat(5)}${"5.5 ".repeat(5)}`.trimEnd(), "feed for fill 0-15");
+  equal(row(4, (water) => look("water_trough", "water_trough", "water_", { water })), " 3 4 5.5", "water 0-3");
+  equal(look("auto_waterer", "water_trough", "water_"), "5.5", "the auto waterer is always full");
+  equal(row(7, (bites) => look("salt_lick", "salt_lick", "lick_", { bites })), "6 6 6 5 5 3 3", "the lick shrinks before it is gone");
+});
+
 test("M2: a chicken does not eat hay feed", () => {
   clearWorld();
   const trough = place("trough", at(0), { fill: 5, kind: 1 });
@@ -6733,6 +6750,19 @@ test("1.2.1: a lever or button on the clutch is answered within half a second, b
   assert(turns(shaft) && turns(mill), "both go on");
 });
 
+test("1.2.1: the clutch's knob sits at the end of its lever, in both positions", () => {
+  const { bones } = JSON.parse(readFileSync(new URL(`../../packs/RP/models/blocks/${NS}.clutch.geo.json`, import.meta.url), "utf8"))["minecraft:geometry"][0];
+  for (const name of ["lever_on", "lever_off"]) {
+    const [stick, knob] = bones.find((b) => b.name === name).cubes;
+    // Bedrock turns x the other way round: a positive angle leans the top toward -z.
+    const lean = (stick.rotation[0] * Math.PI) / 180;
+    const tip = { y: stick.pivot[1] + stick.size[1] * Math.cos(lean), z: -stick.size[1] * Math.sin(lean) };
+    for (const [axis, i] of [["y", 1], ["z", 2]]) {
+      assert(tip[axis] >= knob.origin[i] - 0.1 && tip[axis] <= knob.origin[i] + knob.size[i] + 0.1, `${name}: the tip at ${axis} ${tip[axis].toFixed(2)} is in the knob`);
+    }
+  }
+});
+
 test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drops the belt", () => {
   freshPower();
   const player = __newPlayer(at(0));
@@ -6878,6 +6908,19 @@ test("1.2.1: a boiler without water fizzles when fuelled; the fuel still goes in
   __place(overworld, P(1, 64, 0), "minecraft:water");
   equal(POWER.fuelBoiler(boiler, player), 1, "with water");
   equal(overworld.sounds.at(-1).id, "fire.ignite", "it catches");
+});
+
+test("1.2.1: the boiler's needle turns from the left of its dial over the top to the right", () => {
+  const { bones } = JSON.parse(readFileSync(new URL(`../../packs/RP/models/blocks/${NS}.steam_boiler.geo.json`, import.meta.url), "utf8"))["minecraft:geometry"][0];
+  const tips = [0, 1, 2, 3, 4].map((n) => {
+    const { origin, size, pivot, rotation, uv } = bones.find((b) => b.name === `gauge_${n}`).cubes[0];
+    assert(Object.values(uv).every((f) => f.uv_size.every((v) => v !== 0)), "every side of the needle has a texel");
+    equal(origin[0] + size[0], pivot[0], "it starts at the middle of the dial");
+    const turn = (rotation[2] * Math.PI) / 180;
+    return [-Math.cos(turn), Math.sin(turn)].map((v) => Math.sign(Math.round(v * 10))).join();
+  });
+  // Seen from the front (north), the model's +x is on the right.
+  equal(tips.join(" "), "-1,0 -1,1 0,1 1,1 1,0", "left, up left, up, up right, right");
 });
 
 test("1.2.1: a broken boiler gives back what has not burnt, never more fuel than went in", () => {
@@ -7461,6 +7504,16 @@ test("M19 feed plant: auto feeders under a feed pipe take from a store beside th
   equal(state(pipes[0], "pipe_e"), true, "an arm along the line");
   equal(state(pipes[0], "pipe_w"), false, "none toward nothing");
   equal(state(pipes[3], "pipe_e"), true, "an arm to the store");
+});
+
+test("1.2.1: a feed pipe's arms reach toward the blocks their states stand for", () => {
+  const { bones } = JSON.parse(readFileSync(new URL(`../../packs/RP/models/blocks/${NS}.feed_pipe.geo.json`, import.meta.url), "utf8"))["minecraft:geometry"][0];
+  for (const [face, offset] of PIPES.PIPE_FACES) {
+    const { origin, size } = bones.find((b) => b.name === `arm_${face}`).cubes[0];
+    const [x, y, z] = origin.map((v, i) => Math.sign(v + size[i] / 2 - (i === 1 ? 8 : 0)));
+    // A model file's x axis runs west, the world's east.
+    equal([-x, y, z].map((v) => v + 0).join(), [offset.x, offset.y, offset.z].join(), `arm_${face}`);
+  }
 });
 
 test("M19 circle: the manure scraper pushes a line of piles into the container at its end", () => {

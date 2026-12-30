@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PNG } from "./png.mjs";
 import { drawnFor, lowestPoint } from "./posed.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -834,6 +835,45 @@ for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
 for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith(".json"))) {
   if (/\bq(uery)?\.color\b/.test(readFileSync(path, "utf8"))) {
     fail(`${relative(root, path)}: render controllers cannot use query.color; mirror it into an entity property`);
+  }
+}
+
+// ## The feed pipe's arms point the way their states say. In a model file +x is west and +z south;
+// ## the pipe is never turned, so arm_e must lie at -x (systems/feedPipe.js PIPE_FACES).
+{
+  const bones = readJson(join(rp, "models", "blocks", "kaleidoscope_ranching.feed_pipe.geo.json"))["minecraft:geometry"][0].bones;
+  const middle = { x: 0, y: 8, z: 0 };
+  for (const [arm, axis, sign] of [["n", "z", -1], ["s", "z", 1], ["e", "x", -1], ["w", "x", 1], ["u", "y", 1], ["d", "y", -1]]) {
+    const cube = bones.find((b) => b.name === `arm_${arm}`)?.cubes?.[0];
+    const i = "xyz".indexOf(axis);
+    if (!cube || (cube.origin[i] + cube.size[i] / 2 - middle[axis]) * sign <= 0) fail(`feed pipe: arm_${arm} does not reach toward its own side`);
+  }
+}
+
+// ## Every block has its sounds: one missing here is placed, walked on and broken with the game's fallback.
+{
+  const sounds = readJson(join(rp, "blocks.json"));
+  for (const { path, data } of blockFiles) {
+    if (!sounds[data.description.identifier]?.sound) fail(`${relative(root, path)}: no sound in blocks.json (SOUNDS in tools/gen_m3_art.py)`);
+  }
+}
+
+// ## Rugs are wool in every colour: no metal in their materials (tools/gen_pbr.py METAL_ACCENTS).
+{
+  const dir = join(rp, "textures", "blocks", "ranching");
+  for (const name of readdirSync(dir).filter((f) => /^rug(_\w+)?_mers\.png$/.test(f))) {
+    const { rgba } = PNG.read(join(dir, name));
+    if (rgba.some((v, i) => i % 4 === 0 && v > 0)) fail(`${name}: a rug must not be metal`);
+  }
+}
+
+// ## Box UV only on cubes with whole sides: the game rounds a side down before it finds the faces, so
+// ## a thin plate is drawn a pixel off (tools/fix_zfight.py writes per-face UVs for the others).
+for (const path of walk(join(rp, "models")).filter((p) => p.endsWith(".geo.json"))) {
+  for (const { name, cubes = [] } of readJson(path)["minecraft:geometry"][0].bones) {
+    if (cubes.some((c) => Array.isArray(c.uv) && c.size.some((v) => Math.abs(v - Math.round(v)) > 1e-4))) {
+      fail(`${relative(root, path)}: ${name} has a box-UV cube with an uneven side (run tools/fix_zfight.py)`);
+    }
   }
 }
 

@@ -133,7 +133,11 @@ def geo(name, bones):
         }],
     }
 
-def trough_bones(inner_mat, inner_bone):
+# Tops of what lies in a trough: low, half and full (the floor is at 2, the rim at 7).
+TROUGH_TOPS = (3, 4, 5.5)
+
+def trough_bones(inner):
+    """The box, and bones <inner>_1..3 of material <inner> for the three levels."""
     walls = [
         cube([-8, 0, -8], [16, 7, 1]), cube([-8, 0, 7], [16, 7, 1]),
         cube([-8, 0, -7], [1, 7, 14]), cube([7, 0, -7], [1, 7, 14]),
@@ -141,15 +145,19 @@ def trough_bones(inner_mat, inner_bone):
     ]
     return [
         {"name": "frame", "pivot": [0, 0, 0], "cubes": walls},
-        {"name": inner_bone, "parent": "frame", "pivot": [0, 0, 0],
-         "cubes": [cube([-7, 2, -7], [14, 3, 14], mat=inner_mat)]},
+        *[{"name": f"{inner}_{n}", "parent": "frame", "pivot": [0, 0, 0],
+           "cubes": [cube([-7, 2, -7], [14, top - 2, 14], mat=inner)]} for n, top in enumerate(TROUGH_TOPS, 1)],
     ]
 
 GEOMETRY = {
-    "trough": geo("trough", trough_bones("feed", "feed")),
-    "water_trough": geo("water_trough", trough_bones("water", "water")),
-    "salt_lick": geo("salt_lick", [{"name": "lick", "pivot": [0, 0, 0],
-                                     "cubes": [cube([-5, 0, -5], [10, 6, 10])]}]),
+    "trough": geo("trough", trough_bones("feed")),
+    "water_trough": geo("water_trough", trough_bones("water")),
+    # Licked down in three steps by the `bites` state: whole, a corner gone, a low hollowed rest.
+    "salt_lick": geo("salt_lick", [
+        {"name": "lick_1", "pivot": [0, 0, 0], "cubes": [cube([-5, 0, -5], [10, 6, 10])]},
+        {"name": "lick_2", "pivot": [0, 0, 0], "cubes": [
+            cube([-5, 0, -4], [9, 3, 9]), cube([-5, 3, 0], [9, 2, 5]), cube([-5, 3, -4], [5, 2, 4])]},
+        {"name": "lick_3", "pivot": [0, 0, 0], "cubes": [cube([-4, 0, -4], [8, 2, 8]), cube([-4, 2, 0], [5, 1, 4])]}]),
     "manure": geo("manure", [{"name": "pile", "pivot": [0, 0, 0], "cubes": [
         cube([-4, 0, -3], [6, 1, 5]), cube([-3, 1, -2], [4, 1, 3]), cube([2, 0, 1], [3, 1, 3])]}]),
     "cross": geo("cross", [{"name": "cross", "pivot": [0, 0, 0], "cubes": [
@@ -213,7 +221,9 @@ def block_defs():
         states={**state("fill", 0, 15), **state("kind", 0, 7)},
         components={
             "minecraft:geometry": {"identifier": f"geometry.{NS}.trough",
-                                   "bone_visibility": {"feed": f"{q('fill')} > 0"}},
+                                   "bone_visibility": {"feed_1": f"{q('fill')} > 0 && {q('fill')} <= 5",
+                                                       "feed_2": f"{q('fill')} > 5 && {q('fill')} <= 10",
+                                                       "feed_3": f"{q('fill')} > 10"}},
             "minecraft:material_instances": mats("kr_trough", feed=FEED_TEX[1]),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
@@ -228,7 +238,7 @@ def block_defs():
         states=state("water", 0, 3),
         components={
             "minecraft:geometry": {"identifier": f"geometry.{NS}.water_trough",
-                                   "bone_visibility": {"water": f"{q('water')} > 0"}},
+                                   "bone_visibility": {f"water_{n}": f"{q('water')} == {n}" for n in (1, 2, 3)}},
             "minecraft:material_instances": mats("kr_water_trough", water="kr_water"),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5},
@@ -238,7 +248,9 @@ def block_defs():
     )
     B["auto_waterer"] = dict(
         components={
-            "minecraft:geometry": {"identifier": f"geometry.{NS}.water_trough"},
+            # The same model, always full.
+            "minecraft:geometry": {"identifier": f"geometry.{NS}.water_trough",
+                                   "bone_visibility": {"water_1": False, "water_2": False}},
             "minecraft:material_instances": mats("kr_auto_waterer", water="kr_water"),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5},
@@ -291,7 +303,10 @@ def block_defs():
     B["salt_lick"] = dict(
         states=state("bites", 0, 6),
         components={
-            "minecraft:geometry": f"geometry.{NS}.salt_lick",
+            "minecraft:geometry": {"identifier": f"geometry.{NS}.salt_lick",
+                                   "bone_visibility": {"lick_1": f"{q('bites')} <= 2",
+                                                       "lick_2": f"{q('bites')} > 2 && {q('bites')} <= 4",
+                                                       "lick_3": f"{q('bites')} > 4"}},
             "minecraft:material_instances": mats("kr_salt_lick"),
             "minecraft:collision_box": lick, "minecraft:selection_box": lick,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
@@ -499,7 +514,10 @@ PAL = {
 rnd = random.Random(7)
 
 def noise(base, var=10):
-    return tuple(max(0, min(255, c + rnd.randint(-var, var))) for c in base)
+    shift = [rnd.randint(-var, var) for _ in base]
+    if max(base) - min(base) <= 12:  # greys: lighter or darker, not coloured specks
+        shift = [shift[0]] * 3
+    return tuple(max(0, min(255, c + s)) for c, s in zip(base, shift))
 
 def tex_planks():
     im = Image.new("RGBA", (16, 16))
@@ -518,6 +536,34 @@ def tex_fill(base, var=12, border=None):
             c = noise(base, var)
             if border and (x in (0, 15) or y in (0, 15)): c = border
             im.putpixel((x, y), c + (255,))
+    return im
+
+# The water trough's stones: middle (x, y) and shade. The sides show rows 9-15, the rim the edges.
+STONES = [(2, 0.5, 6), (7.5, 1.5, -8), (12.5, 0, 0), (4, 6, -4), (10, 5.5, 8), (15, 6, -8), (1.5, 11, 2),
+          (7, 11.5, -10), (12.5, 10.5, 6)]
+
+def tex_cobble():
+    """Rounded grey stones in darker joints, each lit at its top left. Repeats in both directions."""
+    def gap(a, b):
+        return min(abs(a - b), 16 - abs(a - b))
+
+    def stone(x, y):
+        far = sorted((((gap(x % 16, sx) ** 2 + 1.4 * gap(y % 16, sy) ** 2) ** 0.5, n) for n, (sx, sy, _) in enumerate(STONES)))
+        return far[0][1] if far[1][0] - far[0][0] > 0.6 else None  # a joint lies halfway between two stones
+
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            n = stone(x, y)
+            if n is None:
+                c = 96
+            else:
+                c = 133 + STONES[n][2]
+                if stone(x, y - 1) != n:
+                    c += 16
+                elif stone(x, y + 1) != n:
+                    c -= 14
+            im.putpixel((x, y), (c, c, c + 2, 255))
     return im
 
 def tex_auto_waterer():
@@ -566,17 +612,37 @@ def sprite(rows, colors):
     return im
 
 def crop(stage):
+    """Four alfalfa plants: bent stems, leaves on alternate sides, darker at the foot; the grown ones
+    carry a purple flower head, as on the item's icon."""
+    r = random.Random(40 + stage)  # its own, so the other textures do not depend on this one
+    dark, light = (52, 108, 44), (104, 172, 66)
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+    def put(x, y, c, var=6):
+        if 0 <= x < 16 and 0 <= y < 16:
+            v = r.randint(-var, var)
+            im.putpixel((x, y), tuple(max(0, min(255, k + v)) for k in c) + (255,))
+
     h = [4, 7, 11, 14][stage]
-    for stem in (3, 6, 9, 12):
-        top = 16 - h + rnd.randint(0, 2)
-        for y in range(top, 16):
-            im.putpixel((stem, y), noise((70, 140, 50), 10) + (255,))
-            if y % 3 == 0 and stem + 1 < 16:
-                im.putpixel((stem + 1, y), noise((95, 170, 60), 10) + (255,))
+    for n, (foot, bend, short) in enumerate(((2, -1, 1), (5, 1, 0), (10, -1, 2), (13, 1, 0))):
+        top = 16 - h + (short if stage else short // 2)
+        middle = (top + 16) // 2
+        for y in range(15, top - 1, -1):
+            t = (15 - y) / max(1, 15 - top)
+            x = foot if y > middle else foot + bend
+            green = tuple(int(a + (b - a) * t) for a, b in zip(dark, light))
+            put(x, y, green)
+            if y < 15 and (y + n) % 2 == 0:  # a leaf, left and right in turn, longer low down
+                side = 1 if ((y + n) // 2) % 2 else -1
+                leaf = tuple(min(255, k + 14) for k in green)
+                put(x + side, y, leaf)
+                if stage >= 2 and t < 0.7:
+                    put(x + 2 * side, y - 1, leaf)
         if stage == 3:
-            for dx, dy in [(0, 0), (1, 0), (0, 1)]:
-                im.putpixel((min(15, stem + dx), top + dy), (150, 110, 200, 255))
+            left = foot + bend
+            for dx, dy, c in ((0, 0, (196, 160, 236)), (1, 0, (150, 104, 204)), (0, 1, (158, 112, 212)),
+                              (1, 1, (128, 82, 182)), (0, 2, (134, 88, 188)), (1, 2, (108, 66, 158))):
+                put(left + dx, top - 1 + dy, c, 0)
     return im
 
 def blocks_textures():
@@ -586,7 +652,8 @@ def blocks_textures():
     for k, c in {"grass": (196, 178, 92), "grain": (214, 184, 112), "veg": (200, 120, 60),
                  "mixed": (170, 150, 90), "concentrate": (150, 110, 70)}.items():
         T[f"kr_feed_{k}"] = tex_speckle(c, [(120, 160, 60), (230, 210, 140)], 0.2)
-    T["kr_water_trough"] = tex_fill(PAL["stone"][1], 10)
+    tex_fill(PAL["stone"][1], 10)  # the texture before tex_cobble; its draws keep the later ones as they are
+    T["kr_water_trough"] = tex_cobble()
     T["kr_auto_waterer"] = tex_auto_waterer()
     T["kr_water"] = tex_fill((60, 110, 200), 8)
     T["kr_auto_feeder_side"] = tex_fill(PAL["iron"][3], 8, border=(70, 70, 74))

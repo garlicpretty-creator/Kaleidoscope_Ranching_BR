@@ -59,7 +59,10 @@ def copper(f, i, j, w, h, fi):
 
 
 def flange(f, i, j, w, h, fi):
-    return COPPER_DK if (i + j) % 2 else COPPER
+    """The pipe's node: a copper plate with a dark edge and a rivet in each corner."""
+    if i in (0, w - 1) or j in (0, h - 1):
+        return COPPER_DK
+    return COPPER_LT if i in (1, w - 2) and j in (1, h - 2) else COPPER
 
 
 def blade(f, i, j, w, h, fi):
@@ -85,7 +88,10 @@ def dome(f, i, j, w, h, fi):
 
 
 def hatch(f, i, j, w, h, fi):
-    return STEEL_DK if (i + j) % 2 else STEEL
+    """A steel cover with vent slits across it."""
+    if f in ("top", "bottom"):
+        return STEEL
+    return STEEL_DK if j % 2 and 0 < i < w - 1 else STEEL
 
 
 def engine(f, i, j, w, h, fi):
@@ -145,13 +151,14 @@ PELLET_MILL = [
 ]
 
 # --- 輸料管 feed pipe: a copper node, an arm toward each thing it joins ----------------------
+# In a model file +x is west, so the east arm lies at -x.
 
 FEED_PIPE = [
     ("pipe", None, [0, 0, 0], [("flange", [-3, 5, -3], [6, 6, 6])]),
     ("arm_n", "pipe", [0, 0, 0], [("copper", [-2, 6, -8], [4, 4, 5])]),
     ("arm_s", "pipe", [0, 0, 0], [("copper", [-2, 6, 3], [4, 4, 5])]),
-    ("arm_e", "pipe", [0, 0, 0], [("copper", [3, 6, -2], [5, 4, 4])]),
-    ("arm_w", "pipe", [0, 0, 0], [("copper", [-8, 6, -2], [5, 4, 4])]),
+    ("arm_e", "pipe", [0, 0, 0], [("copper", [-8, 6, -2], [5, 4, 4])]),
+    ("arm_w", "pipe", [0, 0, 0], [("copper", [3, 6, -2], [5, 4, 4])]),
     ("arm_u", "pipe", [0, 0, 0], [("copper", [-2, 11, -2], [4, 5, 4])]),
     ("arm_d", "pipe", [0, 0, 0], [("copper", [-2, 0, -2], [4, 5, 4])]),
 ]

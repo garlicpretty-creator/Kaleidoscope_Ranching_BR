@@ -94,7 +94,7 @@ const PLACED_SHAPES = {
   cocoa_mug: both(-4, 0, -4, 9, 9, 8),
 };
 const PLACED_COLORS = {
-  cheese_wheel: "#e2b45a", vintage_cheese_wheel: "#c98a3c", smoked_cheese_wheel: "#8a5a32",
+  cheese_wheel: "#e2b45a", vintage_cheese_wheel: "#3e3a3c", smoked_cheese_wheel: "#8a5a32",
   placed_pizza: "#d86a3c", placed_roast_turkey: "#c47838", placed_fondue: "#ac382c", placed_old_duck_soup: "#965c3e", placed_claypot_rice: "#965c3e",
   placed_milk_wine: "#c8a068", placed_yak_milk_wine: "#705038", placed_cream_cocoa: "#683c26", placed_yogurt_berry_drink: "#e27896",
   placed_yogurt: "#849cb6", placed_milk_tea: "#8c402c", placed_milk_skin_tea: "#f4f4ee",
