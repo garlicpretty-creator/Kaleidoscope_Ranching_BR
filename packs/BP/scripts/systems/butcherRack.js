@@ -402,7 +402,7 @@ export const butcherRackComponent = {
   },
 
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    if (!player || block.typeId !== RACK) return; // ## gone in the same tick
     if (cutting.has(rackKey(block))) return; // being cut through: the strokes are under way
     const item = mainHand(player)?.getItem();
     const data = getBlockData(block);

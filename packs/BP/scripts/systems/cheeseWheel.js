@@ -33,10 +33,10 @@ export function leftovers(cut, blockId = AGED) {
 
 export const cheeseWheelComponent = {
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    if (!player || !WHEELS[block.typeId]) return; // ## the last slice went in the same tick
     if (!isBlade(mainHand(player)?.getItem())) return refuse(player); // needs a blade
     const cut = cutOf(block.permutation) + 1;
-    give(player, (WHEELS[block.typeId] ?? WHEELS[AGED]).slice, 1);
+    give(player, WHEELS[block.typeId].slice, 1);
     damageMainHand(player, 1);
     block.dimension.playSound("dig.cloth", block.location);
     if (cut >= SLICES) takeAway(block);

@@ -23,6 +23,7 @@ import { containerOf, putInto } from "../core/containers.js";
 import { blockFxEnabled } from "../core/blockFrames.js";
 import { cue, refuse, seenBy } from "../core/feedback.js";
 import { rid } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { consumeMainHand, dropItems, give, isCreative, mainHand } from "../core/inventory.js";
 import { today } from "../core/time.js";
 import { BIOGAS, MANURE_SCRAPER, PASS_TICKS, SPRINKLER } from "../data/machines.js";
@@ -303,7 +304,7 @@ export const sprinklerComponent = powerBlockEvents();
 export const engineComponent = powerBlockEvents();
 export const digesterComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => useDigester(block, player));
+    if (player) nextTick(block, player, useDigester);
   },
   onPlayerBreak(event) {
     spillDigester(dimensionOf(event), event.block.location, brokenType(event));
