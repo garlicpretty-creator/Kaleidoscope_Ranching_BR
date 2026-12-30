@@ -128,7 +128,9 @@ function waterAnimals(block, auto) {
   if (animals.length === 0) return;
   const day = today();
   const level = auto ? 1 : getState(block, "water");
-  if (level <= 0) return;
+  // ## A level serves the whole herd for its day, so the last one still counts for those whose turn
+  // ## comes in a later pass (animalsNear).
+  if (level <= 0 && blockGet(block, "used_day") !== day) return;
   if (auto && !touchesWaterSource(block)) return;
   // 1.1 動物動作: animals at the trough are seen drinking.
   playAtBlock(block, animals, "drink", (e) => Boolean(SPECIES[e.typeId]));

@@ -747,6 +747,17 @@ for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json")))
     }
   }
 }
+// ## Vanilla items in recipes exist (tools/vanilla_items.json, from @minecraft/vanilla-data). A wrong id
+// ## makes the whole recipe uncraftable: 1.2.0 asked for "minecraft:bricks", which is Java's name.
+{
+  const vanilla = new Set(JSON.parse(readFileSync(join(root, "tools", "vanilla_items.json"), "utf8")));
+  for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json"))) {
+    for (const [, id] of readFileSync(path, "utf8").matchAll(/"(?:item|input|output|reagent)":\s*"minecraft:([a-z0-9_.]+)/g)) {
+      if (!vanilla.has(id)) fail(`${relative(root, path)}: minecraft:${id} is not a vanilla item`);
+    }
+  }
+}
+
 // Two shapeless crafting-table recipes with the same ingredients clash: the game logs "has the same
 // ingredients as … Adding duplicate crafting_table recipe" (seen with the horn cup and horn bone meal).
 {

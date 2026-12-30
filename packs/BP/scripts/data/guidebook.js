@@ -324,7 +324,7 @@ export const GUIDE_TEXT = {
 
   // --- Facilities: husbandry ---------------------------------------------------------------
   trough: [
-    ["手持飼料點它放進 1 份，蹲下點放入整疊，也可以拿飼料袋倒。最多 15 份，一次只能放一類飼料。打掉時，裡面的飼料會掉出來。", "Use it holding feed to add one, sneak to add the stack, or pour from a Feed Bag. It holds 15 units of one kind of feed at a time. Broken, it drops the feed in it."],
+    ["手持飼料點它放進 1 份，蹲下點放入整疊，也可以拿飼料袋倒。最多 15 份，一次只能放一類飼料。打掉時掉出等量的同類飼料，例如蔬菜類掉廚餘，混合飼料多半掉顆粒。", "Use it holding feed to add one, sneak to add the stack, or pour from a Feed Bag. It holds 15 units of one kind of feed at a time. Broken, it drops as much feed of that class: food scraps for vegetables, mostly pellets for mixed feed."],
     ["乾草類：小麥、乾草捆、飼草、苜蓿。穀粒類：小麥、甜菜、南瓜、西瓜、火炬花的種子。蔬菜類：胡蘿蔔、馬鈴薯、甜菜根、蘋果、廚餘、生內臟。小麥算乾草類，雞、鴨、鵝、鵪鶉不吃。", "Grass feed: wheat, hay bales, forage and alfalfa. Grain feed: wheat, beetroot, pumpkin, melon and torchflower seeds. Vegetable feed: carrots, potatoes, beetroot, apples, food scraps and raw offal. Wheat is grass feed: chickens, ducks, geese and quail do not eat it."],
     ["8 格內的樂牧動物每天各吃 1 份，只吃自己吃的種類；混合飼料和精飼料大家都吃。", "Ranching animals within 8 blocks eat one unit a day each, of a kind they eat; everyone eats mixed feed and concentrate."],
     ["動物當天吃到飼料、喝到水、被照料、畜欄乾淨，隔天好感度 +1 心。連續 2 天沒吃到會 −1 心。", "An animal fed, watered, cared for and in a clean pen gains a heart the next day. Two days without feed costs a heart."],
@@ -1520,20 +1520,21 @@ function placedLine(placed) {
  */
 function keeperLines(animal) {
   const blanket = GEAR.find((gear) => gear.id === "blanket").animals.includes(animal.id);
+  const chill = ["；露天又靠近雪或冰會受寒，−4 點。", "; in the open near snow or ice it gets cold: −4."];
   const cold =
     animal.id === "yak" || animal.coldHardy
-      ? ["牠不怕冷。", "It never feels the cold."]
+      ? ["；牠不怕冷，不會受寒。", ". It never feels the cold."]
       : blanket
-        ? ["披上動物披毯就不會受寒。", "An Animal Blanket keeps the cold off."]
-        : ["", ""];
+        ? [`${chill[0]}披上動物披毯就不會受寒。`, `${chill[1]} An Animal Blanket keeps the cold off.`]
+        : chill;
   return [
     [
       "好感度：四項需求都滿足的隔天 +1 心，最愛的零食每天 +½ 心，鹽磚範圍內每天 +¼ 心；受傷 −½ 心，連續 2 天沒吃到飼料 −1 心。",
       "Affection: +1 heart the day after all four needs are met, +½ for its favorite treat once a day, +¼ near a salt lick; −½ when hurt, −1 after two days unfed.",
     ],
     [
-      `晚上會睡覺。入睡時頭上 8 格內有遮蔽、4 格內有乾草架或地毯，好感度 +4 點（20 點 = 1 心）；露天又靠近雪或冰會受寒，−4 點。${cold[0]}`,
-      `It sleeps at night. Falling asleep with a roof within 8 blocks and a hay rack or rug within 4: +4 affection points (20 = a heart); in the open near snow or ice it gets cold: −4. ${cold[1]}`.trim(),
+      `晚上會睡覺。入睡時頭上 8 格內有遮蔽、4 格內有乾草架或地毯，好感度 +4 點（20 點 = 1 心）${cold[0]}`,
+      `It sleeps at night. Falling asleep with a roof within 8 blocks and a hay rack or rug within 4: +4 affection points (20 = a heart)${cold[1]}`,
     ],
     [
       "受傷、被牽、10 格內有敵對生物、被推擠、搖牧鈴、吹牧笛、沒戴皮手套擠奶都會吵醒牠；走近、撫摸、用奶瓶餵不會。被拴住的動物不睡覺。",

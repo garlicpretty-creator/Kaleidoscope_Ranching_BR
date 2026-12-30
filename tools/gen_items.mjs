@@ -305,7 +305,7 @@ const RECIPES = [
   shaped("carcass_cutter", ["ISI", "IHI", "III"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, H: { item: rid("carcass_hook_rack") } }, "carcass_cutter"),
   shaped("powered_grinder", ["ISI", " G "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, G: { item: rid("meat_grinder") } }, "powered_grinder"),
   shaped("sausage_filler", ["ISI", "PGP"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, P: { item: "minecraft:piston" }, G: { item: rid("meat_grinder") } }, "sausage_filler"),
-  shaped("smokehouse", ["KCK", "PRP", "BFB"], { K: { item: "minecraft:brick" }, C: { item: "minecraft:campfire" }, P: planks, R: { item: rid("butcher_rack") }, B: { item: "minecraft:bricks" }, F: { item: "minecraft:furnace" } }, "smokehouse"),
+  shaped("smokehouse", ["KCK", "PRP", "BFB"], { K: { item: "minecraft:brick" }, C: { item: "minecraft:campfire" }, P: planks, R: { item: rid("butcher_rack") }, B: { item: "minecraft:brick_block" }, F: { item: "minecraft:furnace" } }, "smokehouse"),
   shaped("egg_conveyor", ["LLL", "ISI"], { L: { item: "minecraft:leather" }, I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") } }, "egg_conveyor", 4),
   shaped("egg_sorter", ["ICI", "ISI"], { I: { item: "minecraft:iron_ingot" }, C: { item: rid("egg_candler") }, S: { item: rid("shaft") } }, "egg_sorter"),
   // 1.2 M19 飼料廠、循環與能源 (systems/biogas.js)
@@ -313,7 +313,7 @@ const RECIPES = [
   shaped("pellet_mill", ["ISI", "IMI", "KKK"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, M: { item: rid("feed_mixer") }, K: { item: "minecraft:smooth_stone" } }, "pellet_mill"),
   shaped("feed_pipe", ["CCC", " H ", "CCC"], { C: { item: "minecraft:copper_ingot" }, H: { item: "minecraft:hopper" } }, "feed_pipe", 8),
   shaped("manure_scraper", ["SFS", "PPP"], { S: { item: rid("shaft") }, F: { item: rid("manure_fork") }, P: { item: "minecraft:iron_ingot" } }, "manure_scraper"),
-  shaped("biogas_digester", ["KBK", "KCK", "KKK"], { K: { item: "minecraft:bricks" }, B: { item: "minecraft:bucket" }, C: { item: rid("compost_bin") } }, "biogas_digester"),
+  shaped("biogas_digester", ["KBK", "KCK", "KKK"], { K: { item: "minecraft:brick_block" }, B: { item: "minecraft:bucket" }, C: { item: rid("compost_bin") } }, "biogas_digester"),
   shaped("biogas_engine", ["ISI", "IFI", "CBC"], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, F: { item: "minecraft:blast_furnace" }, C: { item: "minecraft:copper_ingot" }, B: { item: "minecraft:bucket" } }, "biogas_engine"),
   shaped("sprinkler", [" C ", "CSC", " B "], { C: { item: "minecraft:copper_ingot" }, S: { item: rid("shaft") }, B: { item: "minecraft:bucket" } }, "sprinkler"),
   // 1.2 M20 紡織廠 (systems/textileMill.js)

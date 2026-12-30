@@ -14,7 +14,7 @@
     ],
     "key": {
       "K": {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       "B": {
         "item": "minecraft:bucket"
@@ -29,7 +29,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       {
         "item": "minecraft:bucket"

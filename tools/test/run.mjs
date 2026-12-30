@@ -517,6 +517,17 @@ test("a crowded pen: past 32 animals round a water trough, each gets its turn", 
   equal(watered(), 40, "the rest in the next");
 });
 
+test("a crowded pen: the last level in a water trough serves the whole herd for its day", () => {
+  clearWorld();
+  const trough = place("water_trough", at(0), { water: 1 });
+  const herd = herdOf(40).map((cow, i) => Object.assign(cow, { location: at((i % 8) * 0.5, 1 + Math.floor(i / 8) * 0.5) }));
+  toTimeOfDay(2000);
+  const day = Math.floor(world.getAbsoluteTime() / DAY);
+  for (let pass = 0; pass < 2; pass++) __advance(600);
+  equal(state(trough, "water"), 0, "one level for the day");
+  equal(herd.filter((cow) => cow.getDynamicProperty("kr:water_day") === day).length, 40, "all of them");
+});
+
 test("M2: an unfed animal loses a heart every second day", () => {
   clearWorld();
   const cow = ranch("cow", 1, "female");
@@ -2127,7 +2138,7 @@ test("no text: filling a trough sounds higher the fuller it gets; a full trough 
   refused(player, "the trough holds another feed");
 });
 
-const { feedBagComponent, gatherIntoBag, readBag } = await import("../../packs/BP/scripts/events/feed_bag.js");
+const { bagToTrough, feedBagComponent, gatherIntoBag, readBag } = await import("../../packs/BP/scripts/events/feed_bag.js");
 const bagInHand = (player) => player.inventory.getItem(player.selectedSlotIndex);
 
 test("audit: an empty feed bag takes the feed you carry most of, not the first it meets", () => {
@@ -2270,6 +2281,21 @@ test("audit: no round of trough, hay rack, chaff cutter, crafting table and pell
     assert(back > 0 && back <= worth[item] * 4, `hay rack: ${item} gives back ${back}`);
   }
   player.isSneaking = false;
+  // A feed bag puts pressed feed in by whole pellets: half of one would come back as a whole feed.
+  for (const [, , pellet] of pressed) {
+    clearWorld();
+    const trough = place("trough", at(0), { fill: 0, kind: 0 });
+    player.isSneaking = true;
+    hold(player, pellet, 7);
+    use(troughComponent, trough, player);
+    player.isSneaking = false;
+    equal(state(trough, "fill"), 14, `${pellet}: seven of them`);
+    const bag = new ItemStack(`${NS}:feed_bag`, 1);
+    bag.setDynamicProperty("kr:bag_kind", state(trough, "kind"));
+    bag.setDynamicProperty("kr:bag_units", 2);
+    bagToTrough(player, bag, trough);
+    equal(state(trough, "fill"), 14, `${pellet}: no half pellet`);
+  }
   // Three feeds pressed into two pellets, poured in and broken out, are those two pellets again.
   for (const [, , pellet, made] of pressed) equal(JSON.stringify(throughTrough(player, pellet, made)), JSON.stringify([[pellet, made]]), pellet);
 });
@@ -3616,6 +3642,7 @@ test("M8: the milking rack milks its cow once a day into the container below", (
   assert(!player.actionBar.some((m) => m?.translate?.endsWith("milking_rack.tied")), "tying shows no hint (core/feedback.js)");
   tickMilkingRack(rack);
   equal(hopperItems(below).count("kaleidoscope_ranching:cow_milk"), 1, "one bottle of milk below");
+  assert(cow.hasComponent("minecraft:persistent"), "a cow milked by the rack stays");
   equal(hopperItems(above).count("minecraft:glass_bottle"), 2, "one empty bottle used");
   tickMilkingRack(rack);
   equal(hopperItems(below).count("kaleidoscope_ranching:cow_milk"), 1, "once a day");

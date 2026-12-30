@@ -62,7 +62,7 @@ const PUSH = { north: { x: 0, z: 1 }, south: { x: 0, z: -1 }, east: { x: -1, z: 
 
 // ## The blade passes over floor clutter (grass, carpet, snow layers, torches), not only air.
 const CLUTTER = new Set(["minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer",
-  "minecraft:torch", "minecraft:dead_bush", "minecraft:leaf_litter"]);
+  "minecraft:torch", "minecraft:deadbush", "minecraft:leaf_litter"]);
 const passable = (block) => block.isAir || CLUTTER.has(block.typeId) || block.typeId.endsWith("_carpet");
 
 /** One clock pass of a scraper: how many piles it scraped. */

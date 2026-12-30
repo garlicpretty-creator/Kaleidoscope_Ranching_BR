@@ -12,7 +12,7 @@
 // ## post (systems/hitchingPost.js).
 
 import { system } from "@minecraft/server";
-import { isBaby, isFemale, speciesOf } from "../core/animal.js";
+import { isBaby, isFemale, keep, speciesOf } from "../core/animal.js";
 import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
 import { containerOf, putInto, takeFrom } from "../core/containers.js";
 import { emitRanchEvent } from "../core/events.js";
@@ -70,6 +70,7 @@ export function milkInto(animal, block, above, below) {
   if (!above || !takeFrom(above, ["minecraft:glass_bottle"], 1).length) return undefined;
 
   animal.setDynamicProperty(LAST_MILKED_DAY, day);
+  keep(animal);
   const bottle = milkOf(speciesOf(animal));
   if (!below || putInto(below, bottle, 1)) {
     const { x, y, z } = block.location;

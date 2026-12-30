@@ -11,7 +11,7 @@
 ### 會感覺到的改變
 
 - 熟家禽肉的飽食度依體型調整（原本都是 8）：鵪鶉 4、鴨 6、鵝 7、火雞肉與火雞胸 7。熟水牛肉、氂牛肉、羊駝肉仍是 8。
-- 16 道料理的飽食度提高，不再低於食材分開吃的總和：
+- 16 道料理的飽食度提高，不再低於食材分開吃的總和（奶以生奶計算）：
 
 | 料理 | 原本 | 現在 | 料理 | 原本 | 現在 |
 | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@
 
 ### 修正：機器與動力
 
+- 煙燻房和沼氣池的配方寫錯了磚塊的 ID，在生存模式合不出來；現在可以做了。
 - 每種方塊放超過 512 個時，最早的會無聲停工。現在上限是 4096；真的滿了，新放的方塊會發出低音且不運作，不影響舊的。
 - 動力方塊被炸掉或被指令移除後，不再繼續供電。
 - 活塞不能再推動機器和其他樂牧方塊，避免方塊和存的資料分開。
@@ -78,7 +79,7 @@
 
 - 只靠草場界樁養的畜欄也會檢查清潔，動物可以滿足四項需求。
 - 清掉糞便後，當天就算乾淨，不必等到隔天。
-- 打掉飼槽時，裡面的飼料會掉出來。
+- 打掉飼槽時，會掉出等量的同類飼料（例如蔬菜類掉廚餘，混合飼料多半掉顆粒）。
 - 堆肥槽發酵完看得出來；完成後打掉，掉的是肥料。
 - 孵化器有蛋殼時先拿蛋殼；要空手才會取回還沒孵的蛋，不會再一次全部拿出來。
 - 廚餘桶會還回瓶子、碗和角杯。
@@ -119,7 +120,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 ### Changes you will notice
 
 - Cooked poultry feeds by size (it was 8 for all): quail 4, duck 6, goose 7, turkey and turkey breast 7. Cooked buffalo, yak and alpaca stay at 8.
-- Sixteen dishes feed more, never less than their ingredients eaten one by one:
+- Sixteen dishes feed more, never less than their ingredients eaten one by one (counting raw milk):
 
 | Dish | Was | Now | Dish | Was | Now |
 | --- | --- | --- | --- | --- | --- |
@@ -151,6 +152,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 ### Fixed: machines and power
 
+- The Smokehouse and the Biogas Digester named a brick block that does not exist, so they could not be crafted in survival. Now they can.
 - Past 512 blocks of one kind, the oldest silently stopped working. The limit is now 4096; if it is ever reached, the new block plays a low note and stays idle, and the old ones keep running.
 - Power blocks destroyed by an explosion or a command no longer keep supplying power.
 - Pistons can no longer move machines and other Ranching blocks away from their stored data.
@@ -186,7 +188,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 - A pen fed only by a Pasture Post is checked for manure too, so its animals can meet all four needs.
 - A pen you clear of manure counts as clean the same day, not the next.
-- A broken Feed Trough drops the feed in it.
+- A broken Feed Trough drops as much feed of the same class (food scraps for vegetables, mostly pellets for mixed feed).
 - A finished Compost Bin looks finished, and gives fertilizer when broken.
 - An Incubator gives its eggshells first, and unhatched eggs only to an empty hand, instead of everything at once.
 - The Food Scrap Bin hands back bottles, bowls and horn cups.

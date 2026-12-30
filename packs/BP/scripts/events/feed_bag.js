@@ -32,10 +32,16 @@ function rustle(player, units) {
   } catch {}
 }
 
+const PRESSED = [KIND.MIXED, KIND.CONCENTRATE, KIND.CALCIUM];
+
 /** Pours the bag into a trough; returns false when nothing went in (empty bag, full trough, other feed). */
 export function bagToTrough(player, bag, trough) {
   const { kind, units } = readBag(bag);
-  const accepted = units > 0 ? addToTrough(trough, kind, units) : 0;
+  const room = CARE.TROUGH_CAPACITY - getState(trough, "fill");
+  // ## Pressed feed goes in by whole pellets (two units): half a pellet would come back out of a
+  // ## broken trough as a whole plain feed, which presses into more than it came from.
+  const offer = PRESSED.includes(kind) && room < units ? room - (room % 2) : units;
+  const accepted = offer > 0 ? addToTrough(trough, kind, offer) : 0;
   if (accepted <= 0) {
     refuse(player);
     return false;

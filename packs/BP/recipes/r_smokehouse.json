@@ -26,7 +26,7 @@
         "item": "kaleidoscope_ranching:butcher_rack"
       },
       "B": {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       "F": {
         "item": "minecraft:furnace"
@@ -47,7 +47,7 @@
         "item": "kaleidoscope_ranching:butcher_rack"
       },
       {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       {
         "item": "minecraft:furnace"
