@@ -15,7 +15,7 @@ import { levelPitch, refuse } from "../core/feedback.js";
 export const CAPACITY = 32;
 export const STATE_FILL = rid("fill");
 export const FOOD_WASTE = rid("food_waste");
-
+const BIN = rid("food_waste_bin");
 
 /** Whether an item can go in the bin: anything edible except the scraps themselves. */
 export function isScrapable(item) {
@@ -23,8 +23,19 @@ export function isScrapable(item) {
   return Boolean(item.getComponent("minecraft:food")) || item.hasTag("minecraft:is_food");
 }
 
+// ## Scripts cannot read the food component of a vanilla item (all but the apple have none), only its
+// ## tag: these are the vanilla foods that leave something behind.
+const VANILLA_LEFT = {
+  "minecraft:mushroom_stew": "minecraft:bowl",
+  "minecraft:rabbit_stew": "minecraft:bowl",
+  "minecraft:beetroot_soup": "minecraft:bowl",
+  "minecraft:suspicious_stew": "minecraft:bowl",
+  "minecraft:honey_bottle": "minecraft:glass_bottle",
+};
+
 /** The bowl, bottle or cup left when the food is eaten, if any. */
 function containerLeft(item) {
+  if (VANILLA_LEFT[item.typeId]) return VANILLA_LEFT[item.typeId];
   try {
     return item.getComponent("minecraft:food")?.usingConvertsTo || undefined;
   } catch {
@@ -47,7 +58,7 @@ function store(block, count) {
 
 export const foodWasteBinComponent = {
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    if (!player || block.typeId !== BIN) return; // ## gone in the same tick
     const item = mainHand(player)?.getItem();
     const count = countOf(block);
     if (isScrapable(item)) {
