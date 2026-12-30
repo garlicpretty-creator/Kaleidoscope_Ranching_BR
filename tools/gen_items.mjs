@@ -248,7 +248,9 @@ const RECIPES = [
   shaped("butcher_rack", ["SIS", "P P", "P P"], { S: { item: "minecraft:stick" }, I: { item: "minecraft:iron_ingot" }, P: planks }, "butcher_rack", 1, ANIMALS.map((a) => rid(a.carcass))),
   shaped("animal_crate", ["PBP", "B B", "PBP"], { P: planks, B: { item: "minecraft:iron_bars" } }, "animal_crate"),
   shaped("cowbell", [" L ", "C C", "CCC"], { L: { item: "minecraft:leather" }, C: { item: "minecraft:copper_ingot" } }, "cowbell"),
-  shaped("hitching_post", ["N", "F", "F"], { N: { item: "minecraft:iron_nugget" }, F: { item: "minecraft:oak_fence" } }, "hitching_post"),
+  // Planks of any wood, not fences: fences share no item tag, and a recipe naming one leaves out
+  // players whose biome grows another tree.
+  shaped("hitching_post", ["N", "P", "P"], { N: { item: "minecraft:iron_nugget" }, P: planks }, "hitching_post"),
   shaped("nest_box", ["P P", "PHP"], { P: planks, H: { item: "minecraft:hay_block" } }, "nest_box"),
   shaped("incubator", ["GGG", "P P", "PIP"], { G: { item: "minecraft:glass" }, P: planks, I: { item: "minecraft:iron_ingot" } }, "incubator"),
   shaped("butter_churn", [" S ", "P P", "PPP"], { S: { item: "minecraft:stick" }, P: planks }, "butter_churn"),
@@ -266,7 +268,7 @@ const RECIPES = [
   shaped("meat_grinder", ["III", "SIS", "PPP"], { I: { item: "minecraft:iron_ingot" }, S: { item: "minecraft:stick" }, P: planks }, "meat_grinder"),
   shapeless("sausage_casing", [{ item: rid("cleaned_intestine") }], "sausage_casing", 2),
   // 1.1 蛋奶線與起司線
-  shaped("milking_rack", ["F F", "PBP", "P P"], { F: { item: "minecraft:oak_fence" }, P: planks, B: { item: "minecraft:bucket" } }, "milking_rack"),
+  shaped("milking_rack", ["P P", "PBP", "P P"], { P: planks, B: { item: "minecraft:bucket" } }, "milking_rack"),
   shaped("cream_separator", ["III", " B ", "IPI"], { I: { item: "minecraft:iron_ingot" }, B: { item: "minecraft:bucket" }, P: planks }, "cream_separator"),
   shaped("ice_cream_churn", [" S ", "PIP", "PPP"], { S: { item: "minecraft:stick" }, I: { item: "minecraft:ice" }, P: planks }, "ice_cream_churn"),
   // 1.5 便利企劃 第三階段 (systems/facilities.js). Each grid holds a Ranching item, so none can
@@ -274,7 +276,7 @@ const RECIPES = [
   shaped("scratching_post", ["B", "L"], { B: { item: rid("brush") }, L: { tag: "minecraft:logs" } }, "scratching_post"),
   shaped("nursing_trough", ["PNP", "PPP"], { P: planks, N: { item: rid("nursing_bottle") } }, "nursing_trough"),
   shaped("carcass_hook_rack", ["NNN", "SRS"], { N: { item: "minecraft:iron_nugget" }, S: { item: "minecraft:stick" }, R: { item: rid("butcher_rack") } }, "carcass_hook_rack"),
-  shaped("milking_stall", ["FRF"], { F: { item: "minecraft:oak_fence" }, R: { item: rid("milking_rack") } }, "milking_stall"),
+  shaped("milking_stall", ["PRP"], { P: planks, R: { item: rid("milking_rack") } }, "milking_stall"),
   // 1.2 M16 動力系統 (systems/power.js). The shaft is the part every other power block is built
   // round, so each of them holds one (or the belt), and none can match another pack's recipe.
   shaped("shaft", ["L", "I", "L"], { L: { tag: "minecraft:logs" }, I: { item: "minecraft:iron_nugget" } }, "shaft", 4),
@@ -283,7 +285,7 @@ const RECIPES = [
   shaped("belt_pulley", [" B ", "PSP", "PPP"], { B: { item: rid("drive_belt") }, S: { item: rid("shaft") }, P: planks }, "belt_pulley", 2),
   shaped("clutch", [" R ", "SIS", " C "], { R: { item: "minecraft:lever" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, C: { item: "minecraft:copper_ingot" } }, "clutch"),
   shaped("water_wheel", ["PPP", "PSP", "PPP"], { P: planks, S: { item: rid("shaft") } }, "water_wheel"),
-  shaped("windmill", ["WSW", " T ", "PFP"], { W: { tag: "minecraft:wool" }, S: { item: rid("shaft") }, T: { item: "minecraft:stick" }, P: planks, F: { item: "minecraft:oak_fence" } }, "windmill"),
+  shaped("windmill", ["WSW", " T ", "PPP"], { W: { tag: "minecraft:wool" }, S: { item: rid("shaft") }, T: { item: "minecraft:stick" }, P: planks }, "windmill"),
   shaped("steam_boiler", ["IGI", "ISI", "KFK"], { I: { item: "minecraft:iron_ingot" }, G: { item: rid("pressure_gauge") }, S: { item: rid("shaft") }, K: { item: "minecraft:brick" }, F: { item: "minecraft:furnace" } }, "steam_boiler"),
   // 1.2 M21: the boiler's gauge has a horn case (cattle or billy goat horn).
   shaped("pressure_gauge_cattle", [" C ", "CHC", " G "], { C: { item: "minecraft:copper_ingot" }, H: { item: rid("cattle_horn") }, G: { item: "minecraft:glass_pane" } }, "pressure_gauge"),
@@ -320,9 +322,9 @@ const RECIPES = [
   shaped("powered_spinning_wheel", ["ISI", " W "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, W: { item: rid("spinning_wheel") } }, "powered_spinning_wheel"),
   shaped("powered_loom", ["ISI", " L "], { I: { item: "minecraft:iron_ingot" }, S: { item: rid("shaft") }, L: { item: rid("weaving_loom") } }, "powered_loom"),
   shaped("tanning_vat", ["PSP", "PRP", "PPP"], { P: planks, S: { item: rid("shaft") }, R: { item: rid("tanning_rack") } }, "tanning_vat"),
-  shaped("shearing_station", ["FSF", "IXI", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, X: { item: "minecraft:shears" }, P: planks }, "shearing_station"),
+  shaped("shearing_station", ["PSP", "IXI", "PPP"], { S: { item: rid("shaft") }, I: { item: "minecraft:iron_ingot" }, X: { item: "minecraft:shears" }, P: planks }, "shearing_station"),
   shapeless("milk_crate_open", [{ item: rid("milk_crate") }], "pasteurized_milk", 8),
-  shaped("treadmill", ["F F", "SLS", "PPP"], { F: { item: "minecraft:oak_fence" }, S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
+  shaped("treadmill", ["P P", "SLS", "PPP"], { S: { item: rid("shaft") }, L: { item: "minecraft:lead" }, P: planks }, "treadmill"),
   shapeless("vintage_cheese_slices", [{ item: rid("vintage_cheese_wheel") }], "vintage_cheese_slice", 4),
   shapeless("smoked_cheese_slices", [{ item: rid("smoked_cheese_wheel") }], "smoked_cheese_slice", 4),
   // 1.1 皮革線、絨毛線、布料線、孵化與飼料線
@@ -338,6 +340,7 @@ const RECIPES = [
   shapeless("down_quilt", [{ item: rid("down"), count: 4 }, { item: rid("plush_cloth"), count: 2 }], "down_quilt"),
   shapeless("lasso", [{ item: rid("oiled_leather"), count: 2 }, { item: "minecraft:string" }], "lasso"),
   shapeless("pasture_seed", [{ item: rid("alfalfa_seeds") }, { item: "minecraft:wheat_seeds" }], "pasture_seed", 2),
+  shaped("pasture_post", ["S", "P", "P"], { S: { item: rid("pasture_seed") }, P: planks }, "pasture_post"),
   shapeless("feather_duster", [{ item: "minecraft:feather", count: 3 }, { item: "minecraft:stick" }], "feather_duster"),
   shapeless("felt", [{ item: rid("yarn"), count: 4 }], "felt", 2),
   shapeless("string_from_yarn", [{ item: rid("yarn") }], "minecraft:string"),
@@ -351,9 +354,9 @@ const RECIPES = [
   shaped("horn_decor_goat", ["H", "P"], { H: { item: rid("billy_goat_horn") }, P: planks }, "horn_decor"),
   shaped("pack_bag", ["FLF", "L L", "LLL"], { F: { item: rid("felt") }, L: { item: rid("oiled_leather") } }, "pack_bag"),
   shapeless("horn_cup", [{ item: rid("cattle_horn") }], "horn_cup"),
-  // Milk for the Tavern's barrel: three bottles into a bucket. (No vanilla milk bucket → fresh milk
-  // bucket recipe: Bedrock hands the milk bucket's empty bucket back from the grid, a free bucket.)
-  ...["cow_milk", "goat_milk", "buffalo_milk"].map((milk) =>
+  // Milk for the Tavern's barrel: three bottles into a bucket, raw or from the pasteurizer.
+  // (No vanilla milk bucket → fresh milk bucket recipe: Bedrock hands the milk bucket's empty bucket back from the grid, a free bucket.)
+  ...["cow_milk", "goat_milk", "buffalo_milk", "pasteurized_milk"].map((milk) =>
     shapeless(`fresh_milk_bucket_${milk}`, [{ item: "minecraft:bucket" }, { item: rid(milk), count: 3 }], "fresh_milk_bucket")
   ),
   shapeless("yak_milk_bucket", [{ item: "minecraft:bucket" }, { item: rid("yak_milk"), count: 3 }], "yak_milk_bucket"),

@@ -8,14 +8,11 @@
       "crafting_table"
     ],
     "pattern": [
-      "FSF",
+      "PSP",
       "IXI",
       "PPP"
     ],
     "key": {
-      "F": {
-        "item": "minecraft:oak_fence"
-      },
       "S": {
         "item": "kaleidoscope_ranching:shaft"
       },
@@ -34,9 +31,6 @@
       "count": 1
     },
     "unlock": [
-      {
-        "item": "minecraft:oak_fence"
-      },
       {
         "item": "kaleidoscope_ranching:shaft"
       },

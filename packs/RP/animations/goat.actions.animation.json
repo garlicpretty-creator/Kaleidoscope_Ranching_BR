@@ -75,7 +75,7 @@
     "animation.kaleidoscope_ranching.goat.graze": {
       "loop": true,
       "bones": {
-        "head": {
+        "b_head": {
           "rotation": [
             "62 + math.sin(q.anim_time * 720) * 4",
             0,
@@ -87,7 +87,7 @@
             0
           ]
         },
-        "b_head": {
+        "head": {
           "rotation": [
             "62 + math.sin(q.anim_time * 720) * 4",
             0,
@@ -95,7 +95,7 @@
           ],
           "position": [
             0,
-            -2,
+            -6,
             0
           ]
         }

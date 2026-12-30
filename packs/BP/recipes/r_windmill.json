@@ -10,7 +10,7 @@
     "pattern": [
       "WSW",
       " T ",
-      "PFP"
+      "PPP"
     ],
     "key": {
       "W": {
@@ -24,9 +24,6 @@
       },
       "P": {
         "tag": "minecraft:planks"
-      },
-      "F": {
-        "item": "minecraft:oak_fence"
       }
     },
     "result": {
@@ -36,9 +33,6 @@
     "unlock": [
       {
         "item": "kaleidoscope_ranching:shaft"
-      },
-      {
-        "item": "minecraft:oak_fence"
       },
       {
         "item": "kaleidoscope_ranching:windmill"

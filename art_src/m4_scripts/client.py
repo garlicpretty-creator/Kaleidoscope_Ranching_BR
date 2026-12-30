@@ -12,8 +12,9 @@ RULES = [
     ("f_", f"q.is_baby || !({MALE})"),
     ("a_", "!q.is_baby"),
     ("b_", "q.is_baby"),
-    # 1.1 追加: the alpaca's fleece, gone once it is sheared (systems/vanillaParity.js)
-    ("wool_", "!q.is_sheared"),
+    # 1.1 追加: the adult alpaca's fleece, gone once it is sheared (systems/vanillaParity.js).
+    # The whole condition: hiding a parent (a_torso) does not hide the bones under it.
+    ("wool_", "!q.is_baby && !q.is_sheared"),
 ]
 # The young's own head follows the player only while no action (eating, drinking, grazing,
 # being petted: tools/gen_actions.mjs) moves it, as the adults' look_at_target does.
@@ -95,7 +96,8 @@ def main(sid):
         }}})
     walk = dict(s["walk"])
     if s.get("wings"):
-        flap = "math.sin(q.life_time * 1600) * 40"
+        # outward only (0 to 60 degrees): a wing swung inward vanishes in the torso
+        flap = "(math.sin(q.life_time * 1600) + 1) * 30"
         walk["wing_left"] = ("z", f"-(q.is_on_ground || q.is_in_water ? 0 : {flap})")
         walk["wing_right"] = ("z", f"q.is_on_ground || q.is_in_water ? 0 : {flap}")
     anim = {}

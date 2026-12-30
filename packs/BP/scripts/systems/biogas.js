@@ -20,13 +20,15 @@ import { system } from "@minecraft/server";
 import { clockBlockEvents, defineClockBlock, alsoOnBreak } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, putInto } from "../core/containers.js";
-import { cue, refuse } from "../core/feedback.js";
+import { blockFxEnabled } from "../core/blockFrames.js";
+import { cue, refuse, seenBy } from "../core/feedback.js";
 import { rid } from "../core/ids.js";
 import { consumeMainHand, dropItems, give, isCreative, mainHand } from "../core/inventory.js";
 import { today } from "../core/time.js";
-import { BIOGAS, MANURE_SCRAPER, SPRINKLER } from "../data/machines.js";
+import { BIOGAS, MANURE_SCRAPER, PASS_TICKS, SPRINKLER } from "../data/machines.js";
 import { BIOGAS_ENGINE_GAS, SOURCES } from "../data/power.js";
 import { DRIED_YAK_DUNG, MANURE_BLOCK, MANURE_ITEM } from "../custom_components/manure.js";
+import { addFx } from "./blockFx.js";
 import { hasWater, machineSpeed, machineTurning, powerBlockEvents, registerMachine, registerSourceOutput, workedLastPass } from "./power.js";
 
 const LIT = rid("lit");
@@ -146,7 +148,7 @@ export function tickDigester(block) {
     tank.raw -= digest;
     tank.gas += digest;
     // ## Vapour, not bubbles: the game drops a bubble particle that is not in water.
-    cue(block, undefined, { particle: "minecraft:white_smoke_particle", y: 1 });
+    addFx(block, "vapour", { seconds: PASS_TICKS / 20 });
   }
   while (tank.sludge >= BIOGAS.sludgePerFertilizer) {
     tank.sludge -= BIOGAS.sludgePerFertilizer;
@@ -208,7 +210,7 @@ export function engineOutput(block) {
     break;
   }
   setStates(block, { [LIT]: given > 0 });
-  if (given > 0) cue(block, undefined, { particle: "minecraft:basic_smoke_particle", y: 1.1 });
+  if (given > 0) addFx(block, "exhaust", { seconds: PASS_TICKS / 20, keep: (engine) => engine.permutation.getState(LIT) === true });
   return given;
 }
 
@@ -242,6 +244,32 @@ export function water(block) {
   return { regrown, grown };
 }
 
+const SPRAY_TICKS = 60;
+const SPRAY_EVERY = 5;
+const SPRAY_DROPS = 5;
+
+/** Three seconds of drops falling round the sprinkler, for a player near enough to see them. */
+function spray(block) {
+  if (!blockFxEnabled()) return;
+  const { dimension, typeId } = block;
+  const location = { ...block.location };
+  for (let delay = 1; delay <= SPRAY_TICKS; delay += SPRAY_EVERY) {
+    system.runTimeout(() => {
+      try {
+        if (!seenBy(dimension, location, 16) || dimension.getBlock(location)?.typeId !== typeId) return;
+        for (let n = 0; n < SPRAY_DROPS; n++) {
+          const angle = Math.random() * 2 * Math.PI;
+          const far = 0.5 + Math.random() * 2.5;
+          // ## The particle adds 0.5 and lives only in air: from here it falls onto the crop.
+          dimension.spawnParticle("minecraft:water_splash_particle_manual", {
+            x: location.x + 0.5 + far * Math.cos(angle), y: location.y + 0.7, z: location.z + 0.5 + far * Math.sin(angle),
+          });
+        }
+      } catch {} // unloaded meanwhile
+    }, delay);
+  }
+}
+
 /** One clock pass: the first pass of a day it has power and water, it waters. */
 export function tickSprinkler(block) {
   const working = machineSpeed(block) > 0 && hasWater(block);
@@ -252,7 +280,8 @@ export function tickSprinkler(block) {
     if (data.day !== day) {
       result = water(block);
       setBlockData(block, { ...data, day });
-      cue(block, "random.splash", { particle: "minecraft:water_splash_particle", y: 1.2 });
+      cue(block, "random.splash");
+      spray(block);
     }
   }
   machineTurning(block, working, result !== undefined);

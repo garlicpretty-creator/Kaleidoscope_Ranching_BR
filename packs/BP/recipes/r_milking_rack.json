@@ -8,14 +8,11 @@
       "crafting_table"
     ],
     "pattern": [
-      "F F",
+      "P P",
       "PBP",
       "P P"
     ],
     "key": {
-      "F": {
-        "item": "minecraft:oak_fence"
-      },
       "P": {
         "tag": "minecraft:planks"
       },
@@ -28,9 +25,6 @@
       "count": 1
     },
     "unlock": [
-      {
-        "item": "minecraft:oak_fence"
-      },
       {
         "item": "minecraft:bucket"
       },

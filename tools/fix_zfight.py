@@ -16,6 +16,11 @@ the block's `bone_visibility` evaluated over every block state. A cube that is
 moved is first rewritten with per-face UVs that sample exactly the same pixels
 as its box UV, so the texture does not shift.
 
+Before that, every box-UV cube with a side that is not a whole number gets per-face UVs too. The
+game rounds such a side down to find the faces in the texture, while the painters lay it out as
+max(1, round(side)), so a plate a quarter of a pixel thick was drawn one pixel off (cut window
+frames, see-through corners, half a bill). See box_to_faces.
+
 Runs as part of `npm run generate`; `python3 tools/fix_zfight.py --check` only
 reports and exits non-zero when anything would change.
 """
@@ -114,9 +119,9 @@ def block_rules(identifier):
 # --- Geometry -------------------------------------------------------------------
 
 def box_to_faces(cube):
-    """Per-face UVs equal to the cube's box UV (integer sizes, as all the packs' box-UV cubes have)."""
+    """Per-face UVs equal to the cube's box UV as the painters lay it out (boxuv.faces)."""
     u, v = cube["uv"]
-    w, h, d = (round(s) for s in cube["size"])
+    w, h, d = (max(1, round(s)) for s in cube["size"])
     faces = {
         "north": ([u + d, v + d], [w, h]),
         "east": ([u, v + d], [d, h]),
@@ -130,6 +135,19 @@ def box_to_faces(cube):
         faces["east"], faces["west"] = faces["west"], faces["east"]
         faces = {k: ([uv[0] + size[0], uv[1]], [-size[0], size[1]]) for k, (uv, size) in faces.items()}
     return {k: {"uv": uv, "uv_size": size} for k, (uv, size) in faces.items()}
+
+
+def fractional(cube):
+    return any(abs(s - round(s)) > TOL for s in cube["size"])
+
+
+def unbox(geo):
+    """Rewrites the box-UV cubes whose sides are not all whole; returns how many."""
+    found = [c for b in geo["bones"] for c in b.get("cubes", []) if isinstance(c.get("uv"), list) and fractional(c)]
+    for cube in found:
+        cube["uv"] = box_to_faces(cube)
+        cube.pop("mirror", None)
+    return len(found)
 
 
 def planes(cube):
@@ -235,6 +253,7 @@ def fix_file(path, check):
         rules, envs = block_rules(geo["description"]["identifier"])
     shown = visibility(bones, rules, envs)
 
+    unboxed = unbox(geo)  # first: moving a face changes sizes by EPS
     moved = 0
     for _ in range(4):  # a moved face can rarely meet another; a few passes settle it
         found = conflicts(geo, shown)
@@ -252,21 +271,22 @@ def fix_file(path, check):
             moved += 1
         if check:
             break
-    if moved and not check:
+    if (moved or unboxed) and not check:
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-    return moved
+    return moved, unboxed
 
 
 def main():
     check = "--check" in sys.argv
-    total = 0
+    total = plates = 0
     for path in sorted(RP.glob("models/**/*.geo.json")):
-        moved = fix_file(path, check)
+        moved, unboxed = fix_file(path, check)
+        plates += unboxed
         if moved:
             total += moved
             print(f"fix_zfight: {path.relative_to(ROOT)}: {moved} face(s) {'would move' if check else 'moved'}")
-    print(f"fix_zfight: {total} face(s) {'to fix' if check else 'fixed'}")
-    if check and total:
+    print(f"fix_zfight: {total} face(s) {'to fix' if check else 'fixed'}, {plates} box-UV cube(s) with uneven sides {'to rewrite' if check else 'rewritten'}")
+    if check and (total or plates):
         sys.exit(1)
 
 

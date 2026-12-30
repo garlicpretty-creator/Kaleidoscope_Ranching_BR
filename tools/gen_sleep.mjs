@@ -34,6 +34,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { PNG } from "./png.mjs";
 import { drawnFor, lowestPoint, molang } from "./posed.mjs";
 
+/**
+ * How far (pixels) the head sinks as it turns round to roost, and how far back it goes, for the
+ * poultry whose neck would otherwise stand up or come out through the breast:
+ * [adult [y, z], young [y, z]]; the rest use ROOST_HEAD.
+ */
+const TUCK = { goose: [[-5, 1], [-3, 2]], turkey: [[-3, 2]], quail: [[-1, 2]] };
+const ROOST_HEAD = [[-2.5, 0], [-1.5, 0]];
+
 /** How far (pixels) the lowest corner of a sleep pose stays above the ground. */
 export const GROUND_CLEARANCE = 0.15;
 
@@ -153,7 +161,12 @@ function lie(bones, A, B, anim) {
   anim[headBone(bones, "a")] = { rotation: [headPitch(bones, headBone(bones, "a"), drop.a, 32, 18), 18, 0] };
   const baby = headBone(bones, "b");
   if (baby) anim[baby] = { rotation: [headPitch(bones, baby, drop.b, 28, 18), 18, 0] };
-  for (const tail of ["a_tail", "b_tail"]) if (bones.some((b) => b.name === tail)) anim[tail] = { rotation: [-20, 0, 25] };
+  // A hanging tail lies out behind the rump; swung the other way it would sink into it. An
+  // upright one (the goat's) tips back.
+  for (const tail of bones.filter((b) => /^[ab]_tail$/.test(b.name))) {
+    const hangs = (tail.cubes ?? []).every((c) => c.origin[1] + c.size[1] / 2 < tail.pivot[1]);
+    anim[tail.name] = { rotation: [hangs ? 15 : -20, 0, 25] };
+  }
 }
 
 function side(bones, A, B, anim) {
@@ -166,28 +179,15 @@ function side(bones, A, B, anim) {
   anim[headBone(bones, "a")] = { rotation: [-10, 0, 0] };
 }
 
-function roost(bones, A, B, anim) {
+function roost(bones, A, B, anim, id) {
   // Sitting on the belly: legs folded away, head turned back onto the back.
   anim.body = { position: [0, pick(-(A.torsoBottom - 0.5), -(B.torsoBottom - 0.5)), 0] };
   for (const R of [A, B]) for (const leg of R.legs) anim[leg.name] = { scale: [1, 0.05, 1] };
-  // A long neck (the goose's head bone stands taller than the torso) folds back
-  // along the back; a short one turns round and rests the head on the back. Combs and
-  // wattles are not neck: a rooster's comb must not make him fold like a goose.
-  // The young's own head bone (when it does not hang from the adult's) is judged the same way:
-  // a gosling's long neck folds back too, so it does not sit up looking awake.
-  const isLong = (head) => {
-    const neckBones = bones.filter((b) => (b.parent === head?.name || b.name === head?.name) && !/comb|wattle|knob|lids_/.test(b.name));
-    const top = Math.max(...neckBones.flatMap((b) => (b.cubes ?? []).map((c) => c.origin[1] + c.size[1])));
-    return top - (head?.pivot?.[1] ?? 0) > 6;
-  };
-  const head = bones.find((b) => b.name === headBone(bones, "a"));
-  anim[head.name] = isLong(head) ? { rotation: [-105, 0, 0], position: [0, -1, 0] } : { rotation: [0, 155, 0], position: [0, -2.5, 0] };
-  const baby = headBone(bones, "b");
-  if (baby) {
-    anim[baby] = isLong(bones.find((b) => b.name === baby)) ? { rotation: [-100, 0, 0], position: [0, 0.5, 0] } : { rotation: [0, 155, 0], position: [0, -1.5, 0] };
-  }
-  // A goose's bill knob would stand up out of the back once the head is folded onto it.
-  for (const knob of bones.filter((b) => /knob/.test(b.name))) anim[knob.name] = { scale: [0, 0, 0] };
+  // The head turns round and rests on the back, a long neck drawn down into the breast (the young
+  // too, when their head does not hang from the adult's).
+  [headBone(bones, "a"), headBone(bones, "b")].forEach((head, young) => {
+    if (head) anim[head] = { rotation: [0, 155, 0], position: [0, ...(TUCK[id]?.[young] ?? ROOST_HEAD[young])] };
+  });
   for (const wing of bones.filter((b) => /wing/.test(b.name))) anim[wing.name] = { rotation: [0, 0, 0] };
 }
 
@@ -205,7 +205,7 @@ function curl(bones, A, B, anim) {
     }
   }
   anim[headBone(bones, "a")] = { rotation: [16, 0, 0], position: [0, -0.5, 0] };
-  if (bones.some((b) => b.name === "a_ears")) anim.a_ears = { rotation: [70, 0, 0] };
+  if (bones.some((b) => b.name === "a_ears")) anim.a_ears = { rotation: [-100, 0, 0], position: [0, -0.5, 0] };
   const baby = headBone(bones, "b");
   if (baby) anim[baby] = { rotation: [14, 0, 0] };
 }
@@ -229,7 +229,7 @@ function sleepAnimation(id, bones) {
   const A = rig(bones, "a");
   const B = rig(bones, "b");
   const anim = {};
-  POSES[POSE[id] ?? "lie"](bones, A, B, anim);
+  POSES[POSE[id] ?? "lie"](bones, A, B, anim, id);
   liftOffGround(bones, anim);
   for (const torso of ["a_torso", "b_torso"]) {
     if (bones.some((b) => b.name === torso)) anim[torso] = { ...(anim[torso] ?? {}), scale: [1, BREATH, 1] };

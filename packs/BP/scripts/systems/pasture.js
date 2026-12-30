@@ -15,6 +15,8 @@
 // ## still has grass; it is marked fed, so a second post does not feed it again.
 // ## The count and what was eaten live in the post's block data:
 // ## { day, grass, eaten, trampled, lastGrazedDay, rested, cleanDay }.
+// ## The range spans several chunks. While one of them is not loaded the grass cannot be counted,
+// ## and the post waits for its next pass: saving "no grass" would starve the herd all day.
 
 import { BlockVolume, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
@@ -50,20 +52,22 @@ function volume(block) {
   return new BlockVolume({ x: x - r, y: y - h, z: z - r }, { x: x + r, y: y + h, z: z + r });
 }
 
+/** Where the matching blocks are, or undefined while part of the range is not loaded. */
 function locations(block, filter) {
   try {
     return [...block.dimension.getBlocks(volume(block), filter, false).getBlockLocationIterator()];
   } catch {
-    return [];
+    return undefined;
   }
 }
 
-/** Grass blocks in range, and other add-ons' blocks tagged as pasture grass. */
+/** Grass blocks in range, and other add-ons' blocks tagged as pasture grass; null when they cannot be counted. */
 function grassIn(block) {
   const grass = locations(block, { includeTypes: [GRASS] });
+  if (!grass) return null;
   // ## A tag filter is checked block by block as well: an API that ignores the
   // ## filter would otherwise count every block in range.
-  const tagged = locations(block, { includeTags: [PASTURE_GRASS_TAG] }).filter((at) => {
+  const tagged = (locations(block, { includeTags: [PASTURE_GRASS_TAG] }) ?? []).filter((at) => {
     try {
       const found = block.dimension.getBlock(at);
       return found?.typeId !== GRASS && found?.hasTag?.(PASTURE_GRASS_TAG) === true;
@@ -74,17 +78,19 @@ function grassIn(block) {
   return { grass, total: grass.length + tagged.length };
 }
 
-/** Today's record for the post, counting the grass on the first visit of a day. */
+/** Today's record for the post, counting the grass on the first visit of a day; null when it cannot be counted yet. */
 function dayRecord(block, day) {
   const data = getBlockData(block, {}) ?? {};
   if (data.day === day) return data;
+  const found = grassIn(block);
+  if (!found) return null;
   const rested = typeof data.lastGrazedDay === "number" && day - data.lastGrazedDay > PASTURE.REST_DAYS;
-  return { day, grass: grassIn(block).total, eaten: 0, trampled: data.trampled ?? 0, lastGrazedDay: data.lastGrazedDay, rested };
+  return { day, grass: found.total, eaten: 0, trampled: data.trampled ?? 0, lastGrazedDay: data.lastGrazedDay, rested };
 }
 
 /** Turns `count` grass blocks in range into dirt, picked at random. */
 function trample(block, count) {
-  const grass = grassIn(block).grass;
+  const grass = grassIn(block)?.grass ?? [];
   for (let i = 0; i < count && grass.length; i++) {
     const at = grass.splice(Math.floor(Math.random() * grass.length), 1)[0];
     try {
@@ -121,6 +127,7 @@ export function tickPasture(block, random = Math.random) {
   if (!animals.length) return 0;
   const day = today();
   const data = dayRecord(block, day);
+  if (!data) return 0;
   let left = data.grass - data.eaten;
   let ate = 0;
   let fed = 0;
@@ -166,7 +173,7 @@ function showStatus(player, block) {
   const day = today();
   const data = getBlockData(block, {}) ?? {};
   const counted = data.day === day;
-  const grass = counted ? data.grass : grassIn(block).total;
+  const grass = counted ? data.grass : grassIn(block)?.total ?? "?";
   const eaten = counted ? data.eaten : 0;
   const rested = counted ? data.rested : typeof data.lastGrazedDay === "number" && day - data.lastGrazedDay > PASTURE.REST_DAYS;
   const body = pastureEnabled()

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_fresh_milk_bucket_pasteurized_milk"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "kaleidoscope_ranching:pasteurized_milk",
+        "count": 3
+      }
+    ],
+    "result": {
+      "item": "kaleidoscope_ranching:fresh_milk_bucket",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "kaleidoscope_ranching:pasteurized_milk"
+      },
+      {
+        "item": "kaleidoscope_ranching:fresh_milk_bucket"
+      }
+    ]
+  }
+}

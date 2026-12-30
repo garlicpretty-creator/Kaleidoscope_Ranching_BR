@@ -31,7 +31,7 @@
           "a_tail": "!q.is_baby"
         },
         {
-          "saddle": "q.is_saddled"
+          "saddle": "!q.is_baby && q.is_saddled"
         },
         {
           "a_head": "!q.is_baby"

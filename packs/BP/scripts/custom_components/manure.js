@@ -2,9 +2,10 @@
 //
 // ## A pile a yak leaves remembers the day it was dropped (block data). Left on
 // ## the ground past that day it has dried, and the manure fork collects it as
-// ## dried yak dung (fuel) instead of manure.
+// ## dried yak dung (fuel) instead of manure. A yak pile broken by hand leaves that record
+// ## behind, so any other animal's pile on the same spot clears it.
 
-import { setBlockData } from "../core/blockStore.js";
+import { clearBlockData, setBlockData } from "../core/blockStore.js";
 import { today } from "../core/time.js";
 
 export const MANURE_BLOCK = "kaleidoscope_ranching:manure";
@@ -38,6 +39,7 @@ export function placeManureNear(entity) {
         try {
           dim.setBlockType(loc, MANURE_BLOCK);
           if (entity.typeId === YAK) setBlockData(dim.getBlock(loc), { yak_day: today() });
+          else clearBlockData(dim, loc);
           return true;
         } catch {}
       }

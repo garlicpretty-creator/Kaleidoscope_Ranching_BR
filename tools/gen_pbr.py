@@ -121,8 +121,12 @@ RULES = [
 RULES = [(re.compile(p), m) for p, m in RULES]
 
 # Textures whose neutral greys are iron fittings (hoops, hinges, blades, pans).
-# 1.3: not the silage wrap's tape or the white down of the pillow and quilt, which have no iron.
-METAL_ACCENTS = re.compile(r"^blocks/ranching/(?!(vintage_|smoked_)?cheese_wheel$|placed_pizza$|silage_barrel$|down_pillow$|down_quilt$)")
+# 1.3: not the silage wrap's tape, the white down of the pillow and quilt, the pale rugs or the
+# carcasses on the rack (white feathers and hide), which have no iron. The rack's own iron is in
+# butcher_rack.png.
+METAL_ACCENTS = re.compile(r"^blocks/ranching/(?!(vintage_|smoked_)?cheese_wheel$|placed_pizza$|silage_barrel$|down_pillow$|down_quilt$|rug(_\w+)?$|butcher_rack_\w+$)")
+# Stations that hold white yarn or cloth: their brightest pixels are that, not polished iron.
+PALE_CONTENTS = re.compile(r"^blocks/ranching/(weaving_loom|powered_loom|spinning_wheel|fermenting_jar)$")
 GLASS_TEXTURES = re.compile(r"^blocks/ranching/incubator$")
 PLACED_FOOD = re.compile(r"^blocks/ranching/placed_")
 # Placed drinks: every pixel keeps the texture's base material. There is no iron on them, so pale,
@@ -146,8 +150,13 @@ def near(a, b, tol):
 
 
 # Hand-made models whose bones glow: every pixel of those bones' cubes is emissive. The
-# incubator's `busy` bone is the warming lamp and heater, only shown while it runs.
-GLOW_BONES = {"blocks/ranching/incubator": ("kaleidoscope_ranching.incubator", {"busy"})}
+# incubator's `busy` bone is the warming lamp and heater, only shown while it runs; `fire` is the
+# flame of the machines that burn something, shown while they are lit.
+GLOW_BONES = {"blocks/ranching/incubator": ("kaleidoscope_ranching.incubator", {"busy"}),
+              **{f"blocks/ranching/{b}": (f"kaleidoscope_ranching.{b}", {"fire"}) for b in ("steam_boiler", "smokehouse", "biogas_engine")}}
+
+# Bones that keep the base material: the nursing trough's milk is as pale as its tin.
+PLAIN_BONES = {"blocks/ranching/nursing_trough": ("kaleidoscope_ranching.nursing_trough", {"milk_1", "milk_2", "milk_3"})}
 
 
 # 1.1 蛋的進度: the candled eggs' shells (art_src/m4_scripts/blocks_m3.py) glow all over.
@@ -155,18 +164,29 @@ GLOW_TEXTURES = re.compile(r"^blocks/ranching/(nest_box|incubator)_candled$")
 
 
 def glow_mask(key, size):
-    """Pixels covered by the glowing bones' cubes (box UV: 2*(d+w) wide, d+h tall)."""
+    """Pixels that glow."""
     if GLOW_TEXTURES.search(key):
         return {(x, y) for x in range(size[0]) for y in range(size[1])}
-    if key not in GLOW_BONES:
+    return bone_mask(GLOW_BONES, key, size)
+
+
+def bone_mask(table, key, size):
+    """Pixels covered by the cubes of the bones listed for this texture (box UV: 2*(d+w) wide,
+    d+h tall; or per face)."""
+    if key not in table:
         return set()
-    geo_name, bones = GLOW_BONES[key]
+    geo_name, bones = table[key]
     geo = json.loads((ROOT / "packs" / "RP" / "models" / "blocks" / f"{geo_name}.geo.json").read_text(encoding="utf8"))
     mask = set()
     for bone in geo["minecraft:geometry"][0]["bones"]:
         if bone["name"] not in bones:
             continue
         for cube in bone.get("cubes", []):
+            if isinstance(cube["uv"], dict):  # thin plates (fix_zfight.py unbox)
+                for face in cube["uv"].values():
+                    (u, v), (w, h) = face["uv"], face["uv_size"]
+                    mask.update((x, y) for x in range(min(u, u + w), max(u, u + w)) for y in range(min(v, v + h), max(v, v + h)))
+                continue
             (u, v), (w, h, d) = cube["uv"], [max(1, round(s)) for s in cube["size"]]
             mask.update((x, y) for x in range(u, min(size[0], u + 2 * (d + w))) for y in range(v, min(size[1], v + d + h)))
     return mask
@@ -214,6 +234,8 @@ def classify(key, base, rgb, neighbours):
     if PLACED_FOOD.search(key) and s < 0.3 and v > 0.3 and rgb[0] >= rgb[2] - 3:
         # pale, warm food (radish, rice, egg white) and white ceramic; iron and steel are cool greys
         return "food" if base == "metal" else base
+    if PALE_CONTENTS.search(key) and v > 0.85 and rgb[0] >= rgb[2]:
+        return base
     if METAL_ACCENTS.search(key) and s < 0.09 and 0.42 < v:
         return "metal"
     if base == "metal" and s > 0.25:
@@ -244,6 +266,7 @@ def build(path, key, base):
 
     lum = [[luminance(px[x, y][:3]) for x in range(w)] for y in range(h)]
     glowing = glow_mask(key, (w, h))
+    plain = bone_mask(PLAIN_BONES, key, (w, h))
     pieces = gear_materials(key)
 
     def height(x, y, fallback):
@@ -263,6 +286,8 @@ def build(path, key, base):
             around = [q[:3] for q in (at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)) if q and q[3] >= 16]
             if (x, y) in glowing:
                 material = "glow"
+            elif (x, y) in plain:
+                material = base
             elif (x, y) in pieces:
                 material = pieces[(x, y)]
                 if material == "skin" and fitting(p[:3]):

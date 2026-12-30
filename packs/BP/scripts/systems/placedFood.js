@@ -38,9 +38,10 @@ export function leftovers(eaten, blockId) {
 }
 
 export const placedFoodComponent = {
-  // 1.1 追加 方塊動畫: a dish just set down steams for a while (systems/blockFx.js).
+  // 1.1 追加 方塊動畫: a hot dish just set down steams for a while (systems/blockFx.js).
   onPlace({ block }) {
-    if (EATEN[block.typeId]) addFx(block, "steam", { seconds: STEAM_SECONDS });
+    const food = EATEN[block.typeId];
+    if (food && !food.cold) addFx(block, "steam", { seconds: STEAM_SECONDS });
   },
 
   onPlayerInteract({ block, player }) {

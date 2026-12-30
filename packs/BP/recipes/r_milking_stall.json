@@ -8,11 +8,11 @@
       "crafting_table"
     ],
     "pattern": [
-      "FRF"
+      "PRP"
     ],
     "key": {
-      "F": {
-        "item": "minecraft:oak_fence"
+      "P": {
+        "tag": "minecraft:planks"
       },
       "R": {
         "item": "kaleidoscope_ranching:milking_rack"
@@ -23,9 +23,6 @@
       "count": 1
     },
     "unlock": [
-      {
-        "item": "minecraft:oak_fence"
-      },
       {
         "item": "kaleidoscope_ranching:milking_rack"
       },

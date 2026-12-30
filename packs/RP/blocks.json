@@ -129,6 +129,18 @@
   "kaleidoscope_ranching:placed_milk_skin_tea": {
     "sound": "stone"
   },
+  "kaleidoscope_ranching:placed_paella": {
+    "sound": "metal"
+  },
+  "kaleidoscope_ranching:placed_cheesecake": {
+    "sound": "cloth"
+  },
+  "kaleidoscope_ranching:placed_hot_cocoa": {
+    "sound": "stone"
+  },
+  "kaleidoscope_ranching:placed_chorizo_potato_stew": {
+    "sound": "stone"
+  },
   "kaleidoscope_ranching:food_waste_bin": {
     "sound": "metal"
   },

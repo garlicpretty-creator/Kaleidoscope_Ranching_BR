@@ -78,7 +78,9 @@ function setStage(block, stage) {
 /** Brings the shown stage up to date with the batch stored in the block (if any). */
 export function refreshStage(block) {
   const data = getBlockData(block);
-  if (data) setStage(block, stageOf(data));
+  if (!data) return;
+  setStage(block, stageOf(data));
+  if (shortId(block.typeId) === "aging_rack") smokeIfOverFire(block); // the fire lit later, or the world reloaded
 }
 
 /** Timers at the stage boundaries still ahead of a batch, so short jobs change too. */
@@ -184,6 +186,16 @@ function smokeIfOverFire(block) {
   if (overLitFire(block)) addFx(block, "smoke", { keep: (b) => isBusy(b) && overLitFire(b) });
 }
 
+/** What loading a hand station sounds like; milk and other liquids pour. */
+const LOAD_SOUND = {
+  spinning_wheel: "dig.cloth",
+  weaving_loom: "block.loom.use",
+  tanning_rack: "armor.equip_leather",
+  aging_rack: "block.itemframe.add_item",
+  silage_barrel: "block.composter.fill",
+  pickling_vat: "block.composter.fill",
+};
+
 function start(block, player) {
   const station = shortId(block.typeId);
   const held = mainHand(player)?.getItem();
@@ -202,7 +214,7 @@ function start(block, player) {
       return;
     }
     startBatch(block, batchFor(recipe, result));
-    block.dimension.playSound("bucket.fill_water", block.location);
+    block.dimension.playSound(LOAD_SOUND[station] ?? "bucket.fill_water", block.location);
     playFrames(block); // the dasher plunges, the wheel turns
     smokeIfOverFire(block);
     return;

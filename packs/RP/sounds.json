@@ -11,7 +11,14 @@
           "ambient": "mob.cow.say",
           "hurt": "mob.cow.hurt",
           "death": "mob.cow.hurt",
-          "step": "mob.cow.step",
+          "step": {
+            "sound": "mob.cow.step",
+            "volume": 0.65,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          },
           "milk": "mob.cow.milk"
         }
       },
@@ -25,7 +32,14 @@
           "ambient": "mob.sheep.say",
           "hurt": "mob.sheep.say",
           "death": "mob.sheep.say",
-          "step": "mob.sheep.step"
+          "step": {
+            "sound": "mob.sheep.step",
+            "volume": 0.4,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
         }
       },
       "kaleidoscope_ranching:goat": {
@@ -55,7 +69,8 @@
           "hurt": "mob.pig.say",
           "death": "mob.pig.death",
           "step": "mob.pig.step",
-          "saddle": "mob.horse.leather"
+          "saddle": "mob.horse.leather",
+          "boost": "mob.pig.boost"
         }
       },
       "kaleidoscope_ranching:chicken": {
@@ -122,7 +137,14 @@
           "ambient": "mob.cow.say",
           "hurt": "mob.cow.hurt",
           "death": "mob.cow.hurt",
-          "step": "mob.cow.step",
+          "step": {
+            "sound": "mob.cow.step",
+            "volume": 0.65,
+            "pitch": [
+              0.75,
+              0.85
+            ]
+          },
           "milk": "mob.cow.milk"
         }
       },
@@ -136,7 +158,14 @@
           "ambient": "mob.cow.say",
           "hurt": "mob.cow.hurt",
           "death": "mob.cow.hurt",
-          "step": "mob.cow.step",
+          "step": {
+            "sound": "mob.cow.step",
+            "volume": 0.65,
+            "pitch": [
+              0.65,
+              0.75
+            ]
+          },
           "milk": "mob.cow.milk"
         }
       },
@@ -176,7 +205,14 @@
           "ambient": "mob.llama.idle",
           "hurt": "mob.llama.hurt",
           "death": "mob.llama.death",
-          "step": "mob.llama.step"
+          "step": {
+            "sound": "mob.llama.step",
+            "volume": 0.15,
+            "pitch": [
+              1.1,
+              1.3
+            ]
+          }
         }
       }
     }

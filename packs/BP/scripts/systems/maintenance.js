@@ -13,7 +13,8 @@
 // power.js imports this module, never the other way round.
 
 import { system, world } from "@minecraft/server";
-import { cue, refuse } from "../core/feedback.js";
+import { blockFxEnabled } from "../core/blockFrames.js";
+import { cue, refuse, seenBy } from "../core/feedback.js";
 import { dp, rid } from "../core/ids.js";
 import { consumeMainHand, damageMainHand, give, isCreative } from "../core/inventory.js";
 import { MAINTENANCE } from "../data/machines.js";
@@ -62,7 +63,7 @@ export function noteWork(block) {
   wear.dust++;
   setWear(block, wear);
   if (needsOil(wear)) cue(block, "random.door_open", { pitch: 1.8, volume: 0.4 });
-  if (isDusty(wear)) cue(block, undefined, { particle: "minecraft:basic_smoke_particle", y: 1 });
+  if (isDusty(wear) && blockFxEnabled() && seenBy(block.dimension, block.location, 16)) cue(block, undefined, { particle: "minecraft:basic_smoke_particle", y: 1 });
 }
 
 /** Machine oil used on a machine: it runs smoothly again. Returns whether it took. */

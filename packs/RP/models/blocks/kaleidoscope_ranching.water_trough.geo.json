@@ -389,7 +389,7 @@
           ]
         },
         {
-          "name": "water",
+          "name": "water_1",
           "parent": "frame",
           "pivot": [
             0,
@@ -405,51 +405,233 @@
               ],
               "size": [
                 14,
-                3,
+                1,
                 14
               ],
               "uv": {
                 "north": {
                   "uv": [
                     1,
-                    11
+                    13
                   ],
                   "uv_size": [
                     14,
-                    3
+                    1
                   ],
                   "material_instance": "water"
                 },
                 "south": {
                   "uv": [
                     1,
-                    11
+                    13
                   ],
                   "uv_size": [
                     14,
-                    3
+                    1
                   ],
                   "material_instance": "water"
                 },
                 "east": {
                   "uv": [
                     1,
-                    11
+                    13
                   ],
                   "uv_size": [
                     14,
-                    3
+                    1
                   ],
                   "material_instance": "water"
                 },
                 "west": {
                   "uv": [
                     1,
-                    11
+                    13
                   ],
                   "uv_size": [
                     14,
-                    3
+                    1
+                  ],
+                  "material_instance": "water"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    14,
+                    14
+                  ],
+                  "material_instance": "water"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    14,
+                    14
+                  ],
+                  "material_instance": "water"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "water_2",
+          "parent": "frame",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                2,
+                -7
+              ],
+              "size": [
+                14,
+                2,
+                14
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    12
+                  ],
+                  "uv_size": [
+                    14,
+                    2
+                  ],
+                  "material_instance": "water"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    12
+                  ],
+                  "uv_size": [
+                    14,
+                    2
+                  ],
+                  "material_instance": "water"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    12
+                  ],
+                  "uv_size": [
+                    14,
+                    2
+                  ],
+                  "material_instance": "water"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    12
+                  ],
+                  "uv_size": [
+                    14,
+                    2
+                  ],
+                  "material_instance": "water"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    14,
+                    14
+                  ],
+                  "material_instance": "water"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    14,
+                    14
+                  ],
+                  "material_instance": "water"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "water_3",
+          "parent": "frame",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                2,
+                -7
+              ],
+              "size": [
+                14,
+                3.5,
+                14
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    10.5
+                  ],
+                  "uv_size": [
+                    14,
+                    3.5
+                  ],
+                  "material_instance": "water"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    10.5
+                  ],
+                  "uv_size": [
+                    14,
+                    3.5
+                  ],
+                  "material_instance": "water"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    10.5
+                  ],
+                  "uv_size": [
+                    14,
+                    3.5
+                  ],
+                  "material_instance": "water"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    10.5
+                  ],
+                  "uv_size": [
+                    14,
+                    3.5
                   ],
                   "material_instance": "water"
                 },

@@ -57,6 +57,12 @@ const PECK_DIP = { turkey: 3 };
  * bill comes to under half a pixel off the ground; it cannot reach into a trough (accepted).
  */
 const PECK_REACH = { quail: { head: [0, -2.5, -0.5], b_head: [0, -0.9, -1.5] } };
+/**
+ * How far (pixels) the adult's head sinks as it grazes, so that the muzzle comes to the grass:
+ * the nod alone stops half a block up. The young keep a small dip; their heads are low already.
+ */
+const GRAZE_DIP = { cow: 7, buffalo: 4, yak: 5, sheep: 6, goat: 6, goose: 4, turkey: 4 };
+const YOUNG_DIP = 2;
 /** Animals that graze on a pasture (data/pasture.js). */
 const GRAZERS = new Set(Object.keys(GRAZE).map((typeId) => typeId.split(":")[1]));
 /** Animals whose behaviour pack eats grass blocks itself (minecraft:behavior.eat_block, q.is_grazing): the sheep. */
@@ -136,13 +142,13 @@ function animationsFor(id, bones) {
       },
     };
   } else if (id === "rabbit") {
-    out.eat = { loop: true, bones: { ...each(H, { rotation: ["18 + math.sin(q.anim_time * 1440) * 3", 0, 0] }), ...each(["a_ears"], { rotation: [12, 0, 0] }) } };
+    out.eat = { loop: true, bones: { ...each(H, { rotation: ["18 + math.sin(q.anim_time * 1440) * 3", 0, 0] }), ...each(["a_ears"], { rotation: [-12, 0, 0] }) } };
     out.drink = { loop: true, bones: each(H, { rotation: ["26 + math.sin(q.anim_time * 720) * 2", 0, 0] }) };
     out.petted = {
       loop: true,
       bones: {
         ...each(H, { rotation: [-5, 0, "math.sin(q.anim_time * 360) * 12"] }),
-        ...each(["a_ears"], { rotation: [45, 0, 0] }),
+        ...each(["a_ears"], { rotation: [-45, 0, 0] }),
         ...each(tails, { rotation: [0, "math.sin(q.anim_time * 1440) * 20", 0] }),
       },
     };
@@ -158,10 +164,17 @@ function animationsFor(id, bones) {
     };
   }
   if (GRAZERS.has(id)) {
-    // Poultry peck and the rabbit nibbles as they do at a trough; the rest put the head to the ground.
-    out.graze = POULTRY.has(id) || id === "rabbit"
-      ? { ...out.eat }
-      : { loop: true, bones: each(H, { rotation: ["62 + math.sin(q.anim_time * 720) * 4", 0, 0], position: [0, -2, 0] }) };
+    // Poultry peck (deeper than at a trough) and the rabbit nibbles as it does at one; the rest
+    // put the head to the ground.
+    const dip = GRAZE_DIP[id] ?? YOUNG_DIP;
+    if (POULTRY.has(id)) {
+      out.graze = { ...out.eat, bones: { ...out.eat.bones, [H[0]]: { ...out.eat.bones[H[0]], position: [0, `-math.max(0, math.sin(q.anim_time * 720)) * ${dip}`, 0] } } };
+    } else if (id === "rabbit") {
+      out.graze = { ...out.eat };
+    } else {
+      const down = (dy) => ({ rotation: ["62 + math.sin(q.anim_time * 720) * 4", 0, 0], position: [0, -dy, 0] });
+      out.graze = { loop: true, bones: { ...each(H.slice(1), down(YOUNG_DIP)), ...each(H.slice(0, 1), down(dip)) } };
+    }
   }
   if (id === "alpaca") {
     // The alpaca bends its neck: the head bone (the base of the neck, in the chest) swings the
@@ -286,8 +299,8 @@ function headShake(each) {
     loop: true,
     bones: {
       ...each(["head", "b_head"], { rotation: [0, `${SHAKE} * 8`, `${SHAKE} * 14`] }),
-      ...each(["a_ear_left", "b_ear_left"], flick("-")),
-      ...each(["a_ear_right", "b_ear_right"], flick("")),
+      ...each(["a_ear_left", "b_ear_left"], flick("")),
+      ...each(["a_ear_right", "b_ear_right"], flick("-")),
     },
   };
 }

@@ -6,6 +6,8 @@
 //   protects it from the dirt, not from thirst.
 // - A sick animal gives no milk or eggs and does not breed (core/husbandry.js),
 //   and its affection does not rise (care/state.js). It never dies of it.
+// - What shows it: every clock pass, the sick animals nearest a player call low and
+//   weak, with a few dark puffs over their heads.
 // - 獸藥 (veterinary medicine) — or a remedy another add-on registered — cures it.
 // - 肥皂 (soap): used on an animal it counts as groomed today and keeps the
 //   dirt away for the day.
@@ -20,7 +22,8 @@ import { dp, rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
 import { consumeMainHand } from "../core/inventory.js";
 import { today } from "../core/time.js";
-import { AMBIENT, cue, refuse } from "../core/feedback.js";
+import { blockFxEnabled } from "../core/blockFrames.js";
+import { cue, refuse, topOf, voice } from "../core/feedback.js";
 import { cleanNeedEnabled, mark, readRecord } from "../care/state.js";
 
 export const SICK_CHANCE = 0.2;
@@ -29,6 +32,11 @@ export const CFG_DISEASE = "kr:cfg:disease";
 const CHECKED_DAY = dp("disease_day");
 const SOAPED_DAY = dp("soaped_day");
 const RANGE = 64;
+/** Blocks from a player within which a sick animal shows it, and how many do in one pass. */
+export const SIGN_RANGE = 16;
+export const SIGNS = 8;
+const SIGN_SPREAD = 100; // ticks: their calls come one after another, not all at once
+const PUFFS = 3;
 
 /** Remedies: item id → true. Built-in medicine, plus register_remedy from other add-ons. */
 const REMEDIES = new Set([rid("vet_medicine")]);
@@ -82,19 +90,40 @@ export function cure(animal, by = "remedy") {
   return true;
 }
 
+/** Starts within SIGN_SPREAD ticks: one weak, low call and PUFFS dark puffs over its head in two seconds. */
+function showSick(animal) {
+  const start = 1 + Math.floor(Math.random() * SIGN_SPREAD);
+  for (let n = 0; n < PUFFS; n++) {
+    system.runTimeout(() => {
+      if (!animal.isValid || !isSick(animal)) return; // gone, or cured meanwhile
+      if (n === 0) voice(animal, { pitch: 0.6, volume: 0.5 });
+      if (blockFxEnabled()) cue(animal, undefined, { particle: "minecraft:basic_smoke_particle", y: topOf(animal) });
+    }, start + n * 20);
+  }
+}
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/** One clock pass: today's check for each animal near a player; the nearest sick ones show it. */
 export function checkHealthNearPlayers() {
   const seen = new Set();
+  const sick = new Map(); // animal → blocks from the nearest player
   for (const player of world.getAllPlayers()) {
     let entities = [];
     try {
       entities = player.dimension.getEntities({ location: player.location, maxDistance: RANGE });
     } catch {}
     for (const animal of entities) {
-      if (seen.has(animal.id) || !isRanchAnimal(animal)) continue;
-      seen.add(animal.id);
-      checkHealth(animal);
+      if (!isRanchAnimal(animal)) continue;
+      if (!seen.has(animal.id)) {
+        seen.add(animal.id);
+        checkHealth(animal);
+      }
+      const away = distance(animal.location, player.location);
+      if (away <= SIGN_RANGE && isSick(animal)) sick.set(animal, Math.min(away, sick.get(animal) ?? Infinity));
     }
   }
+  for (const [animal] of [...sick].sort((a, b) => a[1] - b[1]).slice(0, SIGNS)) showSick(animal);
 }
 
 function treat(player, animal, item) {
@@ -104,7 +133,7 @@ function treat(player, animal, item) {
   try {
     animal.dimension.spawnParticle("minecraft:heart_particle", { ...animal.location, y: animal.location.y + 1 });
   } catch {}
-  cue(animal, AMBIENT[animal.typeId], { pitch: 1.2, particle: "minecraft:villager_happy", y: 1.2 }); // well again, it says so
+  voice(animal, { pitch: 1.2, particle: "minecraft:villager_happy", y: topOf(animal) }); // well again, it says so
 }
 
 export function soap(player, animal) {

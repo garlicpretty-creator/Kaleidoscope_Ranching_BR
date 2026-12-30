@@ -11,7 +11,7 @@ import { mark, addAffection, isMarkedToday, ensureSettled } from "../care/state.
 import { consumeMainhand, damageMainhand, dropAt } from "../utils/world_util.js";
 import { showAnimal, showRoster } from "../ui/notebook.js";
 import { nextTagNumber, updateRoster, removeFromRoster } from "../ui/roster.js";
-import { AMBIENT, cue, refuse } from "../core/feedback.js";
+import { answer, cue, refuse, topOf, voice } from "../core/feedback.js";
 import { registerEntityInteraction } from "../core/interact.js";
 import { notifyCared } from "../core/husbandry.js";
 
@@ -36,22 +36,20 @@ function pet(player, e) {
   if (mark(e, "groom")) {
     hearts(e);
     notifyCared(e, player, "pet");
-    cue(e, AMBIENT[e.typeId], { pitch: 1.2, volume: 0.6 });
-  } else refuse(player, e); // already groomed today
+    voice(e, { pitch: 1.2, volume: 0.6 });
+  } else answer(player, e); // already groomed today (a scratching post counts): it only answers
 }
 
 function brush(player, e) {
+  if (!mark(e, "groom")) return refuse(player); // already groomed today: the brush does not wear, the animal does not mind
   playAction(e, "petted");
-  const first = mark(e, "groom");
   damageMainhand(player);
   e.dimension.playSound("mob.sheep.shear", e.location, { volume: 0.4, pitch: 1.6 });
-  if (first) {
-    hearts(e);
-    notifyCared(e, player, "brush");
-    for (const [item, chance] of SPECIES[e.typeId].brushDrops ?? []) {
-      if (Math.random() < chance) dropAt(e.dimension, e.location, item, 1);
-    }
-  } else refuse(player, e); // already groomed today
+  hearts(e);
+  notifyCared(e, player, "brush");
+  for (const [item, chance] of SPECIES[e.typeId].brushDrops ?? []) {
+    if (Math.random() < chance) dropAt(e.dimension, e.location, item, 1);
+  }
 }
 
 function treat(player, e, itemId) {
@@ -79,7 +77,7 @@ function earTag(player, e) {
   consumeMainhand(player, 1);
   notifyCared(e, player, "ear_tag");
   // The tag shows on the ear (EVENT_ADD_EAR_TAG) and its number in the name tag.
-  cue(e, "block.itemframe.add_item", { particle: "minecraft:villager_happy", y: 1.2 });
+  cue(e, "block.itemframe.add_item", { particle: "minecraft:villager_happy", y: topOf(e) });
 }
 
 function act(player, e, itemId) {

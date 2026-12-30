@@ -34,7 +34,8 @@ import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js
 import { containerOf } from "../core/containers.js";
 import { butcherEntry } from "../core/content.js";
 import { emitRanchEvent } from "../core/events.js";
-import { cue, levelPitch, refuse } from "../core/feedback.js";
+import { cue, levelPitch, refuse, seenBy, topOf } from "../core/feedback.js";
+import { blockFxEnabled } from "../core/blockFrames.js";
 import { isBaby, speciesOf } from "../core/animal.js";
 import { notifyCared } from "../core/husbandry.js";
 import { rid } from "../core/ids.js";
@@ -65,6 +66,25 @@ const middle = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.5, z: z + 0.5 });
 /** Blocks from the post within which animals rub against it. */
 export const POST_RADIUS = 4;
 
+const FUR_PUFFS = 6;
+const FUR_RING = 0.35; // blocks from the middle: just outside the post's brushes
+
+/** Loose fur drifting down around the post. ## The dust only falls, so it starts beside the post, not in it. */
+function looseFur(block) {
+  const { x, y, z } = block.location;
+  if (!blockFxEnabled() || !seenBy(block.dimension, block.location, 16)) return;
+  for (let n = 0; n < FUR_PUFFS; n++) {
+    const angle = ((n + Math.random()) / FUR_PUFFS) * 2 * Math.PI;
+    try {
+      block.dimension.spawnParticle("minecraft:falling_dust_sand_particle", {
+        x: x + 0.5 + FUR_RING * Math.cos(angle),
+        y: y + 0.5 + Math.random() * 0.5,
+        z: z + 0.5 + FUR_RING * Math.sin(angle),
+      });
+    } catch {}
+  }
+}
+
 /** One clock pass: grooms every Ranching animal in reach not groomed today. Returns how many. */
 export function tickScratchingPost(block) {
   let groomed = 0;
@@ -76,8 +96,7 @@ export function tickScratchingPost(block) {
     notifyCared(animal, undefined, "scratching_post");
   }
   if (groomed) {
-    // Loose fur drifting down the post, and the rasp of a hide on wood.
-    for (const y of [0.2, 0.5]) cue(block, undefined, { particle: "minecraft:falling_dust_sand_particle", y });
+    looseFur(block); // and the rasp of a hide on wood:
     cue(block, "dig.cloth", { pitch: 0.7, volume: 0.6 });
     cue(block, "hit.wood", { pitch: 0.8, volume: 0.4 });
   }
@@ -144,7 +163,7 @@ export function tickNursingTrough(block) {
     if (feeds >= NURSING_FEEDS_TO_GROW) {
       baby.setDynamicProperty(NURSING_FEEDS, undefined);
       baby.triggerEvent("kaleidoscope_ranching:grow_up");
-      cue(baby, undefined, { particle: "minecraft:villager_happy", y: 1.2 });
+      cue(baby, undefined, { particle: "minecraft:villager_happy", y: topOf(baby, false) });
     } else {
       baby.setDynamicProperty(NURSING_FEEDS, feeds);
       cue(baby, undefined, { particle: "minecraft:heart_particle", y: 0.6 });

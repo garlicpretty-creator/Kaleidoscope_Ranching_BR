@@ -169,7 +169,7 @@
           ],
           "position": [
             0,
-            "-math.max(0, math.sin(q.anim_time * 720)) * 3",
+            "-math.max(0, math.sin(q.anim_time * 720)) * 4",
             0
           ]
         },

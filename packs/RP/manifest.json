@@ -6,7 +6,7 @@
     "uuid": "838610ca-31db-4a0d-88b8-11740825d5db",
     "pack_scope": "world",
     "version": [1, 2, 1],
-    "min_engine_version": [1, 26, 1]
+    "min_engine_version": [1, 26, 20]
   },
   "metadata": {
     "product_type": "addon",

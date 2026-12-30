@@ -10,6 +10,8 @@
 
 ### 會感覺到的改變
 
+- 最低遊戲版本改成 1.26.20：更舊的版本跑不了樂牧的腳本。
+- 仍然需要《森羅物語：廚房》，但遊戲不會再自動帶入它，請自己啟用。這樣廚房 v1.6.10 不會再被當成「缺少依賴」。
 - 熟家禽肉的飽食度依體型調整（原本都是 8）：鵪鶉 4、鴨 6、鵝 7、火雞肉與火雞胸 7。熟水牛肉、氂牛肉、羊駝肉仍是 8。
 - 16 道料理的飽食度提高，不再低於食材分開吃的總和（奶以生奶計算）：
 
@@ -29,6 +31,7 @@
 - 1 乾草捆鍘成 18 飼草（原本 12），和拆成 9 小麥再鍘一樣。
 - 飼槽的配方改成上面 2 根木棍、下面 3 塊木材，不再和船撞在一起。
 - 工作台做飼草改成 2 小麥換 1 份（原本 3 換 2），不再和麵包撞在一起。用鍘草機比較划算。
+- 拴畜樁、擠奶架、多欄擠奶架、風車、剪毛站、踏車的配方把橡木柵欄換成木材，哪種樹的木材都可以。
 - 打掉乾草架會掉出飼草，不再掉乾草捆和小麥（原本可以刷出乾草）。
 - 肥料只對作物有用，不能再拿來催堆肥槽。
 - 移除「原版牛奶桶 → 桶裝鮮奶」配方，它會多出一個空桶。桶裝鮮奶用空桶加 3 瓶奶做。
@@ -40,6 +43,9 @@
 - 裝了鞍的豬，拿剪刀點牠就取下鞍。
 - 飼料袋裝乾草類飼料時，可以倒進乾草架。
 - 餵種子可以讓小雞等幼禽長得快一點。
+- 草場界樁有配方了：1 份牧草種子加 2 塊木材。原本生存模式拿不到。
+- 鮮乳可以做桶裝鮮奶；任何顏色的羊毛都能做毛刷；鍘草機也能切茂密青草和蕨。
+- 拿廚房的菜刀殺豬會掉油脂，和廚房手冊寫的一樣。
 
 ### 修正：機器與動力
 
@@ -51,6 +57,7 @@
 - 離合器半秒內就會回應紅石訊號，按鈕也有用；放下時已經有訊號，會立刻斷開。
 - 放下第 65 個動力方塊、網路超過上限時，會發出低音並冒煙。
 - 刮糞板能越過草、地毯、雪層和火把。
+- 蒸汽鍋爐沒有水時加燃料，會嘶一聲冒小煙，不再像點著了火。
 - 刮糞板、灑水器、剪毛站、集蛋輸送帶、照蛋機沒事做時不耗動力，也不算磨損。
 - 水車在水面已經流穩的溪流上也會轉。
 - 放下水車或風車、替鍋爐加燃料、裝上皮帶、把動物拴上踏車，都會馬上看到效果，不必等 30 秒。
@@ -71,6 +78,12 @@
 - 牧鈴或牧笛召集時，動物不會中途躺下睡覺。
 - 拿牧笛點拴畜樁只會設定集合點，不會解開拴著的動物。
 - 水牛走在土徑和耕地上也能犁地；山羊從高處落下和原版一樣傷得較輕。
+- 點動物的瞬間切換手上物品，不會再弄丟別的物品；一個運畜籠不會再同時收走兩隻動物；兩個人同時剪一隻羊只掉一份毛。
+- 生病的動物在玩家附近會低聲叫，頭上冒黑煙。
+- 睡床到天亮也聽得到公雞啼叫。
+- 當天照料過的動物，再摸一次不會生氣；再刷也不會消耗毛刷。
+- 火雞開屏或鵪鶉沙浴到一半時你走遠了，牠之後還會再做這些動作。
+- 豬旁邊 4 格內要有原木才拱得出松露，南瓜和西瓜的莖不再算數。
 - 冷的孵化器在區塊未載入時不再倒數。
 - 剪過毛的羊駝被牧鈴叫過後，毛會照常長回。
 - 停止生長的幼崽從運畜籠放出後會繼續長大。
@@ -85,16 +98,31 @@
 - 廚餘桶會還回瓶子、碗和角杯。
 - 空的飼料袋會裝你身上最多的那類飼料。
 - 畜欄門的上半部會朝向正確的方向。
+- 畜欄門開關有聲音；被炸掉一半時，另一半不會再留在原地。
+- 飼槽和水槽看得出剩多少；鹽磚會越舔越小。
+- 水槽已滿時不會再倒掉整桶水。
+- 草場界樁的範圍還沒全部載入時會晚一點再數草，不會讓動物餓一整天。
+- 肥料可以催熟只差一階段的地獄疙瘩和可可豆，也不會再浪費在仙人掌、甘蔗和已經成熟的甜莓灌木叢上。
+- 打掉氂牛的糞便後，別的動物在同一格留下的糞便不會再變成乾氂牛糞。
 - 乳清倒進飼槽、飼料袋或自動餵食器時，還回玻璃瓶。
 
 ### 修正：外觀與音效
 
 - 風車每片帆、水車每片槳都接上了支架；灑水器、剪毛站、鞣製槽和各種齒輪轉動不再跳格。
 - 皮帶輪、鍋爐飛輪和動力紡紗機的輪子改成圓的；修正多處零件閃爍。
-- 鍋爐和煙燻房燒著火時會持續冒煙；沼氣池運作時看得到冒氣。
-- 自動飲水器和水槽一眼分得出來。
-- 重畫容易認錯的圖示：鮮乳、肉餡餡餅、奶油酥餅、穀物糕、鵪鶉蛋、耳標、鵝肝醬吐司、煉乳吐司。
-- 治癒動物、餵奶瓶、替綿羊和地毯染色都有聲音。
+- 小綿羊和小羊駝不再套著成年的羊毛，臉看得見了。
+- 鵝和火雞睡覺時會把頭轉到背上，不再像沒有頭；牛、水牛、氂牛睡覺時尾巴不再陷進身體；兔子的耳朵改為向後。
+- 鵪鶉和剪過毛的綿羊，頭和身體接起來了；動物吃草時，頭會低到草邊；家禽拍翅膀不再插進身體。
+- 輸料管東西向的接頭不再接反；鍋爐的壓力錶看得到指針；離合器的拉桿和握把接在一起。
+- 修正殺菌槽視窗、風車的帆、機器火焰、小鵝的嘴等薄零件的貼圖錯位。
+- 開啟「絢麗視覺」（Vibrant Visuals）時，白色地毯、掛架上的屠體和牛奶不再像金屬，機器的火焰會發光。
+- 鍋爐和煙燻房燒著火時會持續冒煙；沼氣池發酵、沼氣機運轉時持續冒氣；灑水器澆水時看得到水珠。
+- 熟成架上了乳酪再點營火也會冒煙；自動熟成庫煙燻時看得到煙；冰的優格、起司蛋糕和奶酒不再冒熱氣。
+- 自動飲水器和水槽一眼分得出來；水槽改成石塊外觀；田裡的苜蓿重新繪製，成熟時開紫花；放下的陳年乳酪輪改成黑色外皮。
+- 重畫容易認錯的圖示：鮮乳、肉餡餡餅、奶油酥餅、穀物糕、鵪鶉蛋、耳標、鵝肝醬吐司、煉乳吐司、火雞蛋、熟火雞胸、絨線、齒輪箱、傳動軸、刮糞板、熱可可牛奶、紅燒獅子頭、氂牛肉燉菜、起司蛋糕、煙燻乳酪輪。
+- 把羊毛、紗線、生皮、乳酪放進加工設備，不再發出舀水聲。
+- 動物用自己的聲調回應牧鈴、撫摸和拒絕，一大群也不會同時大叫；腳步聲變小，和原版相近。
+- 雛鳥孵化、治癒動物、餵奶瓶、替綿羊和地毯染色、騎豬加速都有聲音；牧羊犬沒趕完動物時不再發出成功的叫聲。
 
 ### 修正：其他
 
@@ -104,6 +132,8 @@
 - 「乳酪塊」改名「乳酪片」；生的部位肉「牛排」改名「生牛排」，不再和原版的牛排同名；鵝肝醬移到肉品分類。
 - 觀察手冊看家禽時，改寫牠怎麼靠受精蛋繁殖，不再說「先把牠照顧好」。
 - 圖鑑：寫明每一類飼料有哪些東西、原版桶子擠的奶不能加工，補齊鵪鶉、火雞、羊駝，方塊和物品改用遊戲裡的名字，更正幾處寫錯的說明，並照這版的新規則更新。
+- 圖鑑補上許多材料的用途，並寫明加工奶類時玻璃瓶會用掉。
+- 創造模式打草不再掉苜蓿種子。
 - 簡體中文裡的原版物品改用簡中版遊戲的名稱（炼药锅、甜浆果、拴绳等）；奶油改叫「黄油」，不再和「淡奶油」混在一起。
 - 給模組作者：查詢出錯時也帶回 `ref`；註冊只接受腳本送出的事件。見 [API 文件](API.md)。
 
@@ -119,6 +149,8 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 ### Changes you will notice
 
+- The minimum game version is now 1.26.20; Ranching's scripts cannot run on older ones.
+- Kaleidoscope Cookery is still required, but the game no longer adds it for you: enable it yourself. This way Cookery v1.6.10 is no longer reported as a missing dependency.
 - Cooked poultry feeds by size (it was 8 for all): quail 4, duck 6, goose 7, turkey and turkey breast 7. Cooked buffalo, yak and alpaca stay at 8.
 - Sixteen dishes feed more, never less than their ingredients eaten one by one (counting raw milk):
 
@@ -138,6 +170,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - A hay bale chops into 18 forage (was 12), the same as its nine wheat.
 - The Feed Trough is now crafted from 2 sticks above 3 planks, so it no longer clashes with boats.
 - Forage made by hand is now 2 wheat for 1 (was 3 for 2), so it no longer clashes with bread. The Chaff Cutter gives more.
+- The Hitching Post, Milking Rack, Milking Stall, Windmill, Shearing Station and Treadmill are made with planks of any wood instead of oak fences.
 - A broken Hay Rack drops forage instead of hay bales and wheat, which could be used to duplicate hay.
 - Fertilizer works only on crops, so it no longer finishes a Compost Bin.
 - Removed the vanilla milk bucket → Bucket of Fresh Milk recipe, which gave a free bucket. Use a bucket and 3 bottles of milk.
@@ -149,6 +182,9 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - Use shears on a saddled pig to take the saddle off.
 - A Feed Bag of grass feed can fill a Hay Rack.
 - Feeding seeds to chicks and other baby birds helps them grow a little faster.
+- The Pasture Post has a recipe at last: 1 Pasture Seed and 2 planks. It could not be made in survival before.
+- Fresh Milk fills a Bucket of Fresh Milk, wool of any color makes a Grooming Brush, and the Chaff Cutter also cuts tall grass and ferns.
+- A pig killed with a Cookery kitchen knife drops Oil, as Cookery's guidebook says.
 
 ### Fixed: machines and power
 
@@ -160,6 +196,7 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - A clutch answers redstone within half a second, so buttons work too; one placed with a signal already on it cuts the line at once.
 - When the 65th power block overloads a network, it plays a low note and smokes.
 - The manure scraper passes over grass, carpets, snow layers and torches.
+- Fuelling a steam boiler that has no water fizzles instead of looking lit.
 - Manure scrapers, sprinklers, shearing stations, egg conveyors and egg sorters take no power and do not wear while they have nothing to do.
 - A water wheel also turns over a stream that has settled.
 - Placing a water wheel or windmill, fuelling a boiler, fitting a belt or tying a treadmill animal shows its effect at once instead of up to 30 seconds later.
@@ -180,6 +217,12 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - Animals no longer lie down in the middle of a cowbell call or a herding horn drive.
 - Using the herding horn on a hitching post only sets the rally point and leaves tied animals tied.
 - The plow works from dirt paths and farmland too, and goats take less fall damage, as in vanilla.
+- Switching items just as you click an animal no longer loses another item, one Animal Crate no longer takes two animals at once, and two players shearing one sheep get one fleece.
+- A sick animal near you calls low and shows dark puffs over its head.
+- You hear the roosters even if you sleep through the night.
+- Petting an animal already groomed today no longer makes it angry, and brushing it again does not wear the brush.
+- A turkey or quail you walked away from while it was displaying or dust-bathing does so again later.
+- Pigs dig up truffles only with a log within 4 blocks; pumpkin and melon stems no longer count.
 - A cold incubator no longer counts down while its chunk is unloaded.
 - A shorn alpaca called with the cowbell regrows its fleece.
 - A baby whose growth was paused grows again once let out of an Animal Crate.
@@ -194,16 +237,31 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - The Food Scrap Bin hands back bottles, bowls and horn cups.
 - An empty Feed Bag takes the class of feed you carry most of.
 - The upper half of a pen gate faces the right way.
+- The pen gate is heard opening and closing, and blowing up one half no longer leaves the other.
+- Troughs and water troughs show how much is left, and a salt lick wears down as it is used.
+- A full water trough no longer wastes a water bucket.
+- A Pasture Post whose area is not fully loaded waits to count its grass, instead of leaving the herd unfed all day.
+- Fertilizer finishes nether wart and cocoa one stage from ripe, and is no longer wasted on cactus, sugar cane or a ripe sweet berry bush.
+- Manure dropped where a yak's pile was broken no longer turns into dried yak dung.
 - Whey poured into a trough, feed bag or auto feeder gives its glass bottle back.
 
 ### Fixed: look and sound
 
 - Every windmill sail and water wheel paddle is attached, and the sprinkler, shearing station, tanning vat and machine gears turn without jumping back.
 - The belt pulley, boiler flywheel and powered spinning wheel are round, and several flickering parts are fixed.
-- Boilers and smokehouses keep smoking while their fire burns, and a working biogas digester visibly steams.
-- The Auto Waterer no longer looks like a Water Trough.
-- Look-alike icons redrawn: Fresh Milk, Empanada, Butter Shortbread, Grain Cake, quail egg, ear tag, Pâté Toast and Condensed Milk Toast.
-- Curing an animal, bottle feeding, and dyeing a sheep or a rug make a sound.
+- Lambs and baby alpacas no longer wear the adult's fleece, so their faces show.
+- Sleeping geese and turkeys rest their heads on their backs instead of looking headless, sleeping cattle no longer sink their tails into their bodies, and rabbits lean their ears back.
+- The heads of quail and shorn sheep are joined to their bodies, grazing animals bring their heads down near the grass, and poultry wings no longer swing through the body.
+- Feed pipes running east-west point toward what they join, the boiler's pressure needle is visible, and the clutch lever is joined to its knob.
+- Fixed shifted textures on thin parts: the Pasteurizer's window, windmill sails, machine flames, the gosling's bill and more.
+- With Vibrant Visuals on, white rugs, hanging carcasses and milk no longer look like metal, and machine flames glow.
+- Boilers and smokehouses keep smoking while their fire burns, a working biogas digester steams and the biogas engine smokes, and the sprinkler visibly sprays water.
+- An aging rack smokes even if the campfire is lit later, an aging cellar shows its smoke, and cold yogurt, cheesecake and milk wine no longer steam.
+- The Auto Waterer no longer looks like a Water Trough, which now looks like stone. Alfalfa in the field is redrawn with purple flowers when ripe, and a placed Vintage Cheese Wheel has a black rind.
+- Look-alike icons redrawn: Fresh Milk, Empanada, Butter Shortbread, Grain Cake, quail egg, ear tag, Pâté Toast, Condensed Milk Toast, turkey egg, Cooked Turkey Breast, Fine Yarn, Gearbox, Shaft, Manure Scraper, Hot Cocoa, Braised Lion's Head Meatballs, Yak Meat Stew, Cheesecake and Smoked Cheese Wheel.
+- Loading wool, yarn, hides or cheese into a station no longer sounds like scooping water.
+- Animals answer the cowbell, petting and refusals in their own voice, a big herd answers one after another, and footsteps are as quiet as in vanilla.
+- Hatching, curing an animal, bottle feeding, dyeing a sheep or a rug and boosting a ridden pig make a sound. A sheepdog that runs out of time no longer barks as if the herd were in.
 
 ### Fixed: other
 
@@ -213,6 +271,8 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - Goose Liver Pâté moved to the Meat group. The raw cut called 牛排 in Chinese is now 生牛排, so it no longer shares vanilla Steak's name.
 - For poultry, the Observation Journal tells how they breed through eggs instead of asking you to care for them first.
 - Guidebook: lists what counts as each class of feed, says milk from a plain bucket cannot be processed, covers quail, turkeys and alpacas everywhere, uses in-game names, corrects a few wrong lines, and follows this version's new rules.
+- The guidebook lists many missing uses of ingredients and says that milk bottles are used up in processing.
+- Breaking grass in creative no longer drops alfalfa seeds.
 - Simplified Chinese calls vanilla items what the game itself does, and no longer mixes up butter and cream.
 - For add-on authors: failed queries now return their `ref`, and registrations are accepted only from scripts. See the [API document](API.md).
 

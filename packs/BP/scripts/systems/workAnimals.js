@@ -25,7 +25,7 @@ import { emitRanchEvent } from "../core/events.js";
 import { getAffection } from "../core/husbandry.js";
 import { dp, rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
-import { consumeMainHand, dropItems, give } from "../core/inventory.js";
+import { consumeMainHand, dropItems, give, isCreative } from "../core/inventory.js";
 import { BLANKET, wakeNear } from "./sleep.js";
 import { animalByType } from "../core/content.js";
 import { showGear, startGear } from "../core/gear.js";
@@ -268,9 +268,14 @@ export function herdStep(player) {
       if (flat(animal.location, herd.rally).d > RALLY_RADIUS) out.push(animal);
     }
   }
-  if (!out.length || system.currentTick > herd.until) {
+  if (!out.length) {
     herds.delete(player.id);
     cue(dogs[0], "mob.wolf.bark"); // the herd is in
+    return -1;
+  }
+  if (system.currentTick > herd.until) {
+    herds.delete(player.id);
+    refuse(player); // out of time with animals still outside
     return -1;
   }
   let farthest = out[0];
@@ -319,11 +324,13 @@ const keyOf = (dimension, { x, y, z }) => `${dimension.id}|${x},${y},${z}`;
 const facing = (gate) => gate.permutation.getState(CARDINAL) ?? "south";
 
 function setGate(block, open) {
+  const moves = block.permutation.getState(OPEN) !== open; // ## after a reload, a gate may already stand open
   try {
     block.setPermutation(block.permutation.withState(OPEN, open));
     const top = block.above();
     if (top?.typeId === GATE_TOP) top.setPermutation(top.permutation.withState(OPEN, open).withState(CARDINAL, facing(block))); // ## tops placed before 1.2.1 all face the default way
   } catch {}
+  if (moves) cue(block, open ? "open.fence_gate" : "close.fence_gate", { volume: 0.7 });
 }
 
 /** Where the gates within GATE_REACH of a player are. ## One search by the game: this runs five times a second. */
@@ -378,19 +385,44 @@ export const penGateComponent = {
     } catch {}
   },
   onPlayerBreak({ block }) {
-    const top = block.above();
-    if (top?.typeId === GATE_TOP) top.setType("minecraft:air");
+    takeTop(block);
+  },
+  // Blown up: the upper half goes too.
+  onBreak({ block }) {
+    if (block.typeId !== GATE) takeTop(block); // ## still a gate: a state step, not a break
   },
 };
 
+function takeTop(block) {
+  try {
+    const top = block.above();
+    if (top?.typeId === GATE_TOP) top.setType("minecraft:air");
+  } catch {}
+}
+
+/** Takes the lower half away under a broken top, dropping the gate (once: a second call finds it gone). */
+function takeBottom(block, noDrop) {
+  const bottom = block.below();
+  if (bottom?.typeId !== GATE) return;
+  bottom.setType("minecraft:air");
+  if (noDrop) return;
+  const { x, y, z } = bottom.location;
+  dropItems(block.dimension, GATE, 1, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+}
+
 // The top half drops nothing itself; breaking it takes the gate with it and drops the gate once.
 export const penGateTopComponent = {
-  onPlayerBreak({ block }) {
-    const bottom = block.below();
-    if (bottom?.typeId !== GATE) return;
-    bottom.setType("minecraft:air");
-    const { x, y, z } = bottom.location;
-    dropItems(block.dimension, GATE, 1, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+  onPlayerBreak({ block, player }) {
+    takeBottom(block, Boolean(player) && isCreative(player));
+  },
+  // ## Blown up. A tick later, because the order of onBreak and onPlayerBreak is not documented:
+  // ## by then a player's break has taken the lower half (and in creative dropped nothing).
+  onBreak({ block }) {
+    system.run(() => {
+      try {
+        if (block.typeId !== GATE_TOP) takeBottom(block, false);
+      } catch {}
+    });
   },
 };
 

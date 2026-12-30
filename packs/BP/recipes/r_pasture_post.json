@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "kaleidoscope_ranching:m3_pasture_post"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "S",
+      "P",
+      "P"
+    ],
+    "key": {
+      "S": {
+        "item": "kaleidoscope_ranching:pasture_seed"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "kaleidoscope_ranching:pasture_post",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "kaleidoscope_ranching:pasture_seed"
+      },
+      {
+        "item": "kaleidoscope_ranching:pasture_post"
+      }
+    ]
+  }
+}

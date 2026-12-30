@@ -20,7 +20,9 @@
       "minecraft:geometry": {
         "identifier": "geometry.kaleidoscope_ranching.water_trough",
         "bone_visibility": {
-          "water": "q.block_state('kaleidoscope_ranching:water') > 0"
+          "water_1": "q.block_state('kaleidoscope_ranching:water') == 1",
+          "water_2": "q.block_state('kaleidoscope_ranching:water') == 2",
+          "water_3": "q.block_state('kaleidoscope_ranching:water') == 3"
         }
       },
       "minecraft:material_instances": {

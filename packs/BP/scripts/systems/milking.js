@@ -20,7 +20,7 @@ import { damageMainHand, give, isCreative, mainHand, takeItems } from "../core/i
 import { system } from "@minecraft/server";
 import { today } from "../core/time.js";
 import { emitRanchEvent } from "../core/events.js";
-import { AMBIENT, cue, refuse } from "../core/feedback.js";
+import { cue, refuse, topOf, voice } from "../core/feedback.js";
 import { isAsleep, wakeUp } from "./sleep.js";
 import { wearing } from "./textiles.js";
 import { isGrowthPaused } from "./growth.js";
@@ -111,7 +111,7 @@ function nurse(player, baby) {
   if (feeds >= NURSING_FEEDS_TO_GROW) {
     baby.setDynamicProperty(NURSING_FEEDS, undefined);
     baby.triggerEvent("kaleidoscope_ranching:grow_up");
-    cue(baby, AMBIENT[baby.typeId], { particle: "minecraft:villager_happy", y: 1.2 });
+    voice(baby, { particle: "minecraft:villager_happy", y: topOf(baby, false) }); // grown up now
   } else {
     baby.setDynamicProperty(NURSING_FEEDS, feeds);
   }

@@ -66,6 +66,10 @@ export function snapshot(entity) {
 }
 
 function pack(player, entity) {
+  // ## Two animals clicked in one tick: the crate in hand may be full by now, and packing into it
+  // ## would lose the first animal for good.
+  const held = mainHand(player)?.getItem();
+  if (held?.typeId !== CRATE || snapshotOf(held)) return;
   const reason = busy(entity);
   if (reason) return refuse(player, entity); // on a lead, ridden, or carrying a full bag
   const data = snapshot(entity);

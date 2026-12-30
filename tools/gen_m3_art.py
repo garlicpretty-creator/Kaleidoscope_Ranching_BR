@@ -43,6 +43,7 @@ SOUNDS = {
     "placed_old_duck_soup": "stone", "placed_braised_brisket": "metal", "placed_yak_stew": "stone", "placed_goose_stew": "metal", "placed_lion_head_meatballs": "stone", "placed_claypot_rice": "stone", "placed_cheese_gratin": "stone", "placed_truffle_gratin": "stone",
     "placed_milk_wine": "bone_block", "placed_yak_milk_wine": "bone_block", "placed_cream_cocoa": "glass", "placed_yogurt_berry_drink": "glass",
     "placed_yogurt": "stone", "placed_milk_tea": "wood", "placed_milk_skin_tea": "stone",
+    "placed_paella": "metal", "placed_cheesecake": "cloth", "placed_hot_cocoa": "stone", "placed_chorizo_potato_stew": "stone",
     "food_waste_bin": "metal",
     "meat_grinder": "metal",
     "milking_rack": "wood",

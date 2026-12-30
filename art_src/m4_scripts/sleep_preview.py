@@ -2,8 +2,8 @@
 adult and baby, rendered from packs/RP with its sleep animation and eyelids applied.
 
 Bedrock conventions used here: a positive X rotation tips a bone's front (-Z) down, as
-look_at_target does with a positive pitch; Y and Z rotations are drawn with the
-right-hand rule (the poses are symmetric, so a mirrored roll or turn looks the same).
+look_at_target does with a positive pitch; a positive Z tips an upright bone toward +X (as the
+ear of vanilla's baby horse); a bone's turns apply in the order X, Y, Z.
 
 Run with: python art_src/m4_scripts/sleep_preview.py out.png [animal ...]
 """
@@ -39,11 +39,11 @@ def molang(expr, baby):
 
 
 def rot(rx, ry, rz):
-    rx, ry, rz = (math.radians(a) for a in (-rx, ry, rz))
+    rx, ry, rz = (math.radians(a) for a in (-rx, ry, -rz))
     X = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
     Y = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
     Z = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
-    return X @ Y @ Z
+    return Z @ Y @ X
 
 
 def face_rects(cube):

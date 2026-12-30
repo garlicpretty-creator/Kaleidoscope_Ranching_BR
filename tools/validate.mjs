@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PNG } from "./png.mjs";
 import { drawnFor, lowestPoint } from "./posed.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -546,6 +547,25 @@ for (const path of walk(join(bp, "blocks")).filter((p) => p.endsWith(".json"))) 
   const QUAD = ["leg_fl", "leg_fr", "leg_bl", "leg_br"];
   const BIRD = ["leg_left", "leg_right", "wing_left", "wing_right"];
   const LIMBS = { cow: QUAD, buffalo: QUAD, yak: QUAD, sheep: QUAD, goat: QUAD, pig: QUAD, rabbit: QUAD, chicken: BIRD, duck: BIRD, goose: BIRD, quail: BIRD, turkey: BIRD, alpaca: QUAD };
+  // Every look a render controller can tell apart: young, sex, sheared, saddled, asleep.
+  const LOOKS = Array.from({ length: 32 }, (_, n) => ({ is_baby: n & 1, male: n & 2, is_sheared: n & 4, is_saddled: n & 8, asleep: n & 16 }));
+  /** Whether a bone's own rules (the last one that names it) show it in one look; the parent is not asked. */
+  const shownIn = (rules, name, look) => {
+    let shown = true;
+    for (const [key, rule] of (rules ?? []).flatMap((entry) => Object.entries(entry))) {
+      if (key !== "*" && key !== name) continue;
+      const js = String(rule)
+        .replace(/q\.property\('kaleidoscope_ranching:sex'\) == 'male'/g, look.male ? "true" : "false")
+        .replace(/q\.property\('kaleidoscope_ranching:sleeping'\)/g, look.asleep ? "true" : "false")
+        .replace(/q\.(is_baby|is_sheared|is_saddled)/g, (_, flag) => (look[flag] ? "true" : "false"));
+      if (!/^(?:true|false|[\s!&|()])+$/.test(js)) {
+        fail(`part_visibility of "${name}" not understood: ${rule}`);
+        return false;
+      }
+      shown = Function(`return (${js});`)();
+    }
+    return shown;
+  };
   const geoBones = new Map();
   for (const path of walk(join(rp, "models", "entity")).filter((p) => p.endsWith(".json"))) {
     for (const geo of readJson(path)["minecraft:geometry"] ?? []) geoBones.set(geo.description.identifier, geo.bones ?? []);
@@ -620,6 +640,15 @@ for (const path of walk(join(bp, "blocks")).filter((p) => p.endsWith(".json"))) 
       for (const entry of rc?.part_visibility ?? []) {
         const bone = Object.keys(entry)[0];
         if (bone !== "*") need(bone, "render controller part_visibility");
+      }
+      // Hiding a bone does not hide the bones under it, so each needs its whole condition: with
+      // only "!q.is_sheared" the lambs were drawn inside the grown sheep's fleece.
+      const looks = LOOKS.map((look) => new Set(bones.filter((bone) => shownIn(rc?.part_visibility, bone.name, look)).map((bone) => bone.name)));
+      const byName = new Map(bones.map((bone) => [bone.name, bone]));
+      for (const bone of bones.filter((b) => b.cubes?.length)) {
+        for (let up = byName.get(bone.parent); up; up = byName.get(up.parent)) {
+          if (up.cubes?.length && looks.some((shown) => shown.has(bone.name) && !shown.has(up.name))) fail(`${where}: "${bone.name}" is still drawn when "${up.name}", which it hangs from, is hidden; give it the whole condition`);
+        }
       }
     }
     // Sexed, aged and shearable parts are switched by bone-name prefix (tools/art/animals.py).
@@ -809,6 +838,45 @@ for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith
   }
 }
 
+// ## The feed pipe's arms point the way their states say. In a model file +x is west and +z south;
+// ## the pipe is never turned, so arm_e must lie at -x (systems/feedPipe.js PIPE_FACES).
+{
+  const bones = readJson(join(rp, "models", "blocks", "kaleidoscope_ranching.feed_pipe.geo.json"))["minecraft:geometry"][0].bones;
+  const middle = { x: 0, y: 8, z: 0 };
+  for (const [arm, axis, sign] of [["n", "z", -1], ["s", "z", 1], ["e", "x", -1], ["w", "x", 1], ["u", "y", 1], ["d", "y", -1]]) {
+    const cube = bones.find((b) => b.name === `arm_${arm}`)?.cubes?.[0];
+    const i = "xyz".indexOf(axis);
+    if (!cube || (cube.origin[i] + cube.size[i] / 2 - middle[axis]) * sign <= 0) fail(`feed pipe: arm_${arm} does not reach toward its own side`);
+  }
+}
+
+// ## Every block has its sounds: one missing here is placed, walked on and broken with the game's fallback.
+{
+  const sounds = readJson(join(rp, "blocks.json"));
+  for (const { path, data } of blockFiles) {
+    if (!sounds[data.description.identifier]?.sound) fail(`${relative(root, path)}: no sound in blocks.json (SOUNDS in tools/gen_m3_art.py)`);
+  }
+}
+
+// ## Rugs are wool in every colour: no metal in their materials (tools/gen_pbr.py METAL_ACCENTS).
+{
+  const dir = join(rp, "textures", "blocks", "ranching");
+  for (const name of readdirSync(dir).filter((f) => /^rug(_\w+)?_mers\.png$/.test(f))) {
+    const { rgba } = PNG.read(join(dir, name));
+    if (rgba.some((v, i) => i % 4 === 0 && v > 0)) fail(`${name}: a rug must not be metal`);
+  }
+}
+
+// ## Box UV only on cubes with whole sides: the game rounds a side down before it finds the faces, so
+// ## a thin plate is drawn a pixel off (tools/fix_zfight.py writes per-face UVs for the others).
+for (const path of walk(join(rp, "models")).filter((p) => p.endsWith(".geo.json"))) {
+  for (const { name, cubes = [] } of readJson(path)["minecraft:geometry"][0].bones) {
+    if (cubes.some((c) => Array.isArray(c.uv) && c.size.some((v) => Math.abs(v - Math.round(v)) > 1e-4))) {
+      fail(`${relative(root, path)}: ${name} has a box-UV cube with an uneven side (run tools/fix_zfight.py)`);
+    }
+  }
+}
+
 // ## Block models: a square texture whose size matches the model (non-square ones drew
 // ## parts in the wrong colours or not at all), and single-sided rendering (plain
 // ## alpha_test also draws back faces, which flickered). Crossed-plane plants may use alpha_test.
@@ -891,11 +959,16 @@ for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith
   }
 }
 
-// ## core/feedback.js's AMBIENT table matches the animals' ambient sounds in packs/RP/sounds.json.
+// ## core/feedback.js's AMBIENT and VOICE tables match the animals' ambient sounds and pitches in packs/RP/sounds.json.
 {
   const feedback = readFileSync(join(bp, "scripts", "core", "feedback.js"), "utf8");
   const entities = JSON.parse(readFileSync(join(rp, "sounds.json"), "utf8")).entity_sounds?.entities ?? {};
-  for (const [id, { events }] of Object.entries(entities)) {
+  const table = feedback.split("export const VOICE = {")[1]?.split("};")[0] ?? "";
+  const voices = Object.fromEntries([...table.matchAll(/"([^"]+)": ([\d.]+)/g)].map(([, id, pitch]) => [id, Number(pitch)]));
+  for (const [id, { events, pitch = 1 }] of Object.entries(entities)) {
+    const [low, high = low] = [pitch].flat();
+    const middle = Math.round((low + high) * 500) / 1000;
+    if ((voices[id] ?? 1) !== middle) fail(`core/feedback.js VOICE: ${id} should be ${middle} (packs/RP/sounds.json)`);
     const sound = events?.ambient;
     if (sound && !feedback.includes(`"${id}": "${sound}"`)) fail(`core/feedback.js AMBIENT: ${id} should be "${sound}" (packs/RP/sounds.json)`);
   }
@@ -981,6 +1054,43 @@ for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith
   take("lard");
   CLICKED.forEach(take);
   for (const item of ITEMS) if (!consumed.has(item.id)) fail(`items.js: "${item.id}" (${item.zh}) has no use: no recipe, feed, dish, block or script consumes it`);
+}
+
+// ## The other way round: every block a player is meant to have can be had. A crafting recipe or a
+// ## machine makes it, or it is what an item turns into when set down. The pasture post went out in
+// ## 1.2.0 without a recipe, and the whole grazing system with it.
+{
+  const { PLACED_FOODS } = await load("placedFoods.js");
+  const { GUIDE_SKIP } = await load("guidebook.js"); // manure, the alfalfa crop, the gate's top half: never picked up
+  const { MACHINES } = await load("machines.js");
+  const made = new Set([...PLACED_FOODS.map((food) => food.block), ...Object.keys(GUIDE_SKIP)]);
+  for (const machine of Object.values(MACHINES)) for (const recipe of machine.recipes ?? []) for (const output of recipe.outputs) made.add(output.item);
+  for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json"))) {
+    const recipe = Object.values(readJson(path)).find((v) => v && typeof v === "object" && v.description);
+    if (recipe?.result?.item) made.add(recipe.result.item.replace("kaleidoscope_ranching:", ""));
+  }
+  for (const block of BLOCKS) if (!made.has(block.id)) fail(`blocks.js: "${block.id}" (${block.zh}) cannot be had in survival: no recipe or machine makes it`);
+}
+
+// --- 4c. Manifests -------------------------------------------------------------
+
+// ## The scripts only load where their @minecraft/server version exists (2.7.0 came with 1.26.20), so
+// ## an older game must refuse the pack instead of showing blocks that do nothing. Packs are linked by
+// ## UUID only to each other: Cookery is required, but its UUID changed between releases, and a link to
+// ## an old one says "missing dependency" with Cookery installed (api/cookery.js checks for it instead).
+{
+  const FIRST_ENGINE = { "2.7.0": [1, 26, 20] };
+  for (const base of ["packs", join("examples", "api-example")]) {
+    const packs = ["BP", "RP"].map((side) => [join(base, side, "manifest.json"), readJson(join(root, base, side, "manifest.json"))]);
+    const own = new Set(packs.map(([, manifest]) => manifest.header.uuid));
+    const server = packs[0][1].dependencies.find((d) => d.module_name === "@minecraft/server")?.version;
+    const wanted = FIRST_ENGINE[server];
+    if (!wanted) fail(`${packs[0][0]}: @minecraft/server ${server}: add the game version it first came with to FIRST_ENGINE`);
+    for (const [path, manifest] of packs) {
+      if (wanted && manifest.header.min_engine_version.join() !== wanted.join()) fail(`${path}: min_engine_version must be ${wanted.join(".")}, the first game with @minecraft/server ${server}`);
+      for (const { uuid } of manifest.dependencies ?? []) if (uuid && !own.has(uuid)) fail(`${path}: depends on the pack ${uuid}, which is not one of this add-on's`);
+    }
+  }
 }
 
 // --- 5. API example add-on -------------------------------------------------

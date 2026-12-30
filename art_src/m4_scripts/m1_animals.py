@@ -462,6 +462,9 @@ SHEEP = [
         ("face", [-3, 14, -15], [6, 6, 6]),
         ("nose", [-2, 14, -16], [4, 3, 1]),          # the muzzle: one pixel proud of the face, in the face's colour
         *pair("ear", [3, 17, -12], [2, 1, 2]),
+        # joins the head to the trunk once shorn (inside the fleece till then); low enough not to
+        # come out through the back as the head nods
+        ("skinneck", [-2.5, 12.75, -9.5], [5, 4, 2]),
     ]),
     ("wool_head", "a_head", [0, 19, -11], [("woolcap", [-3.5, 18, -13], [7, 3, 5])]),
     # a ram's horns: heavy spirals that leave the poll, curl back, down and forward round
@@ -485,7 +488,7 @@ SHEEP = [
         ("b_face", [-2.5, 10, -9], [5, 5, 4]),
         ("b_nose", [-1.5, 10, -10], [3, 2, 1]),     # one pixel proud, face-coloured
         *pair("b_ear", [2.5, 12, -7], [2, 1, 1]),
-        ("b_cap", [-3, 13, -8.5], [6, 2, 4]),
+        ("b_cap", [-3, 13.25, -8.5], [6, 2, 4]),     # proud of the skull, or its top would lie in the skull's
     ]),
     *legs("b_", "b_leg", [2, 8, 2], 1, -4, 2),
 ]
@@ -518,6 +521,7 @@ def sheep_paint(p, sex, wool):
     p.paint("b_ear", ear_fn(lamb, mix(lamb, (150, 120, 104), 0.22)))
     p.paint("b_leg", limb(lamb, (110, 92, 80), hoof_rows=1, seed="lambleg"))
     eyes(p, "b_face", 1)
+    p.paint("skinneck", stubble(skin, wool, "skinneck"))
 
 
 # --- Goat --------------------------------------------------------------------------
