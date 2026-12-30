@@ -13,6 +13,7 @@ import { startBreeding } from "./systems/breeding.js";
 import { startConversion } from "./systems/conversion.js";
 import { startVanillaParity } from "./systems/vanillaParity.js";
 import { startRoosters } from "./systems/rooster.js";
+import { startRepair } from "./systems/repair.js";
 import "./care_init.js";
 import { connectCareCore } from "./systems/careBridge.js";
 import { startM3 } from "./systems/m3.js";
@@ -43,6 +44,7 @@ startConversion();
 startBreeding(ANIMALS);
 startVanillaParity();
 startRoosters();
+startRepair();
 
 // M2: care core (registers its own components and events on import)
 connectCareCore();

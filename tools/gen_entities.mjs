@@ -157,8 +157,18 @@ function buildEntity(animal, t) {
     "minecraft:type_family": { family: [t.family, "mob", "ranching_livestock", `ranching_${sex}`] },
   });
 
+  // ## Removing a component group takes its components off the entity for good, even those the base
+  // ## `components` also have (measured on Bedrock Dedicated Server 1.26.71): the engine does not fall
+  // ## back to the base. A group that replaces a base component therefore needs a counterpart that puts
+  // ## the base value back, added by the event that ends it: `sleeping` has `awake`, `called` has
+  // ## `follow_food`. tools/validate.mjs refuses an event that leaves an animal without one.
+  const movement = { "minecraft:movement": { value: t.speed } };
+
   // A pig follows the rider's carrot on a stick as well, as in vanilla (tempted only: it does not eat it).
   const tempting = [...animal.temptItems.map(rid), ...(t.saddle ? ["minecraft:carrot_on_a_stick"] : [])];
+
+  // Coming to food in a player's hand.
+  const followFood = tempting.length ? { "minecraft:behavior.tempt": { priority: 4, speed_multiplier: 1.25, items: tempting } } : {};
 
   const adult = {
     "minecraft:experience_reward": { on_death: "q.last_hit_by_player ? Math.Random(1, 3) : 0" },
@@ -221,9 +231,11 @@ function buildEntity(animal, t) {
       },
       "minecraft:timer": { looping: false, time: 60, time_down_event: { event: g("uncalled"), target: "self" } },
     },
+    [g("follow_food")]: followFood,
     [g("persistent")]: { "minecraft:persistent": {} },
     // 1.1 動物作息 (systems/sleep.js): lying down for the night.
     [g("sleeping")]: { "minecraft:movement": { value: 0 } },
+    [g("awake")]: movement,
     // 企劃書: 動物會主動走向飼槽與水槽. Present until the animal has eaten and
     // drunk today (care/state.js triggers `sated`), added back when the next
     // day is settled (`hungry`), so a fed herd does not crowd its troughs all day.
@@ -331,7 +343,7 @@ function buildEntity(animal, t) {
     },
     // Death drops are handled by script (the carcass); see systems/carcass.js.
     "minecraft:loot": { table: `loot_tables/${NS}/empty.json` },
-    "minecraft:movement": { value: t.speed },
+    ...movement,
     "minecraft:navigation.walk": t.swims
       ? { can_path_over_water: true, can_swim: true, avoid_water: false, avoid_damage_blocks: true }
       : { can_path_over_water: true, avoid_water: true, avoid_damage_blocks: true },
@@ -352,16 +364,11 @@ function buildEntity(animal, t) {
     // sounds themselves are mapped per animal in RP sounds.json (SOUNDS below).
     "minecraft:ambient_sound_interval": { value: 8.0, range: 16.0, event_name: "ambient" },
     ...(t.goat ? goatJump() : {}),
+    ...followFood,
   };
-  if (animal.temptItems.length) {
-    components["minecraft:behavior.tempt"] = {
-      priority: 4,
-      speed_multiplier: 1.25,
-      items: tempting,
-    };
-  }
+  // ## A boolean: in format 1.21.0 the engine ignores the text "no" and the damage goes through.
   if (t.noFallDamage) {
-    components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: "no" } };
+    components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: false } };
   }
   // The high jump needs the vanilla goat's softer landing: 10 points less from every fall.
   if (t.goat) {
@@ -419,14 +426,18 @@ function buildEntity(animal, t) {
     [g("make_persistent")]: {
       sequence: [{ remove: { component_groups: [g("wild")] } }, { add: { component_groups: [g("persistent")] } }],
     },
-    [g("called")]: { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("called")] } }] },
-    [g("uncalled")]: { remove: { component_groups: [g("called")] } },
+    [g("called")]: { sequence: [{ remove: { component_groups: [g("called"), g("follow_food")] } }, { add: { component_groups: [g("called")] } }] },
+    [g("uncalled")]: { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("follow_food")] } }] },
     [g("sated")]: { remove: { component_groups: [g("seeking")] } },
     [g("hungry")]: { sequence: [{ remove: { component_groups: [g("itchy")] } }, { add: { component_groups: [g("seeking")] } }] },
     [g("itchy")]: { add: { component_groups: [g("itchy")] } },
     [g("groomed")]: { remove: { component_groups: [g("itchy")] } },
-    [g("fall_asleep")]: { add: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: true } },
-    [g("wake_up")]: { remove: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: false } },
+    [g("fall_asleep")]: {
+      sequence: [{ remove: { component_groups: [g("awake")] } }, { add: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: true } }],
+    },
+    [g("wake_up")]: {
+      sequence: [{ remove: { component_groups: [g("sleeping")] } }, { add: { component_groups: [g("awake")] }, set_property: { [SLEEPING]: false } }],
+    },
     // M2's ear tag triggers this (data/m1_contract.js EVENT_ADD_EAR_TAG).
     [g("add_ear_tag")]: {
       sequence: [{ remove: { component_groups: [g("wild")] } }, { add: { component_groups: [g("persistent")] } }],
@@ -565,7 +576,7 @@ writeFileSync(
           "minecraft:type_family": { family: ["ranching_hitch_knot", "inanimate"] },
           "minecraft:collision_box": { width: 0.25, height: 0.25 },
           "minecraft:health": { value: 1, max: 1 },
-          "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: "no" } },
+          "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: false } },
           "minecraft:physics": { has_gravity: false, has_collision: false },
           "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false },
           "minecraft:persistent": {},
@@ -654,7 +665,7 @@ writeFileSync(
           "minecraft:type_family": { family: ["kt_runtime_visual", "inanimate"] },
           "minecraft:collision_box": { width: 0, height: 0 },
           "minecraft:health": { value: 1, max: 1 },
-          "minecraft:damage_sensor": { triggers: [{ cause: "all", deals_damage: "no" }] },
+          "minecraft:damage_sensor": { triggers: [{ cause: "all", deals_damage: false }] },
           "minecraft:physics": { has_gravity: false, has_collision: false },
           "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false },
           "minecraft:persistent": {},

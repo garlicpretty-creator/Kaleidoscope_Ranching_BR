@@ -44,7 +44,7 @@ import {
   TREADMILL_ANIMALS, TREADMILL_DUSK, TURN_BELOW, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE,
   WINDMILL_FROM, WINDMILL_MAX, WINDMILL_STEP,
 } from "../data/power.js";
-import { ensureKnot, findKnot, free, leash, ledBy } from "./hitchingPost.js";
+import { ensureKnot, findKnot, free, ledBy, tieTo } from "./hitchingPost.js";
 
 export const DRIVE_BELT = rid("drive_belt");
 const TURN = rid("turn");
@@ -369,13 +369,13 @@ export function tieToTreadmill(block, player) {
     if (tied) return refuse(player);
     const animal = led.find(walker);
     if (!animal) return refuse(player, led[0]);
-    leash(animal).leashTo(ensureKnot(block));
+    if (!tieTo(animal, ensureKnot(block))) return refuse(player, animal); // too far away
     block.dimension.playSound("leashknot.place", block.location);
     startNow(block);
     return;
   }
   if (!tied) return refuse(player);
-  leash(tied).leashTo(player);
+  if (!tieTo(tied, player)) return refuse(player, tied); // too far from you
   cue(block, "leashknot.break");
   startNow(block);
 }

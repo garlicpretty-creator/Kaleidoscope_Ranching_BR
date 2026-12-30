@@ -10,6 +10,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PNG } from "./png.mjs";
 import { drawnFor, lowestPoint } from "./posed.mjs";
+import { damageProblems, groupProblems } from "./entity_rules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = join(root, "packs", "BP", "scripts", "data");
@@ -282,6 +283,13 @@ const clientEntities = new Map();
 for (const path of walk(join(rp, "entity")).filter((p) => p.endsWith(".json"))) {
   const description = readJson(path)["minecraft:client_entity"].description;
   clientEntities.set(description.identifier, { description, path });
+}
+
+// What the engine does with component groups and damage sensors (tools/entity_rules.mjs).
+for (const path of [bp, join(root, "examples")].flatMap(walk).filter((p) => /[\\/]entities[\\/][^\\/]+\.json$/.test(p))) {
+  const file = readJson(path);
+  const entity = file["minecraft:entity"];
+  for (const problem of [...groupProblems(entity), ...damageProblems(entity, file.format_version)]) fail(`${relative(root, path)}: ${problem}`);
 }
 
 for (const path of walk(join(bp, "entities")).filter((p) => p.endsWith(".json"))) {
