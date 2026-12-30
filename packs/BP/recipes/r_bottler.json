@@ -31,6 +31,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:piston"
+      },
+      {
         "item": "kaleidoscope_ranching:bottler"
       }
     ]

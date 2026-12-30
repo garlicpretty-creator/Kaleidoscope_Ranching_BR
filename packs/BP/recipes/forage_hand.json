@@ -10,12 +10,12 @@
     "ingredients": [
       {
         "item": "minecraft:wheat",
-        "count": 3
+        "count": 2
       }
     ],
     "result": {
       "item": "kaleidoscope_ranching:forage",
-      "count": 2
+      "count": 1
     },
     "unlock": [
       {

@@ -29,6 +29,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "kaleidoscope_ranching:aging_rack"
+      },
+      {
         "item": "kaleidoscope_ranching:aging_cellar"
       }
     ]

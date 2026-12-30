@@ -29,6 +29,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:string"
+      },
+      {
         "item": "kaleidoscope_ranching:spinning_wheel"
       }
     ]

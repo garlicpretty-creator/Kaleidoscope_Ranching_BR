@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.90",
+  "format_version": "1.21.100",
   "minecraft:block": {
     "description": {
       "identifier": "kaleidoscope_ranching:compost_bin",
@@ -45,6 +45,9 @@
         "seconds_to_destroy": 1.5
       },
       "minecraft:map_color": "#6b4a2a",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
       "kaleidoscope_ranching:compost_bin": {}
     }
   }

@@ -38,6 +38,21 @@
     },
     "unlock": [
       {
+        "item": "minecraft:brick"
+      },
+      {
+        "item": "minecraft:campfire"
+      },
+      {
+        "item": "kaleidoscope_ranching:butcher_rack"
+      },
+      {
+        "item": "minecraft:bricks"
+      },
+      {
+        "item": "minecraft:furnace"
+      },
+      {
         "item": "kaleidoscope_ranching:smokehouse"
       }
     ]

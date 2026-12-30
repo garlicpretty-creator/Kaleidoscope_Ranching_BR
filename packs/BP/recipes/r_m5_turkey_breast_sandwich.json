@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:cooked_turkey_breast"
+      },
+      {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      },
+      {
         "item": "kaleidoscope_ranching:turkey_breast_sandwich"
       }
     ]

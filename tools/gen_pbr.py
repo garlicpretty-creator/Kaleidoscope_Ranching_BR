@@ -90,7 +90,8 @@ RULES = [
     (r"^blocks/ranching/horn_decor$", "bone"),
     (r"^blocks/ranching/", "wood"),
     # Items
-    (r"^items/.*/(milking_pail|cowbell|manure_fork|ear_tag)$", "metal"),
+    (r"^items/.*/(milking_pail|cowbell|manure_fork)$", "metal"),
+    (r"^items/.*/ear_tag$", "plastic"),
     (r"^items/.*/(nursing_bottle|\w+_milk(_fine|_superb)?|cream|whey|yogurt|skim_milk)$", "glass"),
     (r"^items/.*/(butter|ghee|lard|beef_tallow|mutton_tallow|pork_fat|fresh_cheese|cheese_slice|aged_cheese_wheel|\w*cheese\w*|mozzarella|chhurpi\w*|ricotta|milk_tofu|custard|\w+_ice_cream)$", "fat"),
     (r"^items/.*/(large_bone|cattle_horn|billy_goat_horn|chicken_frame)$", "bone"),

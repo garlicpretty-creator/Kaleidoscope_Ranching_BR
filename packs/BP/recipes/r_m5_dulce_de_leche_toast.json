@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_ranching:dulce_de_leche"
+      },
+      {
         "item": "kaleidoscope_ranching:dulce_de_leche_toast"
       }
     ]

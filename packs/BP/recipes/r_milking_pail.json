@@ -21,6 +21,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bucket"
+      },
+      {
         "item": "kaleidoscope_ranching:milking_pail"
       }
     ]

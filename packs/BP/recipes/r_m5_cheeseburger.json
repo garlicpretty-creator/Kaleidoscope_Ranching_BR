@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:hamburg_steak"
+      },
+      {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_ranching:cheese_slice"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      },
+      {
         "item": "kaleidoscope_ranching:cheeseburger"
       }
     ]

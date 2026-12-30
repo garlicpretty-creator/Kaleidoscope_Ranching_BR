@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:custard"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_egg_tart"
       }
     ]

@@ -369,6 +369,13 @@
           "kaleidoscope_ranching:mixed_feed",
           "kaleidoscope_ranching:concentrate_feed"
         ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": "yes",
+          "damage_modifier": -10
+        }
       }
     },
     "events": {

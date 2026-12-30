@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:pork_mince"
+      },
+      {
+        "item": "kaleidoscope_ranching:large_bone"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_xiaolongbao"
       }
     ]

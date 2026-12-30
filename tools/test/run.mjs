@@ -2875,9 +2875,9 @@ test("guidebook: entries sit under the chapter of their creative group", () => {
   for (const animal of GB_ANIMALS) equal(gbEntry.get(gbNs(animal.id)).category, "animals", `${animal.id}: chapter`);
 });
 
-test("guidebook: every entry has one to four lines (animals up to seven) in English, Traditional and Simplified Chinese", () => {
+test("guidebook: every entry has one to five lines (animals up to seven) in English, Traditional and Simplified Chinese", () => {
   for (const entry of GB.entries) {
-    const most = entry.category === "animals" ? 7 : 4; // Cookery shows at most 8
+    const most = entry.category === "animals" ? 7 : 5; // Cookery shows at most 8
     for (const locale of GB_LOCALES) {
       const lines = gbLines(entry, locale);
       assert(Array.isArray(lines) && lines.length >= 1 && lines.length <= most, `${entry.id}: 1-${most} ${locale} lines`);
@@ -2994,7 +2994,43 @@ test("guidebook: rules the action bar used to explain are written in the entries
   for (const animal of GB_ANIMALS) {
     says(animal.id, "zh_TW", "最愛", "好感度", "睡覺");
     says(animal.id, "en_US", "favorite treat", "Affection", "sleeps");
+    const treat = GB_ITEMS.find((item) => item.id === animal.treat);
+    says(animal.id, "zh_TW", `最愛${treat.zh}`);
+    says(animal.id, "en_US", treat.en);
+    if (animal.breedItems.length) says(animal.id, "zh_TW", "一公一母");
+    if (animal.coldHardy) says(animal.id, "zh_TW", "不怕冷");
   }
+  // Which class a feed belongs to, and that wheat is not grain.
+  says("trough", "zh_TW", "乾草類：小麥", "穀粒類：小麥、甜菜、南瓜、西瓜、火炬花的種子", "蔬菜類：胡蘿蔔", "雞、鴨、鵝、鵪鶉不吃");
+  says("milking_pail", "zh_TW", "牛奶桶");
+  says("alpaca_carcass", "zh_TW", "沒剪過毛的羊駝，第一刀先切下 2 份羊駝毛");
+  says("sheep_carcass", "zh_TW", "1 塊同色的羊毛");
+  assert(!gbLines(gbEntry.get(gbNs("goat_carcass")), "zh_TW").join("").includes("沒剪過毛"), "a goat is not shorn");
+  // Breeding goes by the day's four needs, not by hearts (systems/careBridge.js).
+  assert(GB.text.zh_TW.intro.includes("當天四項都做到才能繁殖"), "front page: what breeding needs");
+  assert(GB.text.en_US.intro.includes("breed only when both parents have had all four that day"), "front page, en_US");
+});
+
+test("guidebook: vanilla things and Ranching blocks go by their in-game names", () => {
+  // Words that are no block's or item's name in zh_TW, or belong to another one.
+  const zh = [...GB.entries.flatMap((e) => gbLines(e, "zh_TW")), GB.text.zh_TW.intro].join(" ");
+  for (const word of ["煉藥鍋", "浮冰", "吊架", "產蛋箱", "飼料槽", "乾草塊", "岩漿", "煤炭塊", "鐵桶", "木棒", "兔皮"]) assert(!zh.includes(word), `zh_TW lines never say "${word}"`);
+  assert(!/[^青]草方塊/.test(zh), "a grass block is 青草方塊");
+  const en = [...GB.entries.flatMap((e) => gbLines(e, "en_US")), GB.text.en_US.intro].join(" ");
+  assert(!/notebook/i.test(en), "the item is the Observation Journal");
+  equal(GB.names.zh_TW[gbNs("beef_sirloin")], "生牛排", "not vanilla's cooked 牛排");
+});
+
+test("guidebook: zh_CN uses the mainland names, and tells butter from cream", () => {
+  const cn = [...GB.entries.flatMap((e) => gbLines(e, "zh_CN")), ...Object.values(GB.names.zh_CN), GB.text.zh_CN.intro].join(" ");
+  for (const word of ["锅釜", "冰砖", "灰壤", "粉雪", "牵绳", "玻璃片", "甜莓", "罂粟", "生猪肉", "起司", "淡黄油", "鲜奶油", "蛋塔", "牠"]) assert(!cn.includes(word), `zh_CN never says "${word}"`);
+  for (const word of ["炼药锅", "干草块", "岩浆块", "拴绳", "细雪", "虞美人"]) assert(cn.includes(word), `zh_CN says "${word}"`);
+  const name = (id) => GB.names.zh_CN[gbNs(id)];
+  equal(name("butter"), "黄油", "butter");
+  equal(name("cream"), "淡奶油", "cream");
+  equal(name("cream_separator"), "奶油分离器", "the separator makes cream");
+  equal(name("cream_stew"), "奶油炖菜", "a cream dish");
+  equal(name("butter_steak"), "黄油煎牛排", "a butter dish");
 });
 
 test("guidebook: dishes use Cookery's station names, so their recipes show translated and timed", () => {
@@ -4841,6 +4877,28 @@ test("1.1: the observation journal reads an animal's health, rest, produce, fami
   assert(keys.includes("observe.produce.moult_shy"), "moulting needs hearts");
 });
 
+test("1.2.1: the journal tells a bird's keeper about nest boxes, not about the day's care", () => {
+  clearWorld();
+  const text = (animal) => JSON.stringify(notebookUi.observe(animal));
+  for (const sex of ["female", "male"]) {
+    const bird = ranch("chicken", 0, sex);
+    assert(text(bird).includes("observe.family.by_egg"), `${sex}: breeds through eggs`);
+    assert(!/observe\.family\.(not_)?ready/.test(text(bird)), `${sex}: no "care for it first"`);
+  }
+  assert(text(ranch("chicken", 3, "female")).includes('observe.produce.lays"'), "a hen lays today");
+  const turkey = text(ranch("turkey", 6, "female"));
+  assert(turkey.includes("observe.produce.lays_every") && !turkey.includes('observe.produce.lays"'), "a turkey lays every few days");
+  assert(text(ranch("cow", 9, "female")).includes("observe.family.not_ready"), "a cow still needs the day's care");
+  // Every observe.* key the journal can show has its text.
+  const source = readFileSync(new URL("../../packs/BP/scripts/ui/notebook.js", import.meta.url), "utf8");
+  const keys = [...source.matchAll(/"((?:age|hearts|needs|health|rest|produce|family|gear)\.[a-z_]+)"/g)].map((m) => m[1]);
+  assert(keys.includes("family.by_egg") && keys.includes("produce.lays_every"), "the new lines are read");
+  for (const lang of ["zh_TW", "zh_CN", "en_US"]) {
+    const have = readFileSync(new URL(`../../packs/RP/texts/${lang}.lang`, import.meta.url), "utf8");
+    for (const key of keys) assert(have.includes(`kaleidoscope_ranching.ui.observe.${key}=`), `${lang} has ${key}`);
+  }
+});
+
 // --- 1.1 美術: what is worn or hung can be seen ---------------------------------
 
 test("1.1: gear put on an animal sets its synced property, and taking it off clears it", () => {
@@ -5798,7 +5856,6 @@ function breakIt(id, block) {
   COMPONENTS[`${NS}:${id}`].onBreak(event);
   __advance(1);
 }
-const dropped = (typeId) => overworld.items.reduce((sum, { item }) => sum + (item.typeId === typeId ? item.amount : 0), 0);
 /** Whether the block's moving part moves now (a player must be near). */
 function turns(block) {
   const from = state(block, "turn");

@@ -29,6 +29,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:drive_belt"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
         "item": "kaleidoscope_ranching:belt_pulley"
       }
     ]

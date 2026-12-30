@@ -29,6 +29,48 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:cow_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:sheep_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:goat_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:pig_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:chicken_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:rabbit_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:duck_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:goose_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:buffalo_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:yak_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:quail_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:turkey_carcass"
+      },
+      {
+        "item": "kaleidoscope_ranching:alpaca_carcass"
+      },
+      {
         "item": "kaleidoscope_ranching:butcher_rack"
       }
     ]

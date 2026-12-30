@@ -25,6 +25,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:nursing_bottle"
+      },
+      {
         "item": "kaleidoscope_ranching:nursing_trough"
       }
     ]

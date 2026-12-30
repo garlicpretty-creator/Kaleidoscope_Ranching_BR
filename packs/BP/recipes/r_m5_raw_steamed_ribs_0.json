@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:pork_ribs"
+      },
+      {
+        "item": "kaleidoscope_cookery:rice"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_steamed_ribs"
       }
     ]

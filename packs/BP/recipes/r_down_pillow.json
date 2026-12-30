@@ -22,6 +22,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:down"
+      },
+      {
+        "item": "kaleidoscope_ranching:felt"
+      },
+      {
         "item": "kaleidoscope_ranching:down_pillow"
       }
     ]

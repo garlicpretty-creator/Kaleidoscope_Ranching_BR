@@ -35,6 +35,21 @@
     },
     "unlock": [
       {
+        "item": "minecraft:copper_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:furnace"
+      },
+      {
         "item": "kaleidoscope_ranching:pasteurizer"
       }
     ]

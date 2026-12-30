@@ -86,7 +86,9 @@ export function observe(e) {
     if (product.via === "milking_pail") {
       produce.push(O(e.getDynamicProperty(LAST_MILKED_DAY) === day ? "produce.milked" : produces ? "produce.milk_ready" : "produce.no_milk"));
     } else {
-      produce.push(O(produces ? "produce.lays" : "produce.no_eggs"));
+      // Some birds skip days (the turkey), so "today" would be wrong half the time.
+      const every = species.layEvery ?? 1;
+      produce.push(!produces ? O("produce.no_eggs") : every > 1 ? O("produce.lays_every", [`${every}`]) : O("produce.lays"));
     }
   }
   const moult = moultOf(e.typeId);
@@ -105,6 +107,9 @@ export function observe(e) {
       const feeds = e.getDynamicProperty(NURSING_FEEDS) ?? 0;
       out.push(O("family.nursed", [`${feeds}`, `${NURSING_FEEDS_TO_GROW}`]));
     } else out.push(O("family.growing"));
+  } else if (species?.reproduction === "egg") {
+    // Birds breed through fertilized eggs, whatever their care that day.
+    out.push(O("family.by_egg"));
   } else if (female && daysToBirth(e) > 0) {
     out.push(O("family.pregnant", [`${daysToBirth(e)}`]));
   } else if (isResting(e)) {

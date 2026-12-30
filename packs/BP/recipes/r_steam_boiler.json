@@ -35,6 +35,21 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:pressure_gauge"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:brick"
+      },
+      {
+        "item": "minecraft:furnace"
+      },
+      {
         "item": "kaleidoscope_ranching:steam_boiler"
       }
     ]

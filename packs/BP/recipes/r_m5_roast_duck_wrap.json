@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:cooked_duck_meat"
+      },
+      {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      },
+      {
         "item": "kaleidoscope_ranching:roast_duck_wrap"
       }
     ]

@@ -31,6 +31,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:piston"
+      },
+      {
+        "item": "kaleidoscope_ranching:meat_grinder"
+      },
+      {
         "item": "kaleidoscope_ranching:sausage_filler"
       }
     ]

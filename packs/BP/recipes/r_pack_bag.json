@@ -26,6 +26,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:felt"
+      },
+      {
+        "item": "kaleidoscope_ranching:oiled_leather"
+      },
+      {
         "item": "kaleidoscope_ranching:pack_bag"
       }
     ]

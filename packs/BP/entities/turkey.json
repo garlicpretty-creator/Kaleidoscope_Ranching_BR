@@ -46,6 +46,12 @@
         },
         "minecraft:ageable": {
           "duration": 1200,
+          "feed_items": [
+            "minecraft:wheat_seeds",
+            "minecraft:wheat",
+            "kaleidoscope_ranching:mixed_feed",
+            "kaleidoscope_ranching:concentrate_feed"
+          ],
           "pause_growth_items": [
             "minecraft:golden_dandelion"
           ],

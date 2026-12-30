@@ -29,6 +29,15 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bricks"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "kaleidoscope_ranching:compost_bin"
+      },
+      {
         "item": "kaleidoscope_ranching:biogas_digester"
       }
     ]

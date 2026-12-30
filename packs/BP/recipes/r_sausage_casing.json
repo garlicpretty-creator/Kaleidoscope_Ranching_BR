@@ -18,6 +18,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:cleaned_intestine"
+      },
+      {
         "item": "kaleidoscope_ranching:sausage_casing"
       }
     ]

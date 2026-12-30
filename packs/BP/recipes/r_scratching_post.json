@@ -25,6 +25,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:brush"
+      },
+      {
         "item": "kaleidoscope_ranching:scratching_post"
       }
     ]

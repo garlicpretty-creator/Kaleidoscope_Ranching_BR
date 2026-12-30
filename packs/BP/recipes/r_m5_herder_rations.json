@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:beef_jerky"
+      },
+      {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "minecraft:sweet_berries"
+      },
+      {
         "item": "kaleidoscope_ranching:herder_rations"
       }
     ]

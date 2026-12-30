@@ -19,6 +19,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:yarn"
+      },
+      {
         "item": "kaleidoscope_ranching:felt"
       }
     ]

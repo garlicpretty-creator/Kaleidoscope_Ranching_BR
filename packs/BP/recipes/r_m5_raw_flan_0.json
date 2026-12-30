@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "minecraft:egg"
+      },
+      {
+        "item": "kaleidoscope_ranching:condensed_milk"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_flan"
       }
     ]

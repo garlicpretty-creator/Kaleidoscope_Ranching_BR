@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:salted_duck_egg"
+      },
+      {
+        "item": "kaleidoscope_ranching:butter"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_custard_bun"
       }
     ]

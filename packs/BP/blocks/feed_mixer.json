@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.90",
+  "format_version": "1.21.100",
   "minecraft:block": {
     "description": {
       "identifier": "kaleidoscope_ranching:feed_mixer",
@@ -23,6 +23,9 @@
         "seconds_to_destroy": 2.0
       },
       "minecraft:map_color": "#9a6a3a",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
       "minecraft:crafting_table": {
         "table_name": "tile.kaleidoscope_ranching:feed_mixer.name",
         "crafting_tags": [

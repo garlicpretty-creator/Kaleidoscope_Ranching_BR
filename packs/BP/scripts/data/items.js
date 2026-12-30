@@ -99,7 +99,7 @@ const MEAT = [
 const CUTS = [
   ["beef_brisket", "牛腩", "Beef Brisket", "cut"],
   ["beef_shank", "牛腱", "Beef Shank", "cut"],
-  ["beef_sirloin", "牛排", "Beef Sirloin", "cut"],
+  ["beef_sirloin", "生牛排", "Beef Sirloin", "cut"],
   ["pork_belly", "五花肉", "Pork Belly", "cut"],
   ["pork_ribs", "排骨", "Pork Ribs", "cut"],
   ["pork_trotter", "豬蹄", "Pork Trotter", "cut"],

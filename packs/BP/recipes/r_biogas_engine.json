@@ -35,6 +35,21 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:blast_furnace"
+      },
+      {
+        "item": "minecraft:copper_ingot"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
         "item": "kaleidoscope_ranching:biogas_engine"
       }
     ]

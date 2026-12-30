@@ -25,6 +25,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_nugget"
+      },
+      {
+        "item": "minecraft:barrel"
+      },
+      {
         "item": "kaleidoscope_ranching:silage_barrel"
       }
     ]

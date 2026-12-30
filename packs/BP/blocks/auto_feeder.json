@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.90",
+  "format_version": "1.21.100",
   "minecraft:block": {
     "description": {
       "identifier": "kaleidoscope_ranching:auto_feeder",
@@ -23,6 +23,9 @@
         "seconds_to_destroy": 2.0
       },
       "minecraft:map_color": "#5b5b5b",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
       "kaleidoscope_ranching:auto_feeder": {}
     }
   }

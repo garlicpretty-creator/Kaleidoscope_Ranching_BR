@@ -26,6 +26,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:glass"
+      },
+      {
         "item": "kaleidoscope_ranching:fermenting_jar"
       }
     ]

@@ -35,6 +35,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:oak_fence"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:shears"
+      },
+      {
         "item": "kaleidoscope_ranching:shearing_station"
       }
     ]

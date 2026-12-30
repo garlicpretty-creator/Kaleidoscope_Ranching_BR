@@ -24,6 +24,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:lard"
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      },
+      {
         "item": "kaleidoscope_ranching:machine_oil"
       }
     ]

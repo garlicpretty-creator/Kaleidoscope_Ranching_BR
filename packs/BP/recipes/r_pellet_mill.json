@@ -32,6 +32,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "kaleidoscope_ranching:feed_mixer"
+      },
+      {
+        "item": "minecraft:smooth_stone"
+      },
+      {
         "item": "kaleidoscope_ranching:pellet_mill"
       }
     ]

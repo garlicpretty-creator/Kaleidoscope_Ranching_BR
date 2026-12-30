@@ -29,6 +29,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:glass"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:incubator"
       }
     ]
