@@ -26,8 +26,8 @@ const STATION = rid("shearing_station");
 export const SHORN_DAY = "kr:shorn_day";
 /**
  * The day a sheep or alpaca was last sent the shear event, until it is seen shorn.
- * ## Blocks tick further out than animals: out there the event waits until the animal ticks again,
- * ## and without this the station would take a fleece off it on every pass.
+ * ## Blocks tick further out than animals: on an animal that stands still out there the event does
+ * ## nothing yet, and without this the station would take a fleece off it on every pass.
  */
 export const SHEAR_SENT = "kr:shear_sent";
 
