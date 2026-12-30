@@ -24,12 +24,20 @@ import { fleeceOf, shearable } from "./vanillaParity.js";
 const STATION = rid("shearing_station");
 /** The day a goat, yak or rabbit was last combed by a station (on the animal). */
 export const SHORN_DAY = "kr:shorn_day";
+/**
+ * The day a sheep or alpaca was last sent the shear event, until it is seen shorn.
+ * ## Blocks tick further out than animals: out there the event waits until the animal ticks again,
+ * ## and without this the station would take a fleece off it on every pass.
+ */
+export const SHEAR_SENT = "kr:shear_sent";
 
 /** What the station takes off `animal` now: an ItemStack-like { typeId, amount }, or undefined. */
 function shear(animal, day) {
   if (shearable(animal)) {
     const stack = fleeceOf[animal.typeId](animal);
     animal.triggerEvent("kaleidoscope_ranching:shear");
+    animal.setDynamicProperty(SHEAR_SENT, day);
+    system.runTimeout(() => animal.isValid && forgetIfShorn(animal), 2);
     return { typeId: stack.typeId, amount: stack.amount };
   }
   const daily = SHEARING_STATION.daily[shortId(animal.typeId)];
@@ -38,9 +46,15 @@ function shear(animal, day) {
   return { typeId: rid(daily), amount: 1 };
 }
 
+/** The event has arrived: the animal can be shorn again as soon as its fleece is back. */
+function forgetIfShorn(animal) {
+  if (animal.hasComponent("minecraft:is_sheared")) animal.setDynamicProperty(SHEAR_SENT, undefined);
+}
+
 /** Whether the station would take anything off `animal` now (without doing it). */
 function wouldShear(animal, day) {
-  if (shearable(animal)) return true;
+  if (shearable(animal)) return animal.getDynamicProperty(SHEAR_SENT) !== day;
+  if (animal.getDynamicProperty(SHEAR_SENT) !== undefined) forgetIfShorn(animal);
   const daily = SHEARING_STATION.daily[shortId(animal.typeId)];
   return !!daily && !isBaby(animal) && animal.getDynamicProperty(SHORN_DAY) !== day;
 }
