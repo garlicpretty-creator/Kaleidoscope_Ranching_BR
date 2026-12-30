@@ -15,8 +15,8 @@
 // ## kept until the next change. Sources and transmission are clock blocks (core/blockClock.js):
 // ## each pass a source works out its output and each turning part looks up its network's supply.
 // ## Between passes the turning parts step their `turn` state on one interval, and only within
-// ## TURN_RANGE of a player and no more than TURN_BELOW under one. A second interval looks at the
-// ## clutches' redstone signals. What each machine asks for is counted once a pass.
+// ## TURN_RANGE of a player and no more than TURN_BELOW under one. The same interval first looks at
+// ## the clutches' redstone signals. What each machine asks for is counted once a pass.
 //
 // Machines (M17 onwards) join with registerMachine(typeId, { demand, working }): they connect on
 // every face, and machineSpeed(block) is the share of full speed their network gives them.
@@ -37,10 +37,11 @@ import { rid, shortId } from "../core/ids.js";
 import { consumeMainHand, dropItems, isCreative, mainHand } from "../core/inventory.js";
 import { needsMetToday } from "../care/state.js";
 import { emitRanchEvent } from "../core/events.js";
+import { nextTick } from "../core/interact.js";
 import { addFx } from "./blockFx.js";
 import { clearWear, maintenanceFactor, noteWork, startMaintenance } from "./maintenance.js";
 import {
-  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, CLUTCH_TICKS, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION,
+  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION,
   TREADMILL_ANIMALS, TREADMILL_DUSK, TURN_BELOW, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE,
   WINDMILL_FROM, WINDMILL_MAX, WINDMILL_STEP,
 } from "../data/power.js";
@@ -119,7 +120,10 @@ function joins(block, [dx, dy, dz]) {
 
 const clutchCut = (block) => {
   try {
-    return (block.getRedstonePower?.() ?? 0) > 0;
+    // ## Unreadable for two ticks after the block changes a state (`turn` steps every four): the
+    // ## last answer holds until then.
+    const power = block.getRedstonePower();
+    return power === undefined ? clutchSeen.get(blockKeyOf(block)) === true : power > 0;
   } catch {
     return false;
   }
@@ -495,6 +499,7 @@ function warnTooLong(block) {
 
 /** Moves every turning part near a player one frame on (fast ones every step, slow every other). */
 export function stepTurning() {
+  watchClutches(); // ## first: a step blanks the clutch's reading for two of the four ticks to the next
   step++;
   if (!turning.size || !blockFxEnabled()) return;
   const players = world.getAllPlayers();
@@ -643,7 +648,7 @@ export const clutchComponent = powerBlockEvents();
 
 export const beltPulleyComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player && mainHand(player)?.getItem()?.typeId === DRIVE_BELT) system.run(() => fitBelt(block, player));
+    if (player && mainHand(player)?.getItem()?.typeId === DRIVE_BELT) nextTick(block, player, fitBelt);
   },
   onPlayerBreak(event) {
     unlinkBelt(dimensionOf(event), event.block.location, brokenType(event));
@@ -661,7 +666,7 @@ function spillFuel(dimension, location, typeId) {
 
 export const boilerComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => fuelBoiler(block, player));
+    if (player) nextTick(block, player, fuelBoiler);
   },
   onPlayerBreak(event) {
     spillFuel(dimensionOf(event), event.block.location, brokenType(event));
@@ -670,7 +675,7 @@ export const boilerComponent = breakAlso(powerBlockEvents({
 
 export const treadmillComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => tieToTreadmill(block, player));
+    if (player) nextTick(block, player, tieToTreadmill);
   },
   onPlayerBreak(event) {
     free(dimensionOf(event), event.block.location, brokenType(event));
@@ -737,7 +742,6 @@ export function startPower() {
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);
-  system.runInterval(watchClutches, CLUTCH_TICKS);
   startMaintenance(isMachine);
   // 1.2 M21: other add-ons' power blocks have no Ranching component; watch them come and go.
   const foreignChanged = (typeId, dimension, location) => {
