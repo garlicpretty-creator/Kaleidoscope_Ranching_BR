@@ -17,7 +17,14 @@
     },
     "components": {
       "minecraft:display_name": "tile.kaleidoscope_ranching:salt_lick.name",
-      "minecraft:geometry": "geometry.kaleidoscope_ranching.salt_lick",
+      "minecraft:geometry": {
+        "identifier": "geometry.kaleidoscope_ranching.salt_lick",
+        "bone_visibility": {
+          "lick_1": "q.block_state('kaleidoscope_ranching:bites') <= 2",
+          "lick_2": "q.block_state('kaleidoscope_ranching:bites') > 2 && q.block_state('kaleidoscope_ranching:bites') <= 4",
+          "lick_3": "q.block_state('kaleidoscope_ranching:bites') > 4"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "kr_salt_lick",

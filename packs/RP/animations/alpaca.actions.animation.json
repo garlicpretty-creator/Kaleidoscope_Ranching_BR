@@ -289,28 +289,28 @@
           "rotation": [
             "math.sin(q.anim_time * 720) * 25",
             0,
-            "-math.abs(math.sin(q.anim_time * 1080)) * 30"
+            "math.abs(math.sin(q.anim_time * 1080)) * 30"
           ]
         },
         "b_ear_left": {
           "rotation": [
             "math.sin(q.anim_time * 720) * 25",
             0,
-            "-math.abs(math.sin(q.anim_time * 1080)) * 30"
+            "math.abs(math.sin(q.anim_time * 1080)) * 30"
           ]
         },
         "a_ear_right": {
           "rotation": [
             "math.sin(q.anim_time * 720) * 25",
             0,
-            "math.abs(math.sin(q.anim_time * 1080)) * 30"
+            "-math.abs(math.sin(q.anim_time * 1080)) * 30"
           ]
         },
         "b_ear_right": {
           "rotation": [
             "math.sin(q.anim_time * 720) * 25",
             0,
-            "math.abs(math.sin(q.anim_time * 1080)) * 30"
+            "-math.abs(math.sin(q.anim_time * 1080)) * 30"
           ]
         }
       }

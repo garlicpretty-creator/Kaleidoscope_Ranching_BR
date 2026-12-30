@@ -41,40 +41,26 @@
         },
         "head": {
           "rotation": [
-            -105,
             0,
+            155,
             0
           ],
           "position": [
             0,
-            -1,
-            0
+            -5,
+            1
           ]
         },
         "b_head": {
           "rotation": [
-            -100,
             0,
+            155,
             0
           ],
           "position": [
             0,
-            0.5,
-            0
-          ]
-        },
-        "m_knob": {
-          "scale": [
-            0,
-            0,
-            0
-          ]
-        },
-        "fa_knob": {
-          "scale": [
-            0,
-            0,
-            0
+            -3,
+            2
           ]
         },
         "a_wing_left": {

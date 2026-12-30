@@ -26,7 +26,9 @@
       "minecraft:geometry": {
         "identifier": "geometry.kaleidoscope_ranching.trough",
         "bone_visibility": {
-          "feed": "q.block_state('kaleidoscope_ranching:fill') > 0"
+          "feed_1": "q.block_state('kaleidoscope_ranching:fill') > 0 && q.block_state('kaleidoscope_ranching:fill') <= 5",
+          "feed_2": "q.block_state('kaleidoscope_ranching:fill') > 5 && q.block_state('kaleidoscope_ranching:fill') <= 10",
+          "feed_3": "q.block_state('kaleidoscope_ranching:fill') > 10"
         }
       },
       "minecraft:material_instances": {

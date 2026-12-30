@@ -9,15 +9,15 @@
     ],
     "pattern": [
       "N",
-      "F",
-      "F"
+      "P",
+      "P"
     ],
     "key": {
       "N": {
         "item": "minecraft:iron_nugget"
       },
-      "F": {
-        "item": "minecraft:oak_fence"
+      "P": {
+        "tag": "minecraft:planks"
       }
     },
     "result": {
@@ -27,9 +27,6 @@
     "unlock": [
       {
         "item": "minecraft:iron_nugget"
-      },
-      {
-        "item": "minecraft:oak_fence"
       },
       {
         "item": "kaleidoscope_ranching:hitching_post"

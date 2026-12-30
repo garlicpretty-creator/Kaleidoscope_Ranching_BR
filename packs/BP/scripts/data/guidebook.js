@@ -536,7 +536,7 @@ export const GUIDE_TEXT = {
   ],
   steam_boiler: [
     ["手持燃料點它加 1 個，蹲下加整疊；燃料用完時也會從上方的容器拿。煤炭、木炭、乾氂牛糞、牛脂、羊脂、烈焰棒、煤炭方塊都能燒。", "Use it holding fuel to add one, or sneak to add the stack; when it runs out it takes fuel from a container above. Coal, charcoal, dried yak dung, beef or mutton tallow, blaze rods and coal blocks all burn."],
-    ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光；沒有機器在用也一樣會燒。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows; it burns even while no machine needs it."],
+    ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光；沒有機器在用也一樣會燒。沒水時加燃料會嘶一聲。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows; it burns even while no machine needs it. Fuelled without water, it fizzles."],
     ["1 個煤炭燒 8 分鐘，乾氂牛糞與油脂 4 分鐘。壓力錶顯示網路的需求占了多少供給。打掉時，沒燒完的燃料會還你。", "A coal burns for 8 minutes, dung and tallow for 4. The gauge shows how much of the network's supply its machines ask for. Broken, it gives its unburnt fuel back."],
   ],
   biogas_engine: [
@@ -750,7 +750,7 @@ export const GUIDE_TEXT = {
   vet_medicine: [
     ["在飼料攪拌桶做。拿它點生病的動物，牠就痊癒。", "Made in the Feed Mixer. Use it on a sick animal to cure it."],
     ["每天檢查一次：連續兩天沒喝到水，或畜欄昨天、今天都不乾淨，有 20% 機率生病。", "Checked daily: two days without water, or a dirty pen yesterday and today, gives a 20% chance of falling ill."],
-    ["生病的動物不產奶、不下蛋、不能繁殖、好感度不會上升，但不會死。", "A sick animal gives no milk or eggs, cannot breed and gains no affection, but it does not die."],
+    ["生病的動物不產奶、不下蛋、不能繁殖、好感度不會上升，但不會死。在你附近時會低聲叫，頭上冒黑煙。", "A sick animal gives no milk or eggs, cannot breed and gains no affection, but it does not die. Near you it calls low, with dark puffs over its head."],
   ],
   soap: [
     ["牛脂或羊脂、木炭、水桶合成 2 塊。", "Beef or mutton tallow, charcoal and a water bucket make 2."],

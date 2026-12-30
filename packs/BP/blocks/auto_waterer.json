@@ -10,7 +10,11 @@
     "components": {
       "minecraft:display_name": "tile.kaleidoscope_ranching:auto_waterer.name",
       "minecraft:geometry": {
-        "identifier": "geometry.kaleidoscope_ranching.water_trough"
+        "identifier": "geometry.kaleidoscope_ranching.water_trough",
+        "bone_visibility": {
+          "water_1": false,
+          "water_2": false
+        }
       },
       "minecraft:material_instances": {
         "*": {
