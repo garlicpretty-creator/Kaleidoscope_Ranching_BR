@@ -25,6 +25,7 @@ import { recipesForStation } from "../core/content.js";
 import { emitRanchEvent } from "../core/events.js";
 import { cue, refuse } from "../core/feedback.js";
 import { rid, shortId } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { dropItems, give, mainHand } from "../core/inventory.js";
 import { taggedItems } from "../core/tags.js";
 import { AGING_CELLAR, AGING_SLOTS, MACHINES, PASS_TICKS } from "../data/machines.js";
@@ -107,6 +108,19 @@ const working = (block) => {
   return !!batch && batch.progress < batch.passes;
 };
 
+/**
+ * One pass of work on a batch at `speed`. Returns the share of the pass left over once it is done:
+ * the next batch starts with it. ## Without it a machine at three quarters speed took two whole
+ * passes for a one-pass batch, as one at half speed does.
+ */
+export function workBatch(batch, speed) {
+  if (!batch || batch.progress >= batch.passes) return 0;
+  const progress = batch.progress + speed;
+  // ## Thirds and sixths do not add up to a whole pass exactly.
+  batch.progress = progress > batch.passes - 1e-6 ? batch.passes : progress;
+  return Math.max(0, progress - batch.passes);
+}
+
 /** One clock pass of a machine: work the batch, unload it when done, load the next. */
 export function tickMachine(block) {
   const id = shortId(block.typeId);
@@ -114,7 +128,7 @@ export function tickMachine(block) {
   const data = getBlockData(block, {}) ?? {};
   const speed = machineSpeed(block);
   let batch = data.batch;
-  if (batch && batch.progress < batch.passes) batch.progress = Math.min(batch.passes, batch.progress + speed);
+  const spare = workBatch(batch, speed);
   if (batch && batch.progress >= batch.passes) {
     const left = unload(block, batch.outputs);
     if (left.length) batch.outputs = left;
@@ -132,7 +146,7 @@ export function tickMachine(block) {
         const times = timesIn(above, recipe, machine.batch);
         if (times <= 0) continue;
         const taken = takeTimes(above, recipe, times);
-        batch = { recipe: recipe.id, times, passes: recipe.passes, progress: 0, outputs: scaled(recipe.outputs, times), refund: taken };
+        batch = { recipe: recipe.id, times, passes: recipe.passes, progress: spare, outputs: scaled(recipe.outputs, times), refund: taken };
         emitRanchEvent("machine_started", machineEvent(block, recipe.id));
         break;
       }
@@ -268,7 +282,7 @@ function withSpill(spill, extra = {}) {
 export const machineComponent = withSpill(spillMachine);
 export const cellarComponent = withSpill(spillCellar, {
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => emptyCellar(block, player));
+    if (player) nextTick(block, player, emptyCellar);
   },
 });
 

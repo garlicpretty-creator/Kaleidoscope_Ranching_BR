@@ -27,6 +27,7 @@ import { emitRanchEvent } from "../core/events.js";
 import { cue, refuse } from "../core/feedback.js";
 import { burnStock, stockFuel, unburntFuel } from "../core/fuel.js";
 import { rid, shortId } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { consumeMainHand, dropItems, give, isCreative, mainHand } from "../core/inventory.js";
 import { ITEMS } from "../data/items.js";
 import {
@@ -39,7 +40,7 @@ import { butcherEntry } from "../core/content.js";
 import { addFx } from "./blockFx.js";
 import { HOOK_RACK, takeHook } from "./facilities.js";
 import { takeStoredEggs } from "./nest.js";
-import { machineEvent } from "./machines.js";
+import { machineEvent, workBatch } from "./machines.js";
 import { machineSpeed, machineTurning, powerBlockEvents, registerMachine, workedLastPass } from "./power.js";
 
 const BUSY = rid("busy");
@@ -126,7 +127,7 @@ export function tickCutter(block) {
   const data = getBlockData(block, {}) ?? {};
   const speed = machineSpeed(block);
   let batch = data.batch;
-  if (batch && batch.progress < batch.passes) batch.progress = Math.min(batch.passes, batch.progress + speed);
+  const spare = workBatch(batch, speed);
   if (batch && batch.progress >= batch.passes) {
     const left = putAll(containerOf(block.below()), batch.outputs);
     if (left.length) batch.outputs = left;
@@ -138,7 +139,7 @@ export function tickCutter(block) {
   if (!batch && speed > 0) {
     const carcass = nextCarcass(block);
     if (carcass) {
-      batch = { carcass, passes: CARCASS_CUTTER.passes, progress: 0, outputs: allCuts(carcass) };
+      batch = { carcass, passes: CARCASS_CUTTER.passes, progress: spare, outputs: allCuts(carcass) };
       emitRanchEvent("butchered", { carcass: rid(carcass.carcass) });
       emitRanchEvent("machine_started", machineEvent(block, "cut/carcass"));
       cue(block, "block.grindstone.use", { pitch: 0.8 });
@@ -380,7 +381,7 @@ export const conveyorComponent = powered(spillBatch);
 export const sorterComponent = powered(() => {});
 export const smokehouseComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => useSmokehouse(block, player));
+    if (player) nextTick(block, player, useSmokehouse);
   },
   onPlayerBreak(event) {
     spillSmokehouse(dimensionOf(event), event.block.location, brokenType(event));
