@@ -32,6 +32,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:lever"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:copper_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:clutch"
       }
     ]

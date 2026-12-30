@@ -25,6 +25,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:billy_goat_horn"
+      },
+      {
         "item": "kaleidoscope_ranching:horn_decor"
       }
     ]

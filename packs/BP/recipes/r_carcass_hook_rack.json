@@ -28,6 +28,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_nugget"
+      },
+      {
+        "item": "kaleidoscope_ranching:butcher_rack"
+      },
+      {
         "item": "kaleidoscope_ranching:carcass_hook_rack"
       }
     ]

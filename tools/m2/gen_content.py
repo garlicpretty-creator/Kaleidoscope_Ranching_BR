@@ -20,6 +20,8 @@ BP, RP = ROOT / "packs" / "BP", ROOT / "packs" / "RP"
 SHARED = ROOT / "tools" / "fragments" / "m2"
 NS = "kaleidoscope_ranching"
 FMT = "1.21.90"
+# minecraft:movable is out of its experiment from this block format on (validate.mjs checks it).
+BLOCK_FMT = "1.21.100"
 
 # --------------------------------------------------------------------------
 # Names: (zh_TW, zh_CN, en_US)
@@ -192,6 +194,9 @@ def facing():
     }
 
 
+# Pistons would carry the block away from its stored data and clock entry (as in tools/gen_blocks.mjs).
+FIXED = {"minecraft:movable": {"movement_type": "immovable"}}
+
 def state(name, lo, hi):
     return {f"{NS}:{name}": {"values": {"min": lo, "max": hi}}}
 
@@ -212,7 +217,7 @@ def block_defs():
             "minecraft:material_instances": mats("kr_trough", feed=FEED_TEX[1]),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
-            "minecraft:map_color": "#8a5a32", "minecraft:light_dampening": 0,
+            "minecraft:map_color": "#8a5a32", "minecraft:light_dampening": 0, **FIXED,
             f"{NS}:trough": {},
         },
         permutations=[{"condition": f"{q('kind')} == {k}",
@@ -227,7 +232,7 @@ def block_defs():
             "minecraft:material_instances": mats("kr_water_trough", water="kr_water"),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5},
-            "minecraft:map_color": "#7d7d7d", "minecraft:light_dampening": 0,
+            "minecraft:map_color": "#7d7d7d", "minecraft:light_dampening": 0, **FIXED,
             f"{NS}:water_trough": {},
         },
     )
@@ -237,7 +242,7 @@ def block_defs():
             "minecraft:material_instances": mats("kr_auto_waterer", water="kr_water"),
             "minecraft:collision_box": low, "minecraft:selection_box": low,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5},
-            "minecraft:map_color": "#6d7f8a", "minecraft:light_dampening": 0,
+            "minecraft:map_color": "#6d7f8a", "minecraft:light_dampening": 0, **FIXED,
             f"{NS}:auto_waterer": {},
         },
     )
@@ -263,7 +268,7 @@ def block_defs():
     look = lambda bid, *textures: handmade(bid) or full(*textures)
     B["auto_feeder"] = dict(components={
         **look("auto_feeder", "kr_auto_feeder_top", "kr_auto_feeder_side"),
-        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#5b5b5b",
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#5b5b5b", **FIXED,
         f"{NS}:auto_feeder": {},
     })
     # 1.1 追加 方塊動畫: the blade's two positions (data/stationFrames.js, core/blockFrames.js)
@@ -272,13 +277,13 @@ def block_defs():
     # (tools/gen_blocks.mjs ROTATION); a frame change keeps the facing (core/blockFrames.js withState).
     B["chaff_cutter"] = dict(states=state("frame", 0, 1) if cutter_model else {}, **(facing() if cutter_model else {}), components={
         **(cutter_model or full("kr_chaff_cutter_top", "kr_chaff_cutter_side", "kr_planks")),
-        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#8a5a32",
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#8a5a32", **FIXED,
         "minecraft:crafting_table": {"table_name": f"tile.{NS}:chaff_cutter.name",
                                      "crafting_tags": [f"{NS}_chaff_cutter"]},
     })
     B["feed_mixer"] = dict(components={
         **look("feed_mixer", "kr_feed_mixer_top", "kr_feed_mixer_side", "kr_planks"),
-        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#9a6a3a",
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0}, "minecraft:map_color": "#9a6a3a", **FIXED,
         "minecraft:crafting_table": {"table_name": f"tile.{NS}:feed_mixer.name",
                                      "crafting_tags": [f"{NS}_feed_mixer"]},
     })
@@ -290,7 +295,7 @@ def block_defs():
             "minecraft:material_instances": mats("kr_salt_lick"),
             "minecraft:collision_box": lick, "minecraft:selection_box": lick,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
-            "minecraft:map_color": "#e8d8d0", "minecraft:light_dampening": 0,
+            "minecraft:map_color": "#e8d8d0", "minecraft:light_dampening": 0, **FIXED,
             "minecraft:loot": f"loot_tables/{NS}/empty.json",
             f"{NS}:salt_lick": {},
         },
@@ -307,7 +312,7 @@ def block_defs():
         states={**state("stage", 0, 2), **state("manure", 0, 4)},
         components={
             **(bin_model or comp("kr_compost_bin_top_empty")),
-            "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5}, "minecraft:map_color": "#6b4a2a",
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.5}, "minecraft:map_color": "#6b4a2a", **FIXED,
             f"{NS}:compost_bin": {},
         },
         permutations=[] if bin_model else [
@@ -432,7 +437,8 @@ def shapeless(name, ingredients, result, count=1, tag="crafting_table"):
 
 def recipes():
     P, I = "tag:minecraft:planks", "minecraft:iron_ingot"
-    shaped("trough", ["P P", "PPP"], {"P": P}, "trough")
+    # Sticks on top: five planks alone are every vanilla boat.
+    shaped("trough", ["S S", "PPP"], {"S": "minecraft:stick", "P": P}, "trough")
     shaped("water_trough", ["C C", "CIC"], {"C": "minecraft:cobblestone", "I": I}, "water_trough")
     shaped("auto_feeder", ["I I", "IHI"], {"I": I, "H": "minecraft:hopper"}, "auto_feeder")
     shapeless("auto_waterer", ["water_trough", "minecraft:bucket", "minecraft:iron_ingot"], "auto_waterer")
@@ -446,8 +452,8 @@ def recipes():
     shapeless("ear_tag", ["minecraft:iron_nugget", "minecraft:paper"], "ear_tag", 4)
     shaped("manure_fork", ["I I", " S ", " S "], {"I": I, "S": "minecraft:stick"}, "manure_fork")
     shaped("feed_bag", ["L L", "LWL", "LLL"], {"L": "minecraft:leather", "W": "minecraft:wheat"}, "feed_bag")
-    # forage: hand crafting vs chaff cutter (cutter yields more, 企劃書)
-    shapeless("forage_hand", [("minecraft:wheat", 3)], "forage", 2)
+    # forage: hand crafting vs chaff cutter (cutter yields more, 企劃書). Two wheat, as three are bread.
+    shapeless("forage_hand", [("minecraft:wheat", 2)], "forage", 1)
     cut = f"{NS}_chaff_cutter"
     shapeless("forage_wheat", ["minecraft:wheat"], "forage", 2, tag=cut)
     shapeless("forage_grass", [("minecraft:short_grass", 2)], "forage", 1, tag=cut)
@@ -509,6 +515,24 @@ def tex_fill(base, var=12, border=None):
             im.putpixel((x, y), c + (255,))
     return im
 
+def tex_auto_waterer():
+    """Iron plate with a dark frame, rivets and a blue drop, so it does not pass for a full water
+    trough. The model shows rows 9-15 on its sides, and the edges of the tile on its rim."""
+    im = tex_fill(PAL["iron"][0], 8)
+    dark, rivet = (74, 78, 88), PAL["iron"][2]
+    for i in range(16):
+        for p in [(i, 0), (i, 9), (i, 15), (0, i), (15, i)]:
+            im.putpixel(p, dark + (255,))
+    for x in (2, 13):
+        for y in (11, 13):
+            im.putpixel((x, y), rivet + (255,))
+    drop = {"B": (40, 98, 206), "b": (78, 150, 242), "L": (206, 232, 255)}
+    for y, row in enumerate([".BB.", ".bB.", "bbbB", "LbbB", ".BB."], 10):
+        for x, ch in enumerate(row, 6):
+            if ch != ".":
+                im.putpixel((x, y), drop[ch] + (255,))
+    return im
+
 def tex_speckle(base, dots, density=0.25):
     im = tex_fill(base, 8)
     for y in range(16):
@@ -558,7 +582,7 @@ def blocks_textures():
                  "mixed": (170, 150, 90), "concentrate": (150, 110, 70)}.items():
         T[f"kr_feed_{k}"] = tex_speckle(c, [(120, 160, 60), (230, 210, 140)], 0.2)
     T["kr_water_trough"] = tex_fill(PAL["stone"][1], 10)
-    T["kr_auto_waterer"] = tex_fill(PAL["iron"][0], 8)
+    T["kr_auto_waterer"] = tex_auto_waterer()
     T["kr_water"] = tex_fill((60, 110, 200), 8)
     T["kr_auto_feeder_side"] = tex_fill(PAL["iron"][3], 8, border=(70, 70, 74))
     T["kr_auto_feeder_top"] = tex_top_with_inner((50, 50, 54), rim=(70, 70, 74))
@@ -659,7 +683,7 @@ def main():
         body = {"description": desc, "components": comps}
         if d.get("permutations"):
             body["permutations"] = d["permutations"]
-        write_json(BP / "blocks" / f"{name}.json", {"format_version": FMT, "minecraft:block": body})
+        write_json(BP / "blocks" / f"{name}.json", {"format_version": BLOCK_FMT, "minecraft:block": body})
 
     for name, comps in item_defs().items():
         # Tools go in the Equipment tab, like the other Ranching tools.

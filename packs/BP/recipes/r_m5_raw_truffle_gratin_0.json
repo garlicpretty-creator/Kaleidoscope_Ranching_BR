@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:truffle"
+      },
+      {
+        "item": "kaleidoscope_ranching:cheese_slice"
+      },
+      {
+        "item": "minecraft:potato"
+      },
+      {
+        "item": "minecraft:bowl"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_truffle_gratin"
       }
     ]

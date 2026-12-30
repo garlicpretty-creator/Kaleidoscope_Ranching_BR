@@ -26,6 +26,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_nugget"
+      },
+      {
+        "item": "minecraft:oak_fence"
+      },
+      {
         "item": "kaleidoscope_ranching:hitching_post"
       }
     ]

@@ -24,6 +24,9 @@ function growthState(permutation) {
 export const fertilizerComponent = {
   onUseOn({ source, block }) {
     if (!source || !block) return;
+    // ## Of Ranching's own blocks only alfalfa grows: the `stage` of a compost bin or a station is
+    // ## its work, and fertilizer must not finish that.
+    if (block.typeId.startsWith("kaleidoscope_ranching:") && block.typeId !== "kaleidoscope_ranching:alfalfa_crop") return;
     const g = growthState(block.permutation);
     if (!g || g.value >= g.max) return;
     try {

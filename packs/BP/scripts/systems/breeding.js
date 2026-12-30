@@ -1,8 +1,9 @@
 // M1: mating and pregnancy for mammals.
 //
-// Feeding an adult its breeding food puts it in love for 30 seconds. When a
-// male and a female of the same species are in love within 8 blocks, the
-// female becomes pregnant and gives birth three game days later. Two animals of
+// Feeding an adult its breeding food puts it in love for 30 seconds; hearts keep
+// rising from it. When a male and a female of the same species are in love within
+// 8 blocks (when fed, or later as they meet), the female becomes pregnant and
+// gives birth three game days later. Two animals of
 // the same sex never mate. Birds do not use this: they breed through fertilized
 // eggs (systems/nest.js).
 
@@ -14,7 +15,7 @@ import {
   MATE_RADIUS,
   AFFECTION,
 } from "../data/animals.js";
-import { isBaby, nearbySameSpecies, sexOf, speciesOf } from "../core/animal.js";
+import { isBaby, keep, nearbySameSpecies, sexOf, speciesOf } from "../core/animal.js";
 import { onAnimalAdded } from "../core/content.js";
 import { createRegistry, registerClockTask } from "../core/clock.js";
 import { canBreed, getAffection, notifyBorn, notifyMated } from "../core/husbandry.js";
@@ -31,6 +32,9 @@ const PREGNANT_DUE = dp("pregnant_due");
 const MATE_AFFECTION = dp("mate_affection");
 // Read by M2's notebook (data/m1_contract.js): the game day the birth is due.
 const PREGNANT_UNTIL_DAY = DP_PREGNANT_UNTIL_DAY;
+
+/** Ticks between two looks for a mate while an animal is in love. */
+const COURT_INTERVAL = 40;
 
 const pregnancies = createRegistry("pregnancies");
 
@@ -66,9 +70,9 @@ function resting(entity, now) {
 }
 
 
-function hearts(entity) {
+function hearts(entity, count = 4) {
   const { x, y, z } = entity.location;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < count; i++) {
     try {
       entity.dimension.spawnParticle("minecraft:heart_particle", {
         x: x + (Math.random() - 0.5),
@@ -92,7 +96,7 @@ function conceive(mother, father, now) {
   for (const parent of [mother, father]) {
     parent.setDynamicProperty(LOVE_UNTIL, undefined);
     parent.setDynamicProperty(COOLDOWN_UNTIL, now + BREED_COOLDOWN_TICKS);
-    tryEvent(parent, "kaleidoscope_ranching:make_persistent");
+    keep(parent);
     hearts(parent);
   }
   try {
@@ -102,8 +106,35 @@ function conceive(mother, father, now) {
   notifyMated(mother, father);
 }
 
+/** Mates an animal in love with one of the other sex in love within reach. Returns the others in love there, or null once mated. */
+function tryMate(animal, now) {
+  if (!canMateNow(animal, now)) return [];
+  const others = nearbySameSpecies(animal, MATE_RADIUS).filter((other) => canMateNow(other, now));
+  const mate = others.find((other) => sexOf(other) !== sexOf(animal));
+  if (!mate) return others;
+  const [mother, father] = sexOf(animal) === "female" ? [animal, mate] : [mate, animal];
+  conceive(mother, father, now);
+  return null;
+}
+
+/** While the love lasts: a heart now and then, and another look for a mate that came near. */
+function court(animal, looks) {
+  if (looks <= 0) return; // ## counted, as world time (LOVE_UNTIL) can stand still
+  system.runTimeout(() => {
+    if (!animal.isValid || !inLove(animal, nowTick())) return;
+    hearts(animal, 1);
+    if (tryMate(animal, nowTick())) court(animal, looks - 1);
+  }, COURT_INTERVAL);
+}
+
 function feed(player, animal) {
   const now = nowTick();
+  // Already in love: no second meal, only another look round.
+  if (inLove(animal, now)) {
+    const others = tryMate(animal, now);
+    if (others?.length) grumble(others[0]);
+    return;
+  }
   if (sexOf(animal) === "female" && isPregnant(animal)) return refuse(player, animal);
   if (resting(animal, now)) return refuse(player, animal);
   if (!canBreed(animal)) return refuse(player, animal); // not cared for enough
@@ -112,28 +143,31 @@ function feed(player, animal) {
   animal.setDynamicProperty(LOVE_UNTIL, now + LOVE_TICKS);
   hearts(animal);
 
-  const others = nearbySameSpecies(animal, MATE_RADIUS).filter((other) => canMateNow(other, now));
-  const mate = others.find((other) => sexOf(other) !== sexOf(animal));
-  if (mate) {
-    const [mother, father] = sexOf(animal) === "female" ? [animal, mate] : [mate, animal];
-    conceive(mother, father, now);
-  } else if (others.length) {
-    grumble(others[0]); // only the same sex near: no mate
-  }
+  const others = tryMate(animal, now);
+  if (!others) return;
+  if (others.length) grumble(others[0]); // only the same sex near: no mate
+  court(animal, Math.floor(LOVE_TICKS / COURT_INTERVAL));
 }
 
 function giveBirth(mother) {
   const species = speciesOf(mother);
   if (!species) return;
   const mateAffection = numberProperty(mother, MATE_AFFECTION);
+  // ## The baby first: spawning can fail at the edge of a loading chunk. The mother then stays
+  // ## pregnant and the next clock pass tries again.
+  let baby;
+  try {
+    baby = mother.dimension.spawnEntity(mother.typeId, mother.location);
+  } catch {
+    return;
+  }
   mother.setDynamicProperty(PREGNANT_DUE, undefined);
   mother.setDynamicProperty(PREGNANT_UNTIL_DAY, undefined);
   mother.setDynamicProperty(MATE_AFFECTION, undefined);
   pregnancies.remove(mother.id);
 
-  const baby = mother.dimension.spawnEntity(mother.typeId, mother.location);
   tryEvent(baby, "kaleidoscope_ranching:become_baby");
-  tryEvent(baby, "kaleidoscope_ranching:make_persistent");
+  keep(baby);
   if (species.id === "sheep") {
     const color = mother.getComponent("minecraft:color")?.value;
     if (Number.isInteger(color)) baby.triggerEvent(`kaleidoscope_ranching:set_color_${color & 15}`);

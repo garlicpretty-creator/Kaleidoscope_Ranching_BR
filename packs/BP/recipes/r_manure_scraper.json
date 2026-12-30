@@ -28,6 +28,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "kaleidoscope_ranching:manure_fork"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:manure_scraper"
       }
     ]

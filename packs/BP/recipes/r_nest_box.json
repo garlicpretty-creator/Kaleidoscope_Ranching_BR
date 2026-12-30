@@ -25,6 +25,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:hay_block"
+      },
+      {
         "item": "kaleidoscope_ranching:nest_box"
       }
     ]

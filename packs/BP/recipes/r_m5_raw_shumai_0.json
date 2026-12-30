@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:quail_egg"
+      },
+      {
+        "item": "kaleidoscope_ranching:pork_mince"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_shumai"
       }
     ]

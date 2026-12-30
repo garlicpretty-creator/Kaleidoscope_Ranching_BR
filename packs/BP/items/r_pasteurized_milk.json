@@ -13,9 +13,6 @@
         "value": "item.kaleidoscope_ranching:pasteurized_milk.name"
       },
       "minecraft:max_stack_size": 16,
-      "tags": [
-        "kaleidoscope_ranching:milk"
-      ],
       "minecraft:food": {
         "nutrition": 3,
         "saturation_modifier": 0.5,

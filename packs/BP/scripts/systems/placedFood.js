@@ -19,6 +19,7 @@
 import { ItemStack } from "@minecraft/server";
 import { rid } from "../core/ids.js";
 import { give } from "../core/inventory.js";
+import { takeAway, wasTaken } from "../core/takeAway.js";
 import { PLACED_FOODS } from "../data/placedFoods.js";
 import { STATE_CUT } from "./cheeseWheel.js";
 import { STEAM_SECONDS, addFx } from "./blockFx.js";
@@ -49,12 +50,13 @@ export const placedFoodComponent = {
     block.dimension.playSound(food.drink ? "random.drink" : "random.eat", block.location);
     const eaten = eatenOf(block.permutation) + 1;
     if (eaten < food.portions) return block.setPermutation(block.permutation.withState(STATE_CUT, eaten));
-    block.setType("minecraft:air");
+    takeAway(block);
     if (food.gives) give(player, food.gives, 1);
   },
 
-  // The last portion sets air directly, so this only runs when the dish is broken.
+  // Only for a dish that was broken: one eaten up has nothing left to give (core/takeAway.js).
   onBreak({ block, dimension, brokenBlockPermutation }) {
+    if (wasTaken({ block, dimension })) return;
     const typeId = leftovers(eatenOf(brokenBlockPermutation), brokenBlockPermutation?.type?.id);
     if (!typeId) return;
     const at = { x: block.location.x + 0.5, y: block.location.y + 0.3, z: block.location.z + 0.5 };

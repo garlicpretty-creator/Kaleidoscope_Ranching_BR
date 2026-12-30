@@ -28,6 +28,15 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "kaleidoscope_ranching:spinning_wheel"
+      },
+      {
         "item": "kaleidoscope_ranching:powered_spinning_wheel"
       }
     ]

@@ -24,6 +24,27 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:cooked_buffalo_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_yak_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_duck_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_goose_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_quail_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_turkey_meat"
+      },
+      {
+        "item": "kaleidoscope_ranching:cooked_alpaca_meat"
+      },
+      {
         "item": "kaleidoscope_ranching:roast_meat_platter"
       }
     ]

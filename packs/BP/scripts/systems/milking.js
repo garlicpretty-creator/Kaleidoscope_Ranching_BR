@@ -12,11 +12,11 @@
 
 import { ITEMS } from "../data/items.js";
 import { NURSING_FEEDS_TO_GROW } from "../data/animals.js";
-import { isBaby, isFemale, speciesOf } from "../core/animal.js";
+import { isBaby, isFemale, keep, speciesOf } from "../core/animal.js";
 import { notifyCared, production } from "../core/husbandry.js";
 import { dp, rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
-import { damageMainHand, give, mainHand, takeItems } from "../core/inventory.js";
+import { damageMainHand, give, isCreative, mainHand, takeItems } from "../core/inventory.js";
 import { system } from "@minecraft/server";
 import { today } from "../core/time.js";
 import { emitRanchEvent } from "../core/events.js";
@@ -53,6 +53,7 @@ function milkOne(player, animal, day = today()) {
   if (!takeItems(player, ["minecraft:glass_bottle"], 1)) return false; // no empty bottle
 
   animal.setDynamicProperty(LAST_MILKED_DAY, day);
+  keep(animal);
   // 1.1 動物作息: milking a sleeping animal wakes her, unless the player wears
   // leather gloves (皮手套) in the off hand. (Milk has no quality grades.)
   if (isAsleep(animal) && !wearing(player, "Offhand", "leather_gloves")) wakeUp(animal, "milked");
@@ -97,10 +98,11 @@ function milk(player, animal) {
 function nurse(player, baby) {
   if (isGrowthPaused(baby)) return refuse(player, baby); // a golden dandelion keeps it small
   if (!takeItems(player, MILK_FOR_FEEDING, 1)) return refuse(player); // no milk to give
-  give(player, "minecraft:glass_bottle");
+  if (!isCreative(player)) give(player, "minecraft:glass_bottle"); // in creative no milk was taken
   damageMainHand(player);
   notifyCared(baby, player, "nursing_bottle");
 
+  cue(baby, "random.drink", { pitch: 1.4, volume: 0.5 }); // as at the nursing trough
   const feeds = (baby.getDynamicProperty(NURSING_FEEDS) ?? 0) + 1;
   const { x, y, z } = baby.location;
   try {

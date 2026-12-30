@@ -2,13 +2,15 @@
 //
 // - Shears on an unsheared adult sheep drop 1–3 wool of its colour.
 // - Dye on a sheep recolours it.
+// - Shears take the saddle off a pig nobody rides.
 // - A saddled pig drops its saddle on death.
 
 import { ItemStack, world } from "@minecraft/server";
-import { isBaby } from "../core/animal.js";
+import { isBaby, keep } from "../core/animal.js";
+import { cue } from "../core/feedback.js";
 import { rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
-import { consumeMainHand, damageMainHand } from "../core/inventory.js";
+import { consumeMainHand, damageMainHand, give } from "../core/inventory.js";
 
 const SHEEP = rid("sheep");
 // 1.1 追加: the alpaca is sheared with shears too, for its own fleece.
@@ -30,6 +32,16 @@ DYES.set("minecraft:bone_meal", 0);
 DYES.set("minecraft:lapis_lazuli", 11);
 DYES.set("minecraft:cocoa_beans", 12);
 DYES.set("minecraft:ink_sac", 15);
+
+const saddled = (entity) => entity.typeId === PIG && entity.hasComponent("minecraft:is_saddled");
+
+function ridden(entity) {
+  try {
+    return entity.getComponent("minecraft:rideable")?.getRiders().length > 0;
+  } catch {
+    return false;
+  }
+}
 
 function colorOf(sheep) {
   try {
@@ -57,6 +69,7 @@ export function startVanillaParity() {
     handle: ({ player, entity, item }) => {
       entity.triggerEvent(`kaleidoscope_ranching:set_color_${DYES.get(item.typeId)}`);
       consumeMainHand(player);
+      cue(entity, "sign.dye.use");
     },
   });
 
@@ -73,9 +86,24 @@ export function startVanillaParity() {
     },
   });
 
+  registerEntityInteraction({
+    id: "m1:unsaddle",
+    priority: 60,
+    match: ({ entity, item }) => item?.typeId === "minecraft:shears" && saddled(entity) && !ridden(entity),
+    handle: ({ player, entity }) => {
+      if (!saddled(entity)) return; // two clicks in one tick: one saddle
+      entity.triggerEvent("kaleidoscope_ranching:on_unsaddled");
+      give(player, "minecraft:saddle");
+      damageMainHand(player);
+      cue(entity, "mob.horse.leather", { pitch: 0.8 });
+    },
+  });
+
   // Sheep saved before wool_color existed load with it at 0 (white); copy their real colour over.
+  // A pig saddled before 1.2.1 could still despawn with its saddle on.
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
     try {
+      if (saddled(entity)) keep(entity);
       if (entity.typeId !== SHEEP) return;
       const color = colorOf(entity) & 15;
       if (entity.getProperty(WOOL_COLOR) !== color) entity.setProperty(WOOL_COLOR, color);
@@ -84,7 +112,7 @@ export function startVanillaParity() {
 
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     try {
-      if (deadEntity.typeId === PIG && deadEntity.hasComponent("minecraft:is_saddled")) {
+      if (saddled(deadEntity)) {
         deadEntity.dimension.spawnItem(new ItemStack("minecraft:saddle", 1), deadEntity.location);
       }
     } catch {}

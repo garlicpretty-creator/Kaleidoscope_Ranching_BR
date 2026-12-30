@@ -18,6 +18,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:aged_cheese_wheel"
+      },
+      {
         "item": "kaleidoscope_ranching:cheese_slice"
       }
     ]

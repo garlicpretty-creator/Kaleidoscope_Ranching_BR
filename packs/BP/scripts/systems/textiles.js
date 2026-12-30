@@ -103,7 +103,7 @@ export function dyeRug(block, player) {
   if (block.permutation.getState(COLOR_STATE) === color) return false;
   block.setPermutation(block.permutation.withState(COLOR_STATE, color));
   if (!isCreative(player)) consumeMainHand(player);
-  block.dimension.playSound("dye.use", block.location);
+  block.dimension.playSound("sign.dye.use", block.location);
   return true;
 }
 

@@ -26,6 +26,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:stick"
+      },
+      {
         "item": "kaleidoscope_ranching:aging_rack"
       }
     ]

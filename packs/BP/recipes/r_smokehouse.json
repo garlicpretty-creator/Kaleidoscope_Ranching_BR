@@ -26,7 +26,7 @@
         "item": "kaleidoscope_ranching:butcher_rack"
       },
       "B": {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       "F": {
         "item": "minecraft:furnace"
@@ -37,6 +37,21 @@
       "count": 1
     },
     "unlock": [
+      {
+        "item": "minecraft:brick"
+      },
+      {
+        "item": "minecraft:campfire"
+      },
+      {
+        "item": "kaleidoscope_ranching:butcher_rack"
+      },
+      {
+        "item": "minecraft:brick_block"
+      },
+      {
+        "item": "minecraft:furnace"
+      },
       {
         "item": "kaleidoscope_ranching:smokehouse"
       }

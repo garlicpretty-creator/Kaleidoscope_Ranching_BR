@@ -26,6 +26,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
         "item": "kaleidoscope_ranching:water_wheel"
       }
     ]

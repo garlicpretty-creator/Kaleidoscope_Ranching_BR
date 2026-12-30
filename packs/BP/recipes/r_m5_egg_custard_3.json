@@ -24,6 +24,27 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:turkey_egg"
+      },
+      {
+        "item": "kaleidoscope_ranching:cow_milk"
+      },
+      {
+        "item": "kaleidoscope_ranching:goat_milk"
+      },
+      {
+        "item": "kaleidoscope_ranching:buffalo_milk"
+      },
+      {
+        "item": "kaleidoscope_ranching:yak_milk"
+      },
+      {
+        "item": "kaleidoscope_ranching:pasteurized_milk"
+      },
+      {
+        "item": "minecraft:bowl"
+      },
+      {
         "item": "kaleidoscope_ranching:egg_custard"
       }
     ]

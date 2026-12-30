@@ -109,7 +109,8 @@
             "minecraft:potato",
             "minecraft:beetroot",
             "kaleidoscope_ranching:mixed_feed",
-            "kaleidoscope_ranching:concentrate_feed"
+            "kaleidoscope_ranching:concentrate_feed",
+            "minecraft:carrot_on_a_stick"
           ]
         },
         "minecraft:timer": {
@@ -315,7 +316,8 @@
           "minecraft:potato",
           "minecraft:beetroot",
           "kaleidoscope_ranching:mixed_feed",
-          "kaleidoscope_ranching:concentrate_feed"
+          "kaleidoscope_ranching:concentrate_feed",
+          "minecraft:carrot_on_a_stick"
         ]
       }
     },
@@ -571,14 +573,34 @@
           {
             "remove": {
               "component_groups": [
-                "kaleidoscope_ranching:unsaddled"
+                "kaleidoscope_ranching:unsaddled",
+                "kaleidoscope_ranching:wild"
               ]
             }
           },
           {
             "add": {
               "component_groups": [
+                "kaleidoscope_ranching:saddled",
+                "kaleidoscope_ranching:persistent"
+              ]
+            }
+          }
+        ]
+      },
+      "kaleidoscope_ranching:on_unsaddled": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
                 "kaleidoscope_ranching:saddled"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "kaleidoscope_ranching:unsaddled"
               ]
             }
           }

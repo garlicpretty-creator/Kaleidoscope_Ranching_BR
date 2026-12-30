@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:butter"
+      },
+      {
+        "item": "kaleidoscope_cookery:flour"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_shortbread"
       }
     ]

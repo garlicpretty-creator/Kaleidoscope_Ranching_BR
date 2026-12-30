@@ -26,6 +26,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:leather"
+      },
+      {
+        "item": "minecraft:copper_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:cowbell"
       }
     ]

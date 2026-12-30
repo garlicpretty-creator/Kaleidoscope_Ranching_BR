@@ -79,10 +79,10 @@
     "sound": "stone"
   },
   "kaleidoscope_ranching:placed_milk_wine": {
-    "sound": "bone"
+    "sound": "bone_block"
   },
   "kaleidoscope_ranching:placed_yak_milk_wine": {
-    "sound": "bone"
+    "sound": "bone_block"
   },
   "kaleidoscope_ranching:placed_cream_cocoa": {
     "sound": "glass"
@@ -139,7 +139,7 @@
     "sound": "wood"
   },
   "kaleidoscope_ranching:horn_decor": {
-    "sound": "bone"
+    "sound": "bone_block"
   },
   "kaleidoscope_ranching:scratching_post": {
     "sound": "wood"

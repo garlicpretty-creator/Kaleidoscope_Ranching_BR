@@ -29,6 +29,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:meat_grinder"
       }
     ]

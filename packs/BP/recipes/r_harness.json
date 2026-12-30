@@ -25,6 +25,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:oiled_leather"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
         "item": "kaleidoscope_ranching:harness"
       }
     ]

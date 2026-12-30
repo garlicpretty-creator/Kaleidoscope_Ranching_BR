@@ -26,6 +26,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_bars"
+      },
+      {
         "item": "kaleidoscope_ranching:animal_crate"
       }
     ]

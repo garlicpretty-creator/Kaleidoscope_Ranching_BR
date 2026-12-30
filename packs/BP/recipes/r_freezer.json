@@ -32,6 +32,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:packed_ice"
+      },
+      {
+        "item": "kaleidoscope_ranching:ice_cream_churn"
+      },
+      {
         "item": "kaleidoscope_ranching:freezer"
       }
     ]

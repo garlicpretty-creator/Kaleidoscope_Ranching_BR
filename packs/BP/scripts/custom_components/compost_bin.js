@@ -1,5 +1,6 @@
 // 堆肥槽: 4 manure + 1 wheat (稻草) → ferments one game day → 4 fertilizer.
-// Timed by "record on insert, compare on take" — no running timer.
+// Timed by "record on insert, compare": the ranch clock (core/blockClock.js) shows the finished
+// compost in the bin; a click compares too, so it never has to wait for the next pass.
 
 import { CARE } from "../data/care_config.js";
 import { MANURE_ITEM } from "./manure.js";
@@ -7,10 +8,28 @@ import {
   getState, setStates, mainhand, consumeMainhand, give, absTime, blockGet, blockSet, blockClear, dropAt, center,
 } from "../utils/world_util.js";
 import { cue, refuse, levelPitch } from "../core/feedback.js";
+import { clockBlockEvents } from "../core/blockClock.js";
 
 export const FERTILIZER = "kaleidoscope_ranching:fertilizer";
 const STRAW = ["minecraft:wheat", "kaleidoscope_cookery:straw"];
 const FILLING = 0, FERMENTING = 1, READY = 2;
+
+/** Ticks a fermenting bin has worked. */
+function fermentedFor(block) {
+  const start = blockGet(block, "start");
+  if (start !== undefined) return absTime() - start;
+  // ## No start time (the bin was moved before pistons left it alone): it starts over now, or it
+  // ## would ferment forever.
+  blockSet(block, "start", absTime());
+  return 0;
+}
+
+/** One clock pass: a finished bin looks and sounds finished. */
+export function tickCompostBin(block) {
+  if (getState(block, "stage") !== FERMENTING || fermentedFor(block) < CARE.COMPOST_TICKS) return;
+  setStates(block, { stage: READY });
+  block.dimension.playSound("block.composter.ready", block.location);
+}
 
 function interact(block, player) {
   const held = mainhand(player);
@@ -18,8 +37,7 @@ function interact(block, player) {
   const manure = getState(block, "manure");
 
   if (stage === FERMENTING) {
-    const start = blockGet(block, "start") ?? absTime();
-    const elapsed = absTime() - start;
+    const elapsed = fermentedFor(block);
     if (elapsed < CARE.COMPOST_TICKS) {
       // Still working: a soft churn, higher the closer it is to done.
       return cue(block, "block.composter.fill", { pitch: levelPitch(elapsed, CARE.COMPOST_TICKS), volume: 0.5 });
@@ -46,16 +64,18 @@ function interact(block, player) {
   } else if (held) refuse(player); // full of manure without straw, straw too early, or the wrong item
 }
 
-export const compostBinComponent = {
+export const compostBinComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
     if (player) interact(block, player);
   },
-  onPlayerBreak({ block, brokenBlockPermutation }) {
-    blockClear(block, "start");
-    // Whatever was put in comes back out: the manure, or the fertilizer it became.
+  // Whatever was put in comes back out: the manure, or the fertilizer it became.
+  // ## onBreak alone (it fires however the bin goes): the contents are in the block's states, so
+  // ## a second handler would drop them twice.
+  onBreak({ block, dimension, brokenBlockPermutation }) {
+    const where = dimension ?? block.dimension;
     const stage = brokenBlockPermutation?.getState("kaleidoscope_ranching:stage") ?? FILLING;
     const manure = brokenBlockPermutation?.getState("kaleidoscope_ranching:manure") ?? 0;
-    if (stage === FILLING) dropAt(block.dimension, center(block), MANURE_ITEM, manure);
-    else dropAt(block.dimension, center(block), stage === READY ? FERTILIZER : MANURE_ITEM, stage === READY ? CARE.COMPOST_OUTPUT : CARE.COMPOST_MANURE);
+    if (stage === READY) dropAt(where, center(block), FERTILIZER, CARE.COMPOST_OUTPUT);
+    else dropAt(where, center(block), MANURE_ITEM, stage === FERMENTING ? CARE.COMPOST_MANURE : manure);
   },
-};
+});

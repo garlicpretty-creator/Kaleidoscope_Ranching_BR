@@ -47,6 +47,18 @@ export function isAdultFemale(entity) {
   return isRanchAnimal(entity) && !isBaby(entity) && isFemale(entity);
 }
 
+/**
+ * An animal a player keeps does not despawn like a wild one (entity event
+ * `make_persistent`): called once it is cared for, milked or given gear.
+ */
+export function keep(entity) {
+  try {
+    entity.triggerEvent(rid("make_persistent"));
+  } catch {
+    // Another add-on's animal without the event.
+  }
+}
+
 /** Animals of the same species near `entity`, excluding itself. */
 export function nearbySameSpecies(entity, radius) {
   return entity.dimension

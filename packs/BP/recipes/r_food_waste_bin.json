@@ -26,6 +26,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_nugget"
+      },
+      {
         "item": "kaleidoscope_ranching:food_waste_bin"
       }
     ]

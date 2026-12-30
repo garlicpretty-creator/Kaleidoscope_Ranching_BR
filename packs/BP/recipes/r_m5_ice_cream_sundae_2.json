@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:chocolate_ice_cream"
+      },
+      {
+        "item": "minecraft:sweet_berries"
+      },
+      {
+        "item": "kaleidoscope_ranching:cream"
+      },
+      {
+        "item": "minecraft:bowl"
+      },
+      {
         "item": "kaleidoscope_ranching:ice_cream_sundae"
       }
     ]

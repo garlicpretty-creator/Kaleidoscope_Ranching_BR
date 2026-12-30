@@ -14,7 +14,7 @@
     ],
     "key": {
       "K": {
-        "item": "minecraft:bricks"
+        "item": "minecraft:brick_block"
       },
       "B": {
         "item": "minecraft:bucket"
@@ -28,6 +28,15 @@
       "count": 1
     },
     "unlock": [
+      {
+        "item": "minecraft:brick_block"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "kaleidoscope_ranching:compost_bin"
+      },
       {
         "item": "kaleidoscope_ranching:biogas_digester"
       }

@@ -22,6 +22,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "kaleidoscope_ranching:cow_milk"
+      },
+      {
         "item": "kaleidoscope_ranching:fresh_milk_bucket"
       }
     ]

@@ -24,6 +24,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:whey"
+      },
+      {
+        "item": "kaleidoscope_cookery:flour"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_whey_bread"
       }
     ]

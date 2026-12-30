@@ -12,7 +12,7 @@
 // - Dish and carcass lines are written from their tables (data/dishes.js,
 //   data/butcher.js), so they follow a recipe change.
 // - Lines are [zh_TW, en_US] pairs; zh_CN comes from data/zh_cn.js. Cookery takes
-//   at most 8 lines of 512 characters; this chapter keeps to 1-4 short ones.
+//   at most 8 lines of 512 characters; this chapter keeps to 1-5 short ones.
 //
 // api/cookeryRecipes.js turns guideEntries() into Cookery's payload.
 // Plain data: no @minecraft imports (scripts/ARCHITECTURE.md).
@@ -187,7 +187,7 @@ export const GUIDE_TEXT_KEYS = {
     title: "森羅物語：樂牧",
     intro: [
       "先從屠宰開始：樂牧的動物死亡後不會直接掉肉，而是掉一具屠體。把屠體掛上屠宰掛架，再用廚房菜刀、劍或斧一刀一刀分切，每一刀切下一類部位肉或副產物。",
-      "照顧：每隻動物每天要吃到飼料、喝到水、被照料（蹲下空手撫摸，或用毛刷刷）、畜欄乾淨。四項都做到，隔天好感度 +1 心，最多 5 心。繁殖、受精蛋、換羽、松露和役用都要看好感度。",
+      "照顧：每隻動物每天要吃到飼料、喝到水、被照料（蹲下空手撫摸，或用毛刷刷）、畜欄乾淨。四項都做到，隔天好感度 +1 心，最多 5 心。哺乳類要雙方當天四項都做到才能繁殖；受精蛋的機率、換羽、松露和役用看好感度。親手照顧過、擠過奶或裝了裝備的動物不會自然消失。",
       "成年母畜每天可以擠一次奶，每次用掉一個空玻璃瓶。母禽只在巢箱裡下蛋；受精蛋放在巢箱或有熱源的孵化器裡，2 天孵化。",
       "加工方塊都一樣：手持任一材料點方塊，背包裡材料齊了就開始；時間到再點一次取出。加工途中打掉會退回材料。一個遊戲日約是現實 20 分鐘。樂牧的食物吃飽了也能吃。",
       "工業（1.2）：水車、風車、蒸汽鍋爐、沼氣機或踏車出動力，傳動軸、齒輪箱、皮帶輪把它接到機器。機器從正上方的容器拿料、成品放進正下方的容器；網路不夠力時一起變慢，沒有動力就不開工。機器做 7 天要上一次潤滑油，做 3 天會積灰，用機器清潔刷刷掉；不保養只會變慢，不會壞，也能在觀察手冊的設定裡關掉。",
@@ -206,10 +206,10 @@ export const GUIDE_TEXT_KEYS = {
     title: "Kaleidoscope Ranching",
     intro: [
       "Butchering comes first: a Ranching animal that dies drops one carcass instead of meat. Hang the carcass on a Butcher Rack, then cut it with a kitchen knife, a sword or an axe, one stroke at a time; each stroke gives one kind of meat or by-product.",
-      "Care: every day each animal needs feed, water, care (pet it while sneaking with an empty hand, or brush it) and a clean pen. With all four met, its affection rises by one heart the next day, up to five. Breeding, fertilized eggs, molting, truffles and work all depend on affection.",
+      "Care: every day each animal needs feed, water, care (pet it while sneaking with an empty hand, or brush it) and a clean pen. With all four met, its affection rises by one heart the next day, up to five. Mammals breed only when both parents have had all four that day; the fertilized-egg chance, molting, truffles and work depend on affection. Animals you have cared for by hand, milked or put gear on never despawn.",
       "Adult females can be milked once a day; each milking uses an empty glass bottle. Hens lay only in Nest Boxes; fertilized eggs hatch in two days in a nest box or a heated Incubator.",
       "Every processing block works the same way: use it while holding any ingredient and it starts when your inventory holds them all; use it again when the time is up to take the result. Breaking it while it works gives the ingredients back. A game day is about 20 real minutes. All Ranching food can be eaten with a full hunger bar.",
-      "Industry (1.2): water wheels, windmills, steam boilers, biogas engines or treadmills make power, and shafts, gearboxes and belt pulleys carry it to machines. A machine takes from the container right above it and puts its results in the container right below; when a network is short of power its machines all slow down, and without power they start nothing. A machine wants machine oil after 7 days of work and gathers dust after 3, which a machine brush takes off; neglect only slows it, never breaks it, and upkeep can be turned off in the notebook's settings.",
+      "Industry (1.2): water wheels, windmills, steam boilers, biogas engines or treadmills make power, and shafts, gearboxes and belt pulleys carry it to machines. A machine takes from the container right above it and puts its results in the container right below; when a network is short of power its machines all slow down, and without power they start nothing. A machine wants machine oil after 7 days of work and gathers dust after 3, which a machine brush takes off; neglect only slows it, never breaks it, and upkeep can be turned off in the Observation Journal's settings.",
       "Nothing pops up on screen to explain things; how each item and block works is written in this chapter's entries.",
     ].join("\n\n"),
     all: "All Entries",
@@ -236,7 +236,8 @@ const AUTO_STATION = [
 ];
 const OFFAL_FEED = ["沒用完的生內臟算蔬菜類飼料，豬和兔會吃。", "Offal nobody cooks is vegetable feed for pigs and rabbits."];
 const TAVERN = ["需要《森羅物語：酒館》。", "Needs Kaleidoscope Tavern."];
-const RUMINANTS = ["牛、羊、山羊、水牛、氂牛", "cows, sheep, goats, buffalo and yaks"];
+const POULTRY = ["雞、鴨、鵝、鵪鶉、火雞", "chickens, ducks, geese, quail and turkeys"];
+const RUMINANTS = ["牛、羊、山羊、水牛、氂牛、羊駝", "cows, sheep, goats, buffalo, yaks and alpacas"];
 
 /** Lines per id: [zh_TW, en_US] pairs. */
 export const GUIDE_TEXT = {
@@ -244,7 +245,7 @@ export const GUIDE_TEXT = {
   cow: [
     ["取代原版的牛。成年母牛每天可用擠奶桶或擠奶架擠一次牛奶。", "Replaces the vanilla cow. An adult female gives milk once a day, by Milking Pail or Milking Rack."],
     ["吃乾草類、青貯料、混合飼料和精飼料；最愛苜蓿草餅。", "Eats grass feed, silage, mixed feed and concentrate; its favorite treat is the Alfalfa Cake."],
-    ["繁殖要一公一母：拿小麥、飼草、混合飼料或精飼料餵成年的牠，雙方當天都要照顧好，8 格內一起發情就會懷孕，3 天後生產。生產後要休息 5 分鐘。", "Breeding needs a male and a female: feed adults wheat, forage, mixed feed or concentrate; both must have had all their care that day. In love within 8 blocks, she carries for 3 days. Parents then rest 5 minutes."],
+    ["繁殖要一公一母：拿小麥、飼草、混合飼料或精飼料餵成年的牠，雙方當天都要照顧好。餵完 30 秒內，兩隻走到 8 格內就會懷孕，3 天後生產；生產後休息 5 分鐘。", "Breeding needs a male and a female: feed adults wheat, forage, mixed feed or concentrate; both must have had all their care that day. If the two come within 8 blocks of each other in the 30 seconds after feeding, she carries for 3 days. Parents then rest 5 minutes."],
     ["成年死亡時掉一具牛屠體，幼體不掉東西。", "An adult drops a Cow Carcass when it dies; a calf drops nothing."],
   ],
   sheep: [
@@ -260,7 +261,7 @@ export const GUIDE_TEXT = {
     ["成年死亡時掉一具山羊屠體，公山羊的屠體有羊角。", "An adult drops a Goat Carcass when it dies; a billy's carcass has horns."],
   ],
   pig: [
-    ["取代原版的豬。用毛刷刷牠有 35% 機率掉豬鬃。", "Replaces the vanilla pig. Brushing has a 35% chance to give a Pig Bristle."],
+    ["取代原版的豬。用毛刷刷牠有 35% 機率掉豬鬃；拿剪刀點裝了鞍的豬，就能取下鞍。", "Replaces the vanilla pig. Brushing has a 35% chance to give a Pig Bristle; shears take the saddle off a saddled pig."],
     ["吃蔬菜類（包括廚餘和生內臟）、混合飼料和精飼料；最愛甜菜糖塊。", "Eats vegetable feed (food scraps and raw offal count), mixed feed and concentrate; its favorite treat is the Beet Sugar Cube."],
     ["繁殖要一公一母：拿胡蘿蔔、馬鈴薯、甜菜根、混合飼料或精飼料餵成年的牠，雙方當天都要照顧好，3 天後生產；生產後休息 5 分鐘。", "Breeding needs a male and a female fed carrots, potatoes, beetroot, mixed feed or concentrate, both cared for that day; piglets come 3 days later, and parents rest 5 minutes."],
     ["好感度滿 5 心的成年豬站在草地或灰壤上、4 格內有原木時，每天有 25% 機率拱出松露。", "A five-heart adult pig on grass or podzol with a log within 4 blocks has a 25% chance a day to root up a Truffle."],
@@ -287,20 +288,20 @@ export const GUIDE_TEXT = {
   quail: [
     ["新動物，出現在平原與莽原。體型小，不吃草，不放牧。", "A new animal of plains and savannas. Small; it does not graze."],
     ["母鵪鶉每天在 8 格內的巢箱下 2 顆鵪鶉蛋。", "A female lays two Quail Eggs a day into a Nest Box within 8 blocks."],
-    ["吃穀粒類、鈣質飼料、混合飼料和精飼料。", "Eats grain feed, calcium feed, mixed feed and concentrate."],
+    ["吃穀粒類、鈣質飼料、混合飼料和精飼料；最愛穀物糕。", "Eats grain feed, calcium feed, mixed feed and concentrate; its favorite treat is the Grain Cake."],
     ["繁殖靠受精蛋：巢箱 8 格內有成年公鵪鶉時，蛋有機會受精；受精蛋只要 1 天就孵化。", "Quail breed through eggs: with an adult cock within 8 blocks of the nest, eggs may be fertilized; they hatch in just 1 day."],
   ],
   turkey: [
     ["新動物，出現在森林。公火雞較大，有紅色肉垂。", "A new animal of forests. The tom is larger, with a red wattle."],
     ["母火雞每 2 天在 8 格內的巢箱下 1 顆火雞蛋。會在草場吃草，每天 1 格。", "A hen lays one Turkey Egg every two days into a Nest Box within 8 blocks. It grazes on a pasture, 1 grass a day."],
-    ["吃穀粒類、乾草類、鈣質飼料、混合飼料和精飼料。", "Eats grain, hay, calcium feed, mixed feed and concentrate."],
+    ["吃穀粒類、乾草類、鈣質飼料、混合飼料和精飼料；最愛穀物糕。", "Eats grain feed, grass feed, calcium feed, mixed feed and concentrate; its favorite treat is the Grain Cake."],
     ["繁殖靠受精蛋：巢箱 8 格內有成年公火雞時，蛋有機會受精；受精蛋 2 天孵化。", "Turkeys breed through eggs: with an adult tom within 8 blocks of the nest, eggs may be fertilized; they hatch in 2 days."],
   ],
   alpaca: [
     ["新動物，出現在草甸與風蝕丘陵。不怕冷；成年公羊駝會攻擊 8 格內的敵對生物（苦力怕除外），晚上也會守夜。", "A new animal of meadows and windswept hills. It does not mind the cold; an adult male attacks hostile mobs within 8 blocks (not creepers) and keeps watch at night."],
     ["用剪刀剪毛得 1 到 2 份羊駝毛，不必宰殺；毛一天後長回來。會在草場吃草，每天 3 格。", "Shear it for 1 or 2 Alpaca Wool without harm; the fleece grows back in a day. It grazes on a pasture, 3 grass a day."],
-    ["吃乾草類、青貯料、混合飼料和精飼料。", "Eats hay, silage, mixed feed and concentrate."],
-    ["懷孕 3 天後生下小羊駝。", "A female carries for 3 days before the cria is born."],
+    ["吃乾草類、青貯料、混合飼料和精飼料；最愛苜蓿草餅。", "Eats grass feed, silage, mixed feed and concentrate; its favorite treat is the Alfalfa Cake."],
+    ["繁殖要一公一母：拿小麥、飼草、混合飼料或精飼料餵成年的牠，雙方當天都要照顧好，3 天後生產；生產後休息 5 分鐘。", "Breeding needs a male and a female fed wheat, forage, mixed feed or concentrate, both cared for that day; crias come 3 days later, and parents rest 5 minutes."],
   ],
   goose: [
     ["新動物，出現在平原與河流。成年公鵝會攻擊 8 格內的敵對生物（苦力怕除外），晚上也會守夜：16 格內有敵對生物就醒來。", "A new animal of plains and rivers. An adult gander attacks hostile mobs within 8 blocks (not creepers) and keeps watch at night, waking when one comes within 16."],
@@ -323,16 +324,17 @@ export const GUIDE_TEXT = {
 
   // --- Facilities: husbandry ---------------------------------------------------------------
   trough: [
-    ["手持飼料點它放進 1 份，蹲下點放入整疊，也可以拿飼料袋倒。最多 15 份，一次只能放一類飼料。", "Use it holding feed to add one, sneak to add the stack, or pour from a Feed Bag. It holds 15 units of one kind of feed at a time."],
+    ["手持飼料點它放進 1 份，蹲下點放入整疊，也可以拿飼料袋倒。最多 15 份，一次只能放一類飼料。打掉時掉出等量的同類飼料，例如蔬菜類掉廚餘，混合飼料多半掉顆粒。", "Use it holding feed to add one, sneak to add the stack, or pour from a Feed Bag. It holds 15 units of one kind of feed at a time. Broken, it drops as much feed of that class: food scraps for vegetables, mostly pellets for mixed feed."],
+    ["乾草類：小麥、乾草捆、飼草、苜蓿。穀粒類：小麥、甜菜、南瓜、西瓜、火炬花的種子。蔬菜類：胡蘿蔔、馬鈴薯、甜菜根、蘋果、廚餘、生內臟。小麥算乾草類，雞、鴨、鵝、鵪鶉不吃。", "Grass feed: wheat, hay bales, forage and alfalfa. Grain feed: wheat, beetroot, pumpkin, melon and torchflower seeds. Vegetable feed: carrots, potatoes, beetroot, apples, food scraps and raw offal. Wheat is grass feed: chickens, ducks, geese and quail do not eat it."],
     ["8 格內的樂牧動物每天各吃 1 份，只吃自己吃的種類；混合飼料和精飼料大家都吃。", "Ranching animals within 8 blocks eat one unit a day each, of a kind they eat; everyone eats mixed feed and concentrate."],
     ["動物當天吃到飼料、喝到水、被照料、畜欄乾淨，隔天好感度 +1 心。連續 2 天沒吃到會 −1 心。", "An animal fed, watered, cared for and in a clean pen gains a heart the next day. Two days without feed costs a heart."],
-    ["飼槽 8 格內的糞便超過 6 坨，畜欄就算不乾淨。", "More than 6 manure piles within 8 blocks of the trough make the pen dirty."],
+    ["飼槽、乾草架或草場界樁 8 格內的糞便超過 6 坨，畜欄就算不乾淨；清掉後當天就算乾淨。", "More than 6 manure piles within 8 blocks of the trough, hay rack or pasture post make the pen dirty; clear them and it counts as clean the same day."],
   ],
   water_trough: [
     ["拿水桶點它裝滿 3 格水；有動物來喝的那天用掉 1 格，一桶水大約 3 天。", "Fill it with a water bucket: 3 levels. Each day animals drink uses one, so a bucket lasts about 3 days."],
     ["8 格內的樂牧動物從這裡喝水。連續兩天沒喝到水的動物可能生病。", "Ranching animals within 8 blocks drink here. Two days without water can make an animal ill."],
     ["手持豬腸或牛肚點它，用掉 1 格水，洗成洗淨的大腸或洗淨的牛肚。", "Use it holding a Pig Intestine or Beef Tripe to wash it, using one level of water."],
-    ["拿一瓶水點它加 1 格水，還回空瓶。旁邊有裝水的煉藥鍋時，空手點它就從鍋裡舀水，一瓶的水量算 1 格。", "A water bottle adds one level and gives the bottle back. With a cauldron of water beside it, use it with an empty hand to draw from the cauldron: one bottle's worth per level."],
+    ["拿一瓶水點它加 1 格水，還回空瓶。旁邊有裝水的鍋釜時，空手點它就從鍋裡舀水，一瓶的水量算 1 格。", "A water bottle adds one level and gives the bottle back. With a cauldron of water beside it, use it with an empty hand to draw from the cauldron: one bottle's worth per level."],
   ],
   auto_waterer: [
     ["只要緊貼著一格水源方塊就不會缺水，不用加水。", "Never runs dry while it touches a water source block; no refilling."],
@@ -350,32 +352,33 @@ export const GUIDE_TEXT = {
   ],
   chaff_cutter: [
     ["打開後是專用的合成格，把草料切成飼草。", "Opens its own crafting grid that cuts fodder into forage."],
-    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草塊 → 18 飼草；2 株草 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 18; 2 grass → 1."],
-    ["在一般工作台做，3 小麥只換 2 飼草。", "On a crafting table, 3 wheat make only 2 forage."],
+    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草捆 → 18 飼草；2 株草 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 18; 2 grass → 1."],
+    ["在一般工作台做，2 小麥只換 1 飼草。", "On a crafting table, 2 wheat make only 1 forage."],
   ],
   hay_rack: [
-    ["只放乾草類飼料：乾草塊（算 9 份）、小麥、飼草、苜蓿。最多 36 份，蹲下點可放入整疊。", "Takes only grass feed: hay bales (9 units each), wheat, forage and alfalfa. Holds 36 units; sneak to add a stack."],
-    ["每天餵 8 格內吃乾草的動物：牛、羊、山羊、水牛、氂牛、兔。雞、鴨、鵝、豬不吃。", "Feeds the grass eaters within 8 blocks every day: cows, sheep, goats, buffalo, yaks and rabbits. Poultry and pigs do not eat from it."],
-    ["範圍內也有飼槽時，飼槽先餵。打掉時存量變回乾草塊和小麥。", "When a trough is also in range, the trough feeds first. Broken, it gives its hay back as hay bales and wheat."],
+    ["只放乾草類飼料：乾草捆（算 9 份）、小麥、飼草、苜蓿。最多 36 份，蹲下點可放入整疊，也可以拿飼料袋倒。", "Takes only grass feed: hay bales (9 units each), wheat, forage and alfalfa. Holds 36 units; sneak to add a stack, or pour from a Feed Bag."],
+    ["每天餵 8 格內吃乾草的動物：牛、羊、山羊、水牛、氂牛、羊駝、兔、火雞。豬和其他家禽不吃。", "Feeds the grass eaters within 8 blocks every day: cows, sheep, goats, buffalo, yaks, alpacas, rabbits and turkeys. Pigs and other poultry do not eat from it."],
+    ["範圍內也有飼槽時，飼槽先餵。打掉時，剩下的草料會變成飼草掉出來。", "When a trough is also in range, the trough feeds first. Broken, it drops what is left as forage."],
     ["動物入睡時 4 格內有乾草架或地毯、頭上 8 格內有遮蔽，就算睡得好，好感度 +4 點。", "An animal that falls asleep with a hay rack or rug within 4 blocks and a roof within 8 sleeps well: +4 affection points."],
   ],
   pasture_post: [
-    ["半徑 8 格內的草方塊就是草場。牛、水牛、氂牛每天吃 3 格草，羊、山羊 2 格，兔、鵝 1 格，幼體吃一半。", "The grass blocks within 8 blocks are its pasture. Cows, buffalo and yaks eat 3 a day, sheep and goats 2, rabbits and geese 1; young ones half."],
-    ["今天還沒吃飽的放牧動物會吃草場的草，等於吃了乾草；範圍內有飼槽或乾草架時先吃那些。豬、雞、鴨不吃草。", "Grazers that have not eaten today eat its grass as if it were hay; troughs and hay racks in range feed them first. Pigs, chickens and ducks do not graze."],
-    ["每吃掉 2 格草，就有 1 格草方塊變成泥土，旁邊的草地會慢慢長回來，也可以撒牧草種子。", "Every 2 grass eaten turns one grass block to dirt; the grass grows back from its neighbours, or sow Pasture Seed."],
-    ["連續 2 天沒有動物吃草就算休養過，那之後第一天在這裡吃飽的動物好感度 +5 點。手持觀察手冊點它可以看今天的草。", "Left ungrazed for two days it is rested: animals that eat there the next day gain 5 affection points. Use the Observation Notebook on it to see today's grass."],
+    ["半徑 8 格內的青草方塊就是草場。牛、水牛、氂牛、羊駝每天吃 3 格草，羊、山羊 2 格，兔、鵝、火雞 1 格，幼體吃一半。", "The grass blocks within 8 blocks are its pasture. Cows, buffalo, yaks and alpacas eat 3 a day, sheep and goats 2, rabbits, geese and turkeys 1; young ones half."],
+    ["今天還沒吃飽的放牧動物會吃草場的草，等於吃了乾草；範圍內有飼槽或乾草架時先吃那些。豬、雞、鴨、鵪鶉不吃草。", "Grazers that have not eaten today eat its grass as if it were hay; troughs and hay racks in range feed them first. Pigs, chickens, ducks and quail do not graze."],
+    ["每吃掉 2 格草，就有 1 格青草方塊變成泥土，旁邊的草地會慢慢長回來，也可以撒牧草種子。", "Every 2 grass eaten turns one grass block to dirt; the grass grows back from its neighbours, or sow Pasture Seed."],
+    ["連續 2 天沒有動物吃草就算休養過，那之後第一天在這裡吃飽的動物好感度 +5 點。手持觀察手冊點它可以看今天的草。", "Left ungrazed for two days it is rested: animals that eat there the next day gain 5 affection points. Use the Observation Journal on it to see today's grass."],
+    ["界樁和飼槽一樣會檢查清潔：8 格內的糞便超過 6 坨，畜欄就算不乾淨。所以只有草場、沒有飼槽的畜欄也能養得好。", "Like a trough, the post also checks that the pen is clean: more than 6 manure piles within 8 blocks make it dirty. So a pen with only a pasture and no trough can be kept just as well."],
   ],
   nest_box: [
-    ["8 格內的成年母雞、母鴨、母鵝每天在這裡下 1 顆蛋。巢箱最多存 16 顆，多的掉在旁邊。", "Adult hens, ducks and geese within 8 blocks lay one egg a day into it. It stores 16; more drop beside it."],
+    ["8 格內的成年母禽在這裡下蛋：雞、鴨、鵝每天 1 顆，鵪鶉每天 2 顆，火雞每 2 天 1 顆。巢箱最多存 16 顆，多的掉在旁邊。", "Adult female poultry within 8 blocks lay into it: chickens, ducks and geese one egg a day, quail two, turkeys one every two days. It stores 16; more drop beside it."],
     ["空手或拿其他東西點它，取出所有的蛋；正下方接漏斗會自動送出。", "Use it with anything but a fertilized egg to take the eggs; a hopper below collects them."],
     ["8 格內有同種成年公禽時，蛋依母禽好感度有 10% 到 75% 機率受精。", "With an adult male of the same kind within 8 blocks, each egg has a 10% to 75% chance, by the hen's affection, to be fertilized."],
-    ["手持受精蛋點它可放進去孵，最多 4 顆；2 天後只要 4 格內有同種母禽就會孵化。", "Use it holding a fertilized egg to brood it, up to 4. After 2 days they hatch while a female of that kind is within 4 blocks."],
+    ["手持受精蛋點它可放進去孵，最多 4 顆；2 天後（鵪鶉蛋 1 天）只要 4 格內有同種母禽就會孵化。", "Use it holding a fertilized egg to brood it, up to 4. After 2 days (quail 1) they hatch while a female of that kind is within 4 blocks."],
   ],
   incubator: [
     ["手持受精蛋點它放進去，最多 4 顆，不需要母禽。", "Use it holding a fertilized egg; it takes up to 4 and needs no hen."],
-    ["要有熱源：正下方兩格內或四周緊貼著營火、靈魂營火、岩漿塊、岩漿、火，或燃燒中的熔爐、煙燻爐、高爐。", "It needs heat: a campfire, soul campfire, magma block, lava, fire, or a lit furnace, smoker or blast furnace beside it or up to two blocks below."],
-    ["有熱源時 2 天孵化，沒有熱源時暫停倒數；有蛋又有熱源時孵化器會亮。", "With heat the eggs hatch in 2 days; without, the count pauses. It glows while it has eggs and heat."],
-    ["空手點它取回還沒孵的蛋。用照蛋燈照，可以看蛋裡的胚胎長多大了。", "Use it with an empty hand to take unhatched eggs back. An Egg Candler shows how big the embryos have grown."],
+    ["要有熱源：正下方兩格內或四周緊貼著營火、靈魂營火、熔岩方塊、熔岩、火，或燃燒中的熔爐、煙燻爐、高爐。", "It needs heat: a campfire, soul campfire, magma block, lava, fire, or a lit furnace, smoker or blast furnace beside it or up to two blocks below."],
+    ["有熱源時 2 天孵化（鵪鶉蛋 1 天），沒有熱源時暫停倒數；有蛋又有熱源時孵化器會亮。", "With heat the eggs hatch in 2 days (quail 1); without, the count pauses. It glows while it has eggs and heat."],
+    ["空手點它：有蛋殼時先拿蛋殼，沒有蛋殼才取回還沒孵的蛋。用照蛋燈照，可以看蛋裡的胚胎長多大了。", "Used with an empty hand it gives its eggshells first; with none left, it gives unhatched eggs back. An Egg Candler shows how big the embryos have grown."],
   ],
   salt_lick: [
     ["8 格內的樂牧動物每天多得 ¼ 心好感度。", "Ranching animals within 8 blocks gain an extra quarter heart a day."],
@@ -388,10 +391,10 @@ export const GUIDE_TEXT = {
   ],
   compost_bin: [
     ["放進 4 份糞便，再放 1 份小麥（或廚房的稻草）就開始發酵。", "Put in 4 manure, then 1 wheat (or Cookery straw) to start it."],
-    ["1 個遊戲日後點它取出 4 份肥料。", "After one game day, use it to take 4 fertilizer."],
+    ["1 個遊戲日後發酵完成，槽裡看得出來；點它取出 4 份肥料，打掉也會掉出肥料。", "After one game day it looks finished: use it to take 4 fertilizer. Broken then, it drops the fertilizer too."],
   ],
   food_waste_bin: [
-    ["手持任何食物點它丟進 1 份，蹲下點丟進整疊；最多 32 份。廚餘本身不能丟。", "Use it holding any food to add one, or sneak to add the stack; it holds 32. Food scraps themselves cannot go in."],
+    ["手持任何食物點它丟進 1 份，蹲下點丟進整疊；最多 32 份。廚餘本身不能丟。瓶子、碗和角杯會還你。", "Use it holding any food to add one, or sneak to add the stack; it holds 32. Food scraps themselves cannot go in. Bottles, bowls and horn cups come back."],
     ["空手或拿其他東西點它，每份換 1 個廚餘取出。", "Use it with anything else to take one Food Scraps per portion."],
     ["廚餘是蔬菜類飼料，豬和兔會吃。", "Food scraps are vegetable feed for pigs and rabbits."],
   ],
@@ -437,7 +440,7 @@ export const GUIDE_TEXT = {
   ],
   tanning_rack: [
     STATION,
-    ["生皮或豬皮放 1 天 → 皮革；羊皮 → 皮革加 1 塊白色羊毛；4 張兔子皮 → 1 張皮革。1 張皮革加 1 份牛脂或羊脂放 1 天 → 油鞣皮革。", "Raw hide or pig skin for a day → Leather; sheepskin → leather and a white wool; 4 rabbit hides → 1 leather. 1 leather and 1 beef or mutton tallow for a day → Oiled Leather."],
+    ["生皮、豬皮或羊駝皮放 1 天 → 皮革；羊皮 → 皮革加 1 塊白色羊毛；4 張兔子皮 → 1 張皮革。1 張皮革加 1 份牛脂或羊脂放 1 天 → 油鞣皮革。", "Raw hide, pig skin or alpaca hide for a day → Leather; sheepskin → leather and a white wool; 4 rabbit hides → 1 leather. 1 leather and 1 beef or mutton tallow for a day → Oiled Leather."],
     ["樂牧取代了原版的牛，皮革主要從這裡來。", "Ranching replaces the vanilla cow, so this is where leather comes from."],
     AUTO_STATION,
   ],
@@ -492,18 +495,19 @@ export const GUIDE_TEXT = {
     ["每擠一次要用掉背包裡一個空玻璃瓶，換成一瓶奶。耐久度 128。", "Each milking needs an empty glass bottle from your inventory and fills it. 128 durability."],
     ["生病的動物不產奶。睡著的動物被擠奶會醒來，副手戴皮手套就不會。", "A sick animal gives no milk. Milking wakes a sleeping animal unless you wear Leather Gloves in your off hand."],
     ["蹲下使用時，把 3 格內今天還能擠奶的母畜一隻接一隻全部擠完，每隻用一個空玻璃瓶，瓶子用完就停。", "Used while sneaking, it milks every female within 3 blocks that still has milk today, one after another, a bottle each, until the bottles run out."],
+    ["用原版的桶子擠到的是牛奶桶，樂牧的加工方塊和料理都不收，只能喝或倒進幼獸飲水槽；要瓶裝的奶請用擠奶桶。", "A plain bucket gives the vanilla Milk Bucket, which Ranching's stations and dishes do not take: drink it or pour it into a Nursing Trough. For bottled milk, use the Milking Pail."],
   ],
   nursing_bottle: [
     ["對哺乳類的幼體使用，用掉背包裡一瓶奶（先用脫脂奶），還回玻璃瓶。", "Use it on a mammal baby: it uses a bottle of milk from your inventory (skim milk first) and gives the bottle back."],
     ["餵滿 3 次幼體就立刻長大。耐久度 32。", "Three feedings and the baby grows up at once. 32 durability."],
-    ["和原版動物一樣，對幼體用金蒲公英會停止長大，再用一朵恢復；停止長大的幼體不喝奶瓶也不喝幼獸飲水槽。", "As with vanilla animals, a golden dandelion stops a baby growing and another lets it grow again; a baby kept small takes neither the bottle nor the nursing trough."],
+    ["和原版動物一樣，對幼體用金黃蒲公英會停止長大，再用一朵恢復；停止長大的幼體不喝奶瓶也不喝幼獸飲水槽。", "As with vanilla animals, a golden dandelion stops a baby growing and another lets it grow again; a baby kept small takes neither the bottle nor the nursing trough."],
   ],
   scratching_post: [
     ["4 格內今天還沒梳理過的樂牧動物，每天會在柱子上蹭一次，算作梳理過，柱邊落下一些毛。", "Ranching animals within 4 blocks that have not been groomed today rub against it once a day: that counts as grooming, and loose fur drifts down the post."],
     ["吃飽喝足、還沒梳理的動物會自己走過來蹭。沒有毛刷的掉落物，也不會加撫摸的好感。", "Fed and watered animals not yet groomed walk over to it by themselves. It gives no brushing drops."],
   ],
   nursing_trough: [
-    ["手持奶點它倒進 1 瓶（還回玻璃瓶），蹲下點倒進整疊；一桶牛奶算 3 份（還回鐵桶）。最多 12 份，槽裡的奶看得出多少。", "Use it holding milk to pour in a bottle (the bottle comes back), or sneak to pour the stack; a milk bucket is 3 portions (the bucket comes back). It holds 12; the level shows in the trough."],
+    ["手持奶點它倒進 1 瓶（還回玻璃瓶），蹲下點倒進整疊；一個牛奶桶算 3 份（還回桶子）。最多 12 份，槽裡的奶看得出多少。", "Use it holding milk to pour in a bottle (the bottle comes back), or sneak to pour the stack; a milk bucket is 3 portions (the bucket comes back). It holds 12; the level shows in the trough."],
     ["6 格內哺乳類的幼體每 30 秒各喝 1 份，每喝一次等於用奶瓶餵一次，喝 3 次就長大。", "Every 30 seconds each mammal baby within 6 blocks drinks a portion; each drink counts as a bottle feeding, so three make it grow up."],
     ["打掉時槽裡的奶會灑掉。", "Broken, the milk in it is lost."],
   ],
@@ -521,15 +525,15 @@ export const GUIDE_TEXT = {
   water_wheel: [
     ["下方 2 格內有流動的水就轉，出 4 轉的動力。靜止的水源不算。", "It turns while flowing water runs within 2 blocks below it, giving 4 power. Still source water does not count."],
     ["動力方塊面對面相接就連成一個網路：網路上所有動力源的轉數加總，分給網路上的機器。", "Power blocks touching face to face make one network: the power of all its sources adds up and is shared by its machines."],
-    ["一個網路最多 64 格，超過就整個網路不轉。", "A network may hold up to 64 blocks; any bigger and the whole network stands still."],
+    ["一個網路最多 64 格。放下第 65 格時會發出低音、冒煙，整個網路停下來；拆掉多的就恢復。", "A network may hold up to 64 blocks. The 65th plays a low note and smokes, and the whole network stands still until you take the extra ones away."],
   ],
   windmill: [
     ["上方露天才轉。Y 64 以下出 2 轉，每高 16 格多 1 轉，最多 6 轉。", "It turns under open sky: 2 power at or below Y 64, one more for every 16 blocks higher, up to 6."],
   ],
   steam_boiler: [
-    ["手持燃料點它加 1 個，蹲下加整疊；燃料用完時也會從上方的容器拿。煤、木炭、乾氂牛糞、牛脂、羊脂、烈焰棒、煤炭塊都能燒。", "Use it holding fuel to add one, or sneak to add the stack; when it runs out it takes fuel from a container above. Coal, charcoal, dried yak dung, beef or mutton tallow, blaze rods and coal blocks all burn."],
-    ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows."],
-    ["1 個煤燒 8 分鐘，乾氂牛糞與油脂 4 分鐘。壓力錶顯示網路的需求占了多少供給。", "A coal burns for 8 minutes, dung and tallow for 4. The gauge shows how much of the network's supply its machines ask for."],
+    ["手持燃料點它加 1 個，蹲下加整疊；燃料用完時也會從上方的容器拿。煤炭、木炭、乾氂牛糞、牛脂、羊脂、烈焰棒、煤炭方塊都能燒。", "Use it holding fuel to add one, or sneak to add the stack; when it runs out it takes fuel from a container above. Coal, charcoal, dried yak dung, beef or mutton tallow, blaze rods and coal blocks all burn."],
+    ["旁邊要有水：水、盛水的鍋釜，或有水的樂牧水槽。有火又有水時出 8 轉，爐門透出火光；沒有機器在用也一樣會燒。", "It needs water beside it: water, a cauldron of water or a Ranching water trough with water. With fire and water it gives 8 power and its door glows; it burns even while no machine needs it."],
+    ["1 個煤炭燒 8 分鐘，乾氂牛糞與油脂 4 分鐘。壓力錶顯示網路的需求占了多少供給。打掉時，沒燒完的燃料會還你。", "A coal burns for 8 minutes, dung and tallow for 4. The gauge shows how much of the network's supply its machines ask for. Broken, it gives its unburnt fuel back."],
   ],
   biogas_engine: [
     ["旁邊（或正下方）接一個沼氣池，燒池裡的沼氣出 6 轉，看得到藍色的火。每 30 秒燒 1 份沼氣；1 份糞便夠燒 2 分鐘。", "With a biogas digester beside it (or under it) it burns the digester's gas for 6 power, with a blue flame. It burns one gas every 30 seconds; a manure is enough for two minutes."],
@@ -550,7 +554,7 @@ export const GUIDE_TEXT = {
     ["每個皮帶輪只能接一條皮帶。打掉皮帶輪時皮帶會掉出來。", "Each pulley takes one belt. Breaking a pulley drops the belt."],
   ],
   clutch: [
-    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）就斷開，兩邊各自成網路。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it, and each side becomes a network of its own."],
+    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
     ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
@@ -571,7 +575,7 @@ export const GUIDE_TEXT = {
     ["耗 4 轉。2 瓶脫脂奶噴成 1 份奶粉，2 瓶乳清噴成 1 份乳清粉，玻璃瓶還回下方容器。一次 4 份，2 分鐘。", "Uses 4 power. Two skim milks make a milk powder and two wheys a whey powder, the bottles coming back below. Four at a time, two minutes."],
   ],
   freezer: [
-    ["耗 3 轉。不必手搖就做冰淇淋桶的冰淇淋，一次 4 份，1 分鐘。冰可以用浮冰、雪球或雪塊代替。", "Uses 3 power. It makes the ice cream churn's ice creams without cranking, four at a time in a minute. Packed ice, snowballs or snow blocks do for ice."],
+    ["耗 3 轉。不必手搖就做冰淇淋桶的冰淇淋，一次 4 份，1 分鐘。冰可以用冰磚、雪球或雪塊代替。", "Uses 3 power. It makes the ice cream churn's ice creams without cranking, four at a time in a minute. Packed ice, snowballs or snow blocks do for ice."],
   ],
   aging_cellar: [
     ["耗 1 轉。從上方容器放進熟成架的東西，最多 8 份，各自熟成；有動力時才算時間。", "Uses 1 power. It takes what the aging rack ages from the container above, up to 8 batches each aging on its own; time only counts while it has power."],
@@ -579,8 +583,8 @@ export const GUIDE_TEXT = {
   ],
   // --- 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js) ----------------------------------------
   carcass_cutter: [
-    ["耗 4 轉。旁邊放一個屠體吊架，它會取下吊著的屠體；也可以把屠體放進上方容器。整隻在裡面切完，所有部位送到下方容器。", "Uses 4 power. It takes carcasses off a carcass hook rack beside it, or from the container above, cuts each one through inside, and sends every cut to the container below."],
-    ["看不到切的過程，只聽得到機器聲。不想自己動刀的話，把屠體掛上吊架交給它就好。", "Nothing of the cutting shows; you only hear the machine. If you'd rather not butcher by hand, hang the carcasses on the rack and let it work."],
+    ["耗 4 轉。旁邊放一個屠體掛勾架，它會取下掛著的屠體；也可以把屠體放進上方容器。整隻在裡面切完，所有部位送到下方容器。", "Uses 4 power. It takes carcasses off a carcass hook rack beside it, or from the container above, cuts each one through inside, and sends every cut to the container below."],
+    ["看不到切的過程，只聽得到機器聲。不想自己動刀的話，把屠體掛上掛勾架交給它就好。", "Nothing of the cutting shows; you only hear the machine. If you'd rather not butcher by hand, hang the carcasses on the rack and let it work."],
   ],
   powered_grinder: [
     ["耗 2 轉。從上方容器拿肉，做絞肉機的東西（灌香腸除外），一次 4 份，成品放進下方容器。", "Uses 2 power. It makes what the meat grinder makes from the container above (all but sausages), four at a time, into the container below."],
@@ -593,24 +597,24 @@ export const GUIDE_TEXT = {
     ["拿著要燻的東西點它就掛上去（蹲著放一整疊），拿著木頭點它就加柴，空手點它拿走燻好的。上方容器也能自動送料、送柴，燻好的放進下方容器。", "Use it holding a piece to hang it (sneak for the stack), holding wood to add fuel, or with an empty hand to take what's done. The container above can feed pieces and fuel; done pieces go to the container below."],
   ],
   egg_conveyor: [
-    ["每格耗 1 轉。放在產蛋箱下面，會把蛋收走；相連的一整排輸送帶會把所有產蛋箱的蛋送到其中一格下方的容器。", "Uses 1 power each. Under nest boxes it takes their eggs; a row of belts side by side carries every box's eggs to a container under any belt of the row."],
+    ["有蛋要送時每格耗 1 轉。放在巢箱下面，會把蛋收走；相連的一整排輸送帶會把所有巢箱的蛋送到這排下方的容器，第一個滿了就放進下一個。", "Uses 1 power each, only while there are eggs to move. Under nest boxes it takes their eggs; a row of belts side by side carries every box's eggs to the containers under the row, filling the next when the first is full."],
   ],
   egg_sorter: [
-    ["耗 1 轉。上方容器的蛋：受精蛋送到下方容器，一般的蛋送到旁邊的容器。", "Uses 1 power. Eggs from the container above: fertilized ones go to the container below, ordinary ones to a container beside it."],
+    ["有蛋要分時才耗 1 轉。上方容器的蛋：受精蛋送到下方容器，一般的蛋送到旁邊的容器。", "Uses 1 power, only while there are eggs to sort. Eggs from the container above: fertilized ones go to the container below, ordinary ones to a container beside it."],
   ],
   // --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js) ---------------------
   powered_chaff_cutter: [
-    ["耗 2 轉。從上方容器拿乾草塊、苜蓿、小麥或草，切成飼草放進下方容器，比例和鍘草機一樣，一次 4 份。", "Uses 2 power. Hay bales, alfalfa, wheat or grass from the container above are cut into forage for the container below, as the chaff cutter cuts them, four at a time."],
+    ["耗 2 轉。從上方容器拿乾草捆、苜蓿、小麥或草，切成飼草放進下方容器，比例和鍘草機一樣，一次 4 份。", "Uses 2 power. Hay bales, alfalfa, wheat or grass from the container above are cut into forage for the container below, as the chaff cutter cuts them, four at a time."],
   ],
   pellet_mill: [
     ["耗 3 轉。3 份混合飼料、精飼料或鈣質飼料壓成 2 份顆粒飼料，1 分鐘一批。", "Uses 3 power. Three mixed, concentrate or calcium feeds press into two pellets of the same feed, a batch a minute."],
-    ["顆粒飼料放進飼料槽時 1 份抵 2 份，等於 3 份飼料變成 4 份；自動餵食器有顆粒飼料時先用它。", "In a trough each pellet counts as two of its feed, so three feeds become four; an auto feeder uses pellets before anything else."],
+    ["顆粒飼料放進飼槽時 1 份抵 2 份，等於 3 份飼料變成 4 份；自動餵食器有顆粒飼料時先用它。", "In a trough each pellet counts as two of its feed, so three feeds become four; an auto feeder uses pellets before anything else."],
   ],
   feed_pipe: [
     ["不用動力。相連的輸料管（最多 16 節）算一條；自動餵食器上方放一節輸料管，就從管線旁邊的任何容器拿飼料，不必再每個餵食器上放一個箱子。", "No power. Pipes joined face to face (up to 16) make one line; an auto feeder with a pipe on top takes feed from any container beside the line, so one store serves every feeder."],
   ],
   manure_scraper: [
-    ["耗 1 轉。放在畜欄地上，每 30 秒把前方一直線（最多 16 格）的糞便刮到線尾的容器；線尾沒有容器就不刮。前方是放置時你面對的方向。", "Uses 1 power. On the barn floor, every 30 seconds it scrapes the manure in a straight line ahead of it (up to 16 blocks) into the container at the end; with no container there it scrapes nothing. Ahead is the way you faced when you placed it."],
+    ["有糞便可刮時才耗 1 轉。放在畜欄地上，每 30 秒把前方一直線（最多 16 格）的糞便刮到線尾的容器；線尾沒有容器就不刮。前方是放置時你面對的方向。", "Uses 1 power, only while there is manure to scrape. On the barn floor, every 30 seconds it scrapes the manure in a straight line ahead of it (up to 16 blocks) into the container at the end; with no container there it scrapes nothing. Ahead is the way you faced when you placed it."],
     ["放超過一天的氂牛糞會刮成乾氂牛糞。", "A yak's pile left past its day comes in as dried yak dung."],
   ],
   biogas_digester: [
@@ -618,7 +622,7 @@ export const GUIDE_TEXT = {
     ["殘渣變成肥料：每 4 份糞便出 1 份，送到下方容器；沒有容器時空手點它拿。乳清的玻璃瓶會還回來。", "What is left becomes fertilizer, one for every 4 manures, into the container below, or taken with an empty hand when there is none. Whey's bottles come back."],
   ],
   sprinkler: [
-    ["耗 1 轉，旁邊要有水。每天澆一次周圍 9×9：最多 8 格光禿的泥土長回草，每株苜蓿長一階。", "Uses 1 power and needs water beside it. Once a day it waters the 9×9 round it: up to 8 bare dirt blocks grow back to grass, and every alfalfa plant grows a stage."],
+    ["旁邊要有水，澆水時才耗 1 轉。每天澆一次周圍 9×9：最多 8 格光禿的泥土長回草，每株苜蓿長一階。", "Needs water beside it, and uses 1 power only while it waters. Once a day it waters the 9×9 round it: up to 8 bare dirt blocks grow back to grass, and every alfalfa plant grows a stage."],
   ],
   // --- 1.2 M20 紡織廠 (systems/textileMill.js) --------------------------------------------
   powered_spinning_wheel: [
@@ -628,31 +632,31 @@ export const GUIDE_TEXT = {
     ["耗 2 轉。紗線織成布，做織布機的東西，一次 4 份，比織布機快一倍。", "Uses 2 power. It weaves yarn into cloth as the weaving loom does, four at a time and twice as fast."],
   ],
   tanning_vat: [
-    ["耗 2 轉。做鞣皮架的東西，一次 8 張：生皮、豬皮、羊皮、羊駝皮、兔皮都能放，也能上油做油鞣皮革。時間和鞣皮架一樣。", "Uses 2 power. It does what the tanning rack does, eight at a time: hides, pig, sheep and alpaca skins, rabbit hides, and oiling leather. It takes the rack's time."],
+    ["耗 2 轉。做鞣皮架的東西，一次 8 張：生皮、豬皮、羊皮、羊駝皮、兔子皮都能放，也能上油做油鞣皮革。時間和鞣皮架一樣。", "Uses 2 power. It does what the tanning rack does, eight at a time: hides, pig, sheep and alpaca skins, rabbit hides, and oiling leather. It takes the rack's time."],
   ],
   shearing_station: [
-    ["耗 2 轉，下方要放容器。動物走上來或拴在旁邊（2 格內）就自動剪：綿羊、羊駝和用剪刀一樣，吃草後長回來；山羊、氂牛、兔每天各梳一次，出羊絨、氂牛毛、兔毛。", "Uses 2 power, with a container below. It shears the adults that walk onto it or are tied up beside it (within 2 blocks): sheep and alpacas as shears do, regrowing by grazing; goats, yaks and rabbits once a day each, for cashmere, yak hair and rabbit fur."],
+    ["有毛可剪時才耗 2 轉，下方要放容器。動物走上來或拴在旁邊（2 格內）就自動剪：羊和羊駝跟用剪刀剪一樣，羊吃草後長回來，羊駝一天後長回來；山羊、氂牛、兔每天各梳一次，出羊絨、氂牛毛、兔毛。", "Uses 2 power, only while there is something to shear, with a container below. It shears the adults that walk onto it or are tied up beside it (within 2 blocks): sheep and alpacas as shears do (sheep regrow by grazing, alpacas in a day); goats, yaks and rabbits once a day each, for cashmere, yak hair and rabbit fur."],
   ],
   // --- 1.2 M21 保養 (systems/maintenance.js) ------------------------------------------------
   machine_oil: [
     ["牛脂或羊脂加一個玻璃瓶做 1 瓶，豬油加兩個玻璃瓶做 2 瓶。拿著點機器就上好油，玻璃瓶還你。", "A beef or mutton tallow and a glass bottle make one; lard and two bottles make two. Use it on a machine to oil it; the bottle comes back."],
-    ["機器每做 7 天要上一次油，沒上油的機器速度減半，轉的時候會吱吱叫，但不會壞。可以在觀察手冊的設定裡關掉保養。", "A machine wants oil after every 7 days of work: until then it runs at half speed and squeaks as it turns, but never breaks. Upkeep can be turned off in the notebook's settings."],
+    ["機器每做 7 天要上一次油，沒上油的機器速度減半，轉的時候會吱吱叫，但不會壞。可以在觀察手冊的設定裡關掉保養。", "A machine wants oil after every 7 days of work: until then it runs at half speed and squeaks as it turns, but never breaks. Upkeep can be turned off in the Observation Journal's settings."],
   ],
   machine_brush: [
-    ["3 根豬鬃綁在木棒上。拿著點機器就把灰塵刷掉。", "Three pig bristles on a stick. Use it on a machine to dust it."],
+    ["3 根豬鬃綁在木棍上。拿著點機器就把灰塵刷掉。", "Three pig bristles on a stick. Use it on a machine to dust it."],
     ["機器每做 3 天會積一層灰，會冒灰、速度剩四分之三，刷掉就恢復。", "A machine gathers dust after 3 days of work: it puffs dust and runs at three quarters speed until brushed."],
   ],
   pressure_gauge: [
     ["牛角或羊角做外殼，加銅錠和玻璃片。蒸汽鍋爐要用一個。", "A cattle or billy goat horn for the case, with copper and a glass pane. The steam boiler needs one."],
   ],
   mixed_feed_pellets: [
-    ["製粒機壓的混合飼料，放進飼料槽 1 份抵 2 份。", "Mixed feed from the pellet mill: each counts as two in a trough."],
+    ["製粒機壓的混合飼料，放進飼槽 1 份抵 2 份。", "Mixed feed from the pellet mill: each counts as two in a trough."],
   ],
   concentrate_pellets: [
-    ["製粒機壓的精飼料，放進飼料槽 1 份抵 2 份。", "Concentrate from the pellet mill: each counts as two in a trough."],
+    ["製粒機壓的精飼料，放進飼槽 1 份抵 2 份。", "Concentrate from the pellet mill: each counts as two in a trough."],
   ],
   calcium_pellets: [
-    ["製粒機壓的鈣質飼料，放進飼料槽 1 份抵 2 份。", "Calcium feed from the pellet mill: each counts as two in a trough."],
+    ["製粒機壓的鈣質飼料，放進飼槽 1 份抵 2 份。", "Calcium feed from the pellet mill: each counts as two in a trough."],
   ],
   milk_crate: [
     ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],
@@ -661,10 +665,10 @@ export const GUIDE_TEXT = {
     ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。做菜時當任何一種奶用，可以用來餵奶瓶，也能裝箱。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It cooks as any milk does, works in the nursing bottle, and the bottler crates it."],
   ],
   milk_powder: [
-    ["噴霧乾燥塔做的，放進飼料槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
+    ["噴霧乾燥塔做的，放進飼槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
   ],
   whey_powder: [
-    ["噴霧乾燥塔做的，放進飼料槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
+    ["噴霧乾燥塔做的，放進飼槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
   ],
   drive_belt: [
     ["用油鞣皮革做的，連起兩個皮帶輪。", "Made from oiled leather; links two belt pulleys."],
@@ -680,7 +684,7 @@ export const GUIDE_TEXT = {
   ],
   brush: [
     ["對動物使用，算當天的照料。每隻每天只算一次。耐久度 64。", "Use it on an animal to give its daily care, once a day each. 64 durability."],
-    ["刷豬可能掉豬鬃，刷山羊、兔各有 30% 機率掉山羊絨、兔毛，刷家禽可能掉羽毛。", "Brushing may give a pig bristle from pigs, cashmere or fur (30%) from goats and rabbits, and feathers from poultry."],
+    ["刷豬可能掉豬鬃，刷山羊、兔、羊駝各有 30% 機率掉山羊絨、兔毛、羊駝毛，刷雞、鴨、鵝、火雞可能掉羽毛。", "Brushing may give a pig bristle from pigs, cashmere, fur or alpaca wool (30%) from goats, rabbits and alpacas, and feathers from chickens, ducks, geese and turkeys."],
     ["不用毛刷時，蹲下空手撫摸也算照料。", "Petting while sneaking with an empty hand counts as care too."],
   ],
   ranch_notebook: [
@@ -689,11 +693,11 @@ export const GUIDE_TEXT = {
   ],
   ear_tag: [
     ["對樂牧動物使用，掛上編號並記進名冊（觀察手冊對空中使用可以看）。", "Use it on a Ranching animal to give it a number in the roster (open it with the Observation Journal in the air)."],
-    ["掛了耳標的動物不會自然消失。一次合成 4 個。", "A tagged animal never despawns. Crafted four at a time."],
+    ["掛了耳標的動物不會自然消失；親手照顧過、擠過奶或裝了裝備的也不會。一次合成 4 個。", "A tagged animal never despawns, nor does one you have cared for by hand, milked or put gear on. Crafted four at a time."],
   ],
   feed_bag: [
-    ["裝一類飼料，最多 64 份。", "Holds up to 64 units of one kind of feed."],
-    ["蹲下對空中使用，把背包裡同類的飼料收進袋子；拿它點飼槽就倒進去。", "Sneak and use it in the air to gather that feed from your inventory; use it on a trough to pour it in."],
+    ["裝一類飼料，最多 64 份。空袋子會裝你身上最多的那一類。", "Holds up to 64 units of one kind of feed. An empty bag takes the kind you carry most of."],
+    ["蹲下對空中使用，把背包裡同類的飼料收進袋子；拿它點飼槽就倒進去；裝的是乾草類時，也能倒進乾草架。", "Sneak and use it in the air to gather that feed from your inventory; use it on a trough to pour it in, or on a hay rack if it holds grass feed."],
   ],
   manure_fork: [
     ["對地面使用，清掉周圍 3×3 範圍的糞便，掉出糞便物品。耐久度 128。", "Use it on the ground to clear manure in a 3×3 area; the manure drops as items. 128 durability."],
@@ -714,7 +718,7 @@ export const GUIDE_TEXT = {
   ],
   pasture_seed: [
     ["工作台：苜蓿種子與小麥種子各 1，做出 2 份。", "Crafting table: 1 alfalfa seeds and 1 wheat seeds make 2."],
-    ["對泥土使用，周圍 3×3 的泥土立刻變成草方塊，補回被吃光的草場。", "Use it on dirt to turn the 3×3 patch of dirt around it into grass at once, mending a bare pasture."],
+    ["對泥土使用，周圍 3×3 的泥土立刻變成青草方塊，補回被吃光的草場。", "Use it on dirt to turn the 3×3 patch of dirt around it into grass at once, mending a bare pasture."],
   ],
   feather_duster: [["對蜘蛛網或雪層使用，清掉周圍 3×3 範圍內的同種方塊。耐久度 64。", "Use it on cobwebs or snow layers to clear that block in a 3×3 area. 64 durability."]],
   wool_hat: [["戴在頭盔欄位，護甲 1，耐久度 80。", "Worn in the helmet slot: 1 armor, 80 durability."]],
@@ -725,12 +729,12 @@ export const GUIDE_TEXT = {
   ],
   plough: [
     ["對裝了挽具的水牛使用就接上犁，再用一次卸下。沒有挽具接不上。", "Use it on a harnessed buffalo to hitch it, again to unhitch. Without a harness it will not hitch."],
-    ["用牽繩牽著水牛走，牠腳下與左右各一格的草地、泥土、土徑會變成耕地（上方要是空氣）。", "Lead the buffalo and the grass, dirt or path under it and one block to each side turns to farmland (with air above)."],
+    ["用牽繩牽著水牛走，牠腳下與左右各一格的草地、泥土、土徑會變成農地（上方要是空氣）。", "Lead the buffalo and the grass, dirt or path under it and one block to each side turns to farmland (with air above)."],
   ],
   animal_blanket: [
     ["披在牛、羊、山羊、豬或水牛身上，晚上就不會受寒。", "Put it on a cow, sheep, goat, pig or buffalo and it no longer feels the cold at night."],
     ["蹲著拿剪刀點牠就取下披毯。", "Sneak and use shears on the animal to take the blanket off."],
-    ["受寒：入睡時頭上沒遮蔽、腳邊 2 格內有雪、粉雪或冰，好感度 −4 點。氂牛不怕冷。", "Cold: falling asleep with no roof and snow, powder snow or ice within 2 blocks costs 4 affection points. Yaks never feel it."],
+    ["受寒：入睡時頭上沒遮蔽、腳邊 2 格內有雪、粉雪或冰，好感度 −4 點。氂牛和羊駝不怕冷。", "Cold: falling asleep with no roof and snow, powder snow or ice within 2 blocks costs 4 affection points. Yaks and alpacas never feel it."],
   ],
   leather_gloves: [["戴在副手，替睡著的動物擠奶時不會吵醒牠。耐久度 100。", "Worn in the off hand: milking a sleeping animal does not wake it. 100 durability."]],
   herding_horn: [
@@ -764,11 +768,11 @@ export const GUIDE_TEXT = {
   ],
   alfalfa_seeds: [
     ["破壞草叢有 12.5% 機率掉落。", "Breaking grass has a 12.5% chance to drop them."],
-    ["種在耕地上長成苜蓿，肥料可以催熟。", "Plant on farmland to grow alfalfa; fertilizer speeds it up."],
+    ["種在農地上長成苜蓿，肥料可以催熟。", "Plant on farmland to grow alfalfa; fertilizer speeds it up."],
   ],
   forage: [
-    ["工作台 3 小麥換 2 份；鍘草機更划算：1 小麥 → 2、1 苜蓿 → 3、1 乾草塊 → 18。", "3 wheat make 2 on a crafting table; the Chaff Cutter does better: 1 wheat → 2, 1 alfalfa → 3, 1 hay bale → 18."],
-    ["乾草類飼料；也能拿來引誘、繁殖牛、羊、山羊、水牛、氂牛和兔。", "Grass feed; also tempts and breeds cows, sheep, goats, buffalo, yaks and rabbits."],
+    ["工作台 2 小麥換 1 份；鍘草機更划算：1 小麥 → 2、1 苜蓿 → 3、1 乾草捆 → 18。", "2 wheat make 1 on a crafting table; the Chaff Cutter does better: 1 wheat → 2, 1 alfalfa → 3, 1 hay bale → 18."],
+    ["乾草類飼料；也能拿來引誘、繁殖牛、羊、山羊、水牛、氂牛、羊駝和兔。", "Grass feed; also tempts and breeds cows, sheep, goats, buffalo, yaks, alpacas and rabbits."],
     ["4 份放進青貯桶 3 天變青貯料；也是混合飼料的材料。", "4 seal into silage in 3 days in a Silage Barrel; also goes into mixed feed."],
   ],
   mixed_feed: [
@@ -781,7 +785,7 @@ export const GUIDE_TEXT = {
   ],
   calcium_feed: [
     ["飼料攪拌桶：1 精飼料、1 鈣粉，得 2 份。", "Feed Mixer: 1 concentrate and 1 calcium powder, for 2."],
-    ["只有雞、鴨、鵝吃。母禽當天吃了，下蛋時有 30% 機率多下一顆。", "Only chickens, ducks and geese eat it. A hen that ate it that day has a 30% chance to lay an extra egg."],
+    [`只有家禽（${POULTRY[0]}）吃。母禽當天吃了，下蛋時有 30% 機率多下一顆。`, `Only poultry (${POULTRY[1]}) eat it. A female that ate it that day has a 30% chance to lay an extra egg.`],
   ],
   silage: [
     ["青貯桶：4 份飼草密封 3 天，得 4 份。", "Silage Barrel: 4 forage sealed for 3 days make 4."],
@@ -793,7 +797,7 @@ export const GUIDE_TEXT = {
   ],
   grain_cake: [
     ["2 小麥種子、1 小麥合成 2 個。", "2 wheat seeds and 1 wheat make 2."],
-    ["雞、鴨、鵝最愛的零食：拿著對牠使用，每隻每天吃 1 個，好感度 +½ 心。", "The favorite treat of chickens, ducks and geese: use it on one, once a day each, for half a heart."],
+    [`${POULTRY[0]}最愛的零食：拿著對牠使用，每隻每天吃 1 個，好感度 +½ 心。`, `The favorite treat of ${POULTRY[1]}: use it on one, once a day each, for half a heart.`],
   ],
   beet_sugar_cube: [
     ["1 甜菜根、1 糖合成 2 個。", "1 beetroot and 1 sugar make 2."],
@@ -1193,7 +1197,7 @@ export const GUIDE_TEXT = {
     ["4 份在工作台壓成 2 張毛氈；織布機 2 份織成毛呢布；1 份可換回 1 條線。", "4 craft into 2 felt; 2 weave into wool cloth on the loom; 1 crafts back into string."],
   ],
   fine_yarn: [
-    ["紡車：2 份山羊絨或兔毛 → 2 份。", "Spinning Wheel: 2 goat cashmere or rabbit fur → 2."],
+    ["紡車：2 份山羊絨、兔毛或羊駝毛 → 2 份。", "Spinning Wheel: 2 goat cashmere, rabbit fur or alpaca wool → 2."],
     ["織布機 2 份織成絨布。", "2 weave into plush cloth on the loom."],
   ],
   felt: [
@@ -1244,11 +1248,11 @@ export const GUIDE_TEXT = {
     ["加精飼料在飼料攪拌桶做 2 份鈣質飼料。", "With concentrate in the Feed Mixer it makes 2 calcium feed."],
   ],
   large_bone: [
-    ["分切牛、水牛、氂牛、豬、羊、山羊屠體取得。", "Cut from cow, buffalo, yak, pig, sheep and goat carcasses."],
+    ["分切牛、水牛、氂牛、豬、羊、山羊、羊駝屠體取得。", "Cut from cow, buffalo, yak, pig, sheep, goat and alpaca carcasses."],
     ["大骨高湯、豬蹄湯、鴨血粉絲湯的材料。", "Goes into Bone Broth, Pork Trotter Soup and Duck Blood Vermicelli Soup."],
   ],
   chicken_frame: [
-    ["分切雞屠體取得。", "Cut from a Chicken Carcass."],
+    ["分切雞、火雞屠體取得。", "Cut from chicken and turkey carcasses."],
     ["可代替大骨熬大骨高湯、鴨血粉絲湯；在工作台換 2 份骨粉。", "Stands in for a large bone in Bone Broth and Duck Blood Soup, or crafts into 2 bone meal."],
   ],
   raw_hide: [
@@ -1301,7 +1305,7 @@ export const GUIDE_TEXT = {
   ],
   manure_item: [
     ["動物每天約有一半機率在地上留下一坨糞便；用糞叉清理得到。", "Each animal leaves a pile on the ground about every other day; clear it with a Manure Fork."],
-    ["畜欄裡的糞便太多，清潔需求就不滿足。4 份放進堆肥槽，加 1 份小麥發酵成肥料。", "Too many piles make the pen dirty. 4 in a Compost Bin with 1 wheat ferment into fertilizer."],
+    ["畜欄裡的糞便太多，清潔需求就不滿足；清掉後當天就算乾淨。4 份放進堆肥槽，加 1 份小麥發酵成肥料。", "Too many piles make the pen dirty; clear them and it counts as clean the same day. 4 in a Compost Bin with 1 wheat ferment into fertilizer."],
   ],
   dried_yak_dung: [
     ["氂牛的糞便留在地上超過一天，再用糞叉清理就是乾氂牛糞。", "Yak dung left over a day on the ground comes up dry when cleared with a Manure Fork."],
@@ -1309,7 +1313,7 @@ export const GUIDE_TEXT = {
   ],
   fertilizer: [
     ["堆肥槽：4 份糞便加 1 份小麥，發酵 1 個遊戲日得 4 份。", "Compost Bin: 4 manure and 1 wheat ferment for a game day into 4."],
-    ["對作物使用，一次長 2 個階段；原版、廚房和樂牧的作物都可以。", "Use it on a crop to grow it two stages; works on vanilla, Cookery and Ranching crops."],
+    ["只對作物有用，一次長 2 個階段；原版、廚房和樂牧的作物都可以。", "Works only on crops, growing them two stages: vanilla, Cookery and Ranching ones."],
   ],
 
   // --- Dish preparations (crafting table) ---------------------------------------------------
@@ -1431,7 +1435,12 @@ function carcassLines(animal) {
     }
     lines.push([`公${zh}：${zhParts.join("，")}。`, `A male gives ${enParts.join(", plus ")}.`]);
   }
-  if (cuts.some((cut) => cut.ifUnshorn)) lines.push(["沒剪過毛的羊，第一刀先切下 1 塊同色的羊毛。", "An unshorn sheep first gives one wool of its own color."]);
+  const fleece = cuts.find((cut) => cut.ifUnshorn);
+  if (fleece?.item === "minecraft:white_wool") lines.push([`沒剪過毛的${zh}，第一刀先切下 1 塊同色的羊毛。`, `An unshorn ${en.toLowerCase()} first gives one wool of its own color.`]);
+  else if (fleece) {
+    const [wool, woolEn] = guideName(fleece.item);
+    lines.push([`沒剪過毛的${zh}，第一刀先切下 ${range(fleece.count)} 份${wool}。`, `An unshorn ${en.toLowerCase()} first gives ${range(fleece.count)} ${woolEn}.`]);
+  }
   return lines;
 }
 
@@ -1511,20 +1520,21 @@ function placedLine(placed) {
  */
 function keeperLines(animal) {
   const blanket = GEAR.find((gear) => gear.id === "blanket").animals.includes(animal.id);
+  const chill = ["；露天又靠近雪或冰會受寒，−4 點。", "; in the open near snow or ice it gets cold: −4."];
   const cold =
-    animal.id === "yak"
-      ? ["牠不怕冷。", "Yaks never feel the cold."]
+    animal.id === "yak" || animal.coldHardy
+      ? ["；牠不怕冷，不會受寒。", ". It never feels the cold."]
       : blanket
-        ? ["披上動物披毯就不會受寒。", "An Animal Blanket keeps the cold off."]
-        : ["", ""];
+        ? [`${chill[0]}披上動物披毯就不會受寒。`, `${chill[1]} An Animal Blanket keeps the cold off.`]
+        : chill;
   return [
     [
       "好感度：四項需求都滿足的隔天 +1 心，最愛的零食每天 +½ 心，鹽磚範圍內每天 +¼ 心；受傷 −½ 心，連續 2 天沒吃到飼料 −1 心。",
       "Affection: +1 heart the day after all four needs are met, +½ for its favorite treat once a day, +¼ near a salt lick; −½ when hurt, −1 after two days unfed.",
     ],
     [
-      `晚上會睡覺。入睡時頭上 8 格內有遮蔽、4 格內有乾草架或地毯，好感度 +4 點（20 點 = 1 心）；露天又靠近雪或冰會受寒，−4 點。${cold[0]}`,
-      `It sleeps at night. Falling asleep with a roof within 8 blocks and a hay rack or rug within 4: +4 affection points (20 = a heart); in the open near snow or ice it gets cold: −4. ${cold[1]}`.trim(),
+      `晚上會睡覺。入睡時頭上 8 格內有遮蔽、4 格內有乾草架或地毯，好感度 +4 點（20 點 = 1 心）${cold[0]}`,
+      `It sleeps at night. Falling asleep with a roof within 8 blocks and a hay rack or rug within 4: +4 affection points (20 = a heart)${cold[1]}`,
     ],
     [
       "受傷、被牽、10 格內有敵對生物、被推擠、搖牧鈴、吹牧笛、沒戴皮手套擠奶都會吵醒牠；走近、撫摸、用奶瓶餵不會。被拴住的動物不睡覺。",

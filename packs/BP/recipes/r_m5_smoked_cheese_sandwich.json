@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_ranching:smoked_cheese_slice"
+      },
+      {
         "item": "kaleidoscope_ranching:smoked_cheese_sandwich"
       }
     ]

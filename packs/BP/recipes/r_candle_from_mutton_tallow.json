@@ -22,6 +22,9 @@
     "unlock": [
       {
         "item": "kaleidoscope_ranching:mutton_tallow"
+      },
+      {
+        "item": "minecraft:string"
       }
     ]
   }

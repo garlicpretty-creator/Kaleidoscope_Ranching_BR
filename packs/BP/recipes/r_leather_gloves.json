@@ -19,6 +19,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:oiled_leather"
+      },
+      {
         "item": "kaleidoscope_ranching:leather_gloves"
       }
     ]

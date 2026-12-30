@@ -18,7 +18,7 @@ import { dropItems } from "../core/inventory.js";
 import { today } from "../core/time.js";
 import { SHEARING_STATION } from "../data/machines.js";
 import { animalsNear } from "../utils/world_util.js";
-import { machineSpeed, machineTurning, powerBlockEvents, registerMachine } from "./power.js";
+import { machineSpeed, machineTurning, powerBlockEvents, registerMachine, workedLastPass } from "./power.js";
 import { fleeceOf, shearable } from "./vanillaParity.js";
 
 const STATION = rid("shearing_station");
@@ -73,7 +73,7 @@ let started = false;
 export function startTextileMill() {
   if (started) return;
   started = true;
-  registerMachine(STATION, { demand: SHEARING_STATION.demand });
+  registerMachine(STATION, { demand: SHEARING_STATION.demand, working: workedLastPass });
   system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     blockComponentRegistry.registerCustomComponent(STATION, shearingComponent);
   });

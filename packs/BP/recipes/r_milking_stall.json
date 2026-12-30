@@ -24,6 +24,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:oak_fence"
+      },
+      {
+        "item": "kaleidoscope_ranching:milking_rack"
+      },
+      {
         "item": "kaleidoscope_ranching:milking_stall"
       }
     ]

@@ -21,6 +21,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:wool_cloth"
+      },
+      {
         "item": "kaleidoscope_ranching:wool_scarf"
       }
     ]

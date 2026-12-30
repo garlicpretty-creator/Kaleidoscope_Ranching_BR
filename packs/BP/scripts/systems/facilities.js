@@ -38,7 +38,7 @@ import { cue, levelPitch, refuse } from "../core/feedback.js";
 import { isBaby, speciesOf } from "../core/animal.js";
 import { notifyCared } from "../core/husbandry.js";
 import { rid } from "../core/ids.js";
-import { consumeMainHand, give, giveStack, mainHand } from "../core/inventory.js";
+import { consumeMainHand, give, giveStack, isCreative, mainHand } from "../core/inventory.js";
 import { isMarkedToday, mark } from "../care/state.js";
 import { NURSING_FEEDS_TO_GROW } from "../data/animals.js";
 import { SPECIES } from "../data/species.js";
@@ -114,13 +114,13 @@ function fillTrough(block, player) {
   if (item.typeId === MILK_BUCKET) {
     if (portions + BUCKET_PORTIONS > TROUGH_CAPACITY) return refuse(player); // no room for a bucket
     consumeMainHand(player);
-    give(player, "minecraft:bucket");
+    if (!isCreative(player)) give(player, "minecraft:bucket");
     storePortions(block, portions + BUCKET_PORTIONS);
   } else if (MILK_FOR_FEEDING.includes(item.typeId)) {
     const count = Math.min(TROUGH_CAPACITY - portions, player.isSneaking ? item.amount : 1);
     if (count <= 0) return refuse(player); // full
     consumeMainHand(player, count);
-    give(player, "minecraft:glass_bottle", count);
+    if (!isCreative(player)) give(player, "minecraft:glass_bottle", count);
     storePortions(block, portions + count);
   } else return refuse(player); // milk only
   cue(block, "bucket.empty_water", { pitch: levelPitch(portionsOf(block), TROUGH_CAPACITY), volume: 0.6 });

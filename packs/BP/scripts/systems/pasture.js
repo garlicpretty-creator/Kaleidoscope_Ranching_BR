@@ -8,15 +8,17 @@
 // turns to dirt; vanilla grass spreads back over it. A pasture left alone for
 // more than REST_DAYS days is rested: animals fed there that day gain extra
 // affection. Pasture seed turns a 3×3 patch of dirt back into grass at once.
+// Like a trough or a hay rack, the post also checks how clean the ground is, for every
+// Ranching animal in range: a herd kept only on pasture has no other block to do it.
 //
 // ## Overlapping posts: an animal eats at the first post the clock visits that
 // ## still has grass; it is marked fed, so a second post does not feed it again.
 // ## The count and what was eaten live in the post's block data:
-// ## { day, grass, eaten, trampled, lastGrazedDay, rested }.
+// ## { day, grass, eaten, trampled, lastGrazedDay, rested, cleanDay }.
 
 import { BlockVolume, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { ensureSettled, isMarkedToday, mark, addAffection } from "../care/state.js";
+import { settleIfDue, isMarkedToday, mark, addAffection, cleanNeedEnabled } from "../care/state.js";
 import { clockBlockEvents, defineClockBlock, startBlockClock } from "../core/blockClock.js";
 import { getBlockData, setBlockData } from "../core/blockStore.js";
 import { playAction } from "../core/actions.js";
@@ -25,10 +27,13 @@ import { rid } from "../core/ids.js";
 import { isBaby } from "../core/animal.js";
 import { consumeMainHand, mainHand } from "../core/inventory.js";
 import { today } from "../core/time.js";
+import { MANURE_BLOCK } from "../custom_components/manure.js";
+import { CARE } from "../data/care_config.js";
 import { KIND, KIND_TIER } from "../data/feeds.js";
 import { CFG_PASTURE, GRAZED_DAY, PASTURE, PASTURE_GRASS_TAG, grazeOf } from "../data/pasture.js";
+import { SPECIES } from "../data/species.js";
 import { T, lines } from "../ui/text.js";
-import { animalsNear } from "../utils/world_util.js";
+import { animalsNear, countBlocksNear } from "../utils/world_util.js";
 
 export const PASTURE_POST = rid("pasture_post");
 export const PASTURE_SEED = rid("pasture_seed");
@@ -99,6 +104,14 @@ function standsOnGrass(e) {
   }
 }
 
+/** Whether few enough piles lie around; kept in the post's record for the day once it is clean. */
+function groundIsClean(block, data, day) {
+  if (data.cleanDay === day) return true;
+  if (countBlocksNear(block, MANURE_BLOCK) > CARE.MANURE_DIRTY_THRESHOLD) return false;
+  data.cleanDay = day;
+  return true;
+}
+
 const isDay = () => world.getTimeOfDay() < 12000;
 
 /** One clock pass. Returns how many animals it fed (tests). */
@@ -111,10 +124,18 @@ export function tickPasture(block, random = Math.random) {
   let left = data.grass - data.eaten;
   let ate = 0;
   let fed = 0;
+  const checkClean = cleanNeedEnabled();
+  let clean = null;
   for (const e of animals) {
+    if (SPECIES[e.typeId]) {
+      settleIfDue(e, day);
+      if (checkClean && !isMarkedToday(e, "clean")) {
+        clean ??= groundIsClean(block, data, day);
+        if (clean) mark(e, "clean");
+      }
+    }
     const need = grazeOf(e.typeId, isBaby(e));
     if (!need) continue;
-    ensureSettled(e, day);
     if (isMarkedToday(e, "fed")) {
       // Already fed: now and then it is seen grazing where it stands.
       if (e.getDynamicProperty(GRAZED_DAY) === day && isDay() && random() < PASTURE.GRAZE_ANIM_CHANCE && standsOnGrass(e)) playAction(e, "graze");

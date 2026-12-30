@@ -25,6 +25,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:pig_bristle"
+      },
+      {
         "item": "kaleidoscope_ranching:machine_brush"
       }
     ]

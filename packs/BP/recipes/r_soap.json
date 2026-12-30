@@ -24,6 +24,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:beef_tallow"
+      },
+      {
+        "item": "kaleidoscope_ranching:mutton_tallow"
+      },
+      {
+        "item": "minecraft:charcoal"
+      },
+      {
+        "item": "minecraft:water_bucket"
+      },
+      {
         "item": "kaleidoscope_ranching:soap"
       }
     ]

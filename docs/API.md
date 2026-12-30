@@ -24,6 +24,7 @@
 - **內建內容優先**：樂牧自己的動物、飼料、配方、屠體都不能被覆蓋。
 - **一則訊息上限約 2048 字元**：這是基岩版腳本事件的限制，每則訊息只放一筆註冊。
 - **數量上限**：每次世界載入最多 64 種動物、256 種飼料、256 條配方、64 種屠體；1.2 起另有 32 種動力來源、64 種機器。
+- **只收腳本送出的事件**（1.2.1 起）：`api_ping`、`register_*`、`query_*` 都要由附加包的腳本用 `system.sendScriptEvent` 送出。玩家或指令方塊下的 `/scriptevent` 會被忽略，也不會有回覆；只有 `kaleidoscope_ranching:config` 例外，見「伺服器設定指令」。
 - v1 的事件名稱與欄位會保持相容；有破壞性變更時會改用新的 `api` 版本號。
 
 每一筆 `register_*` 都會收到一則 `kaleidoscope_ranching:api_result`：
@@ -189,7 +190,7 @@
 | `recipes_1_1` | `register_recipe` 的 `station` 可以是 1.1 的方塊：`meat_grinder`、`cream_separator`、`ice_cream_churn`、`spinning_wheel`、`weaving_loom`、`silage_barrel`。`ticks` 為 0 時，使用一次就立刻產出（例如絞肉機）。奶油分離器、紡車、織布機、青貯桶會自己從上方容器拿料、把成品放進下方容器，註冊的配方也一樣 |
 | `butcher_offal` | `register_butcher` 的分切可以標 `skin: true`（剝皮的刀，掛架顯示去皮的時機）與 `offal: true`（內臟那一刀） |
 | `animal_1_1` | `register_animal` 多了五個選填欄位，見下表 |
-| `feed_1_1` | `register_feed` 與 `care.eats` 多了 `"ruminant"`（只有反芻動物吃，像青貯料）與 `"calcium"`（只有家禽吃，吃了的母禽隔天有 30% 機率多下一顆蛋） |
+| `feed_1_1` | `register_feed` 與 `care.eats` 多了 `"ruminant"`（只有反芻動物吃，像青貯料）與 `"calcium"`（只有家禽吃，吃了的母禽當天下蛋時有 30% 機率多下一顆蛋） |
 | `remedy` | 新事件 `kaleidoscope_ranching:register_remedy`，`{ "item": "你的命名空間:物品" }`：拿它點生病的動物就會痊癒，用掉一個 |
 | `events_1_1` | `animal_event` 多了 `fell_asleep`、`woke`（附 `reason`）、`slept_well`、`fell_ill`（附 `cause`：`thirst` 或 `dirt`）、`cured`（附 `by`：用來治好的物品 id，關掉疾病時是 `config`）、`moulted`、`foraged`、`herded`（附 `player`） |
 | `query_1_1` | `animal_info` 多了 `sleeping`、`sick`、`blanket`、`harness`、`packBag`（都是布林值） |
@@ -204,7 +205,7 @@
 | `harness` | `true`：可以裝挽具、拉犁，像水牛 |
 | `packBag` | `true`：可以背馱袋，像氂牛。實體要自己有 `minecraft:inventory`（常駐，或由 `kaleidoscope_ranching:put_on_pack_bag` 事件加入） |
 | `coldHardy` | `true`：不怕冷，像氂牛 |
-| `forage` | `{ "item": ..., "chance": 0.25, "minHearts": 5 }`：好感夠的成年動物，在森林的草地或灰化土上每天有機率拱出這個物品，像豬拱松露 |
+| `forage` | `{ "item": ..., "chance": 0.25, "minHearts": 5 }`：好感夠的成年動物，在森林的草地或灰壤上每天有機率拱出這個物品，像豬拱松露 |
 
 ## 1.1 新增：草場與新夥伴
 
@@ -239,7 +240,7 @@
 | 欄位 | 內容 |
 | --- | --- |
 | `block` | 你的方塊（自己的命名空間）。它的六個面都能接上樂牧的傳動軸、齒輪箱和機器 |
-| `output` | 1 到 16：供應幾「轉」。參考：水車 4、風車最多 6、蒸汽鍋爐 8、沼氣引擎 6 |
+| `output` | 1 到 16：供應幾「轉」。參考：水車 4、風車最多 6、蒸汽鍋爐 8、沼氣機 6 |
 | `when` | 選填。`"always"`（預設）：一直供應；`"water"`：底下兩格內有流水才供應，像水車；`"sky"`：頭頂露天才供應 |
 
 ### register_machine（需要 `industry_machine`）
@@ -270,7 +271,7 @@
 | `blocks` | 網路上的方塊數 |
 | `overloaded` | 方塊太多，整個網路停止 |
 
-訊息不是 JSON 或座標不合法時，回覆是 `{ "found": false, "error": "..." }`。
+訊息不是 JSON 或座標不合法時，回覆是 `{ "found": false, "error": "..." }`；查詢帶了 `ref` 時也會一起附上（1.2.1 起）。
 
 ### industry_event（樂牧送出）
 

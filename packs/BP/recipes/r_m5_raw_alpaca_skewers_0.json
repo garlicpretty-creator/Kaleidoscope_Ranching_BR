@@ -24,6 +24,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:alpaca_meat"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_alpaca_skewers"
       }
     ]

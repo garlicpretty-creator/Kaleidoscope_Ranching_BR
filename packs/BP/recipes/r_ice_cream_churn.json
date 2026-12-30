@@ -29,6 +29,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:ice"
+      },
+      {
         "item": "kaleidoscope_ranching:ice_cream_churn"
       }
     ]

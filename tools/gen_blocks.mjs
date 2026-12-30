@@ -526,7 +526,8 @@ function blockJson(id, def) {
     ...(def.components ?? {}),
   };
   return {
-    format_version: "1.21.90",
+    // minecraft:movable is out of its experiment from this block format on (validate.mjs checks it).
+    format_version: "1.21.100",
     "minecraft:block": {
       description: {
         identifier: S(id),

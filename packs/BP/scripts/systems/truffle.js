@@ -60,8 +60,8 @@ export function rootForTruffle(pig, roll = Math.random()) {
   try {
     soil = pig.dimension.getBlock({ x: Math.floor(x), y: Math.floor(y) - 1, z: Math.floor(z) })?.typeId;
   } catch {}
-  if (!SOILS.includes(soil) || !inForest(pig.dimension, pig.location)) return false;
-  if (roll >= forage.chance) return false;
+  // ## The roll before the trees: looking for a log reads up to 405 blocks.
+  if (!SOILS.includes(soil) || roll >= forage.chance || !inForest(pig.dimension, pig.location)) return false;
   dropItems(pig.dimension, forage.item, 1, { x, y: y + 0.3, z });
   emitRanchEvent("foraged", { animal: pig.typeId, entity: pig.id, items: { [forage.item]: 1 } });
   try {

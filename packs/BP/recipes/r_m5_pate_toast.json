@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:bread"
+      },
+      {
+        "item": "kaleidoscope_ranching:foie_gras_pate"
+      },
+      {
         "item": "kaleidoscope_ranching:pate_toast"
       }
     ]

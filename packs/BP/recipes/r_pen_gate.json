@@ -28,6 +28,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_nugget"
+      },
+      {
         "item": "kaleidoscope_ranching:pen_gate"
       }
     ]

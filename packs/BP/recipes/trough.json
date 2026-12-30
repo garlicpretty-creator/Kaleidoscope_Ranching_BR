@@ -8,10 +8,13 @@
       "crafting_table"
     ],
     "pattern": [
-      "P P",
+      "S S",
       "PPP"
     ],
     "key": {
+      "S": {
+        "item": "minecraft:stick"
+      },
       "P": {
         "tag": "minecraft:planks"
       }
@@ -21,6 +24,9 @@
       "count": 1
     },
     "unlock": [
+      {
+        "item": "minecraft:stick"
+      },
       {
         "item": "minecraft:oak_planks"
       },

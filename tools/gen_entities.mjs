@@ -157,6 +157,9 @@ function buildEntity(animal, t) {
     "minecraft:type_family": { family: [t.family, "mob", "ranching_livestock", `ranching_${sex}`] },
   });
 
+  // A pig follows the rider's carrot on a stick as well, as in vanilla (tempted only: it does not eat it).
+  const tempting = [...animal.temptItems.map(rid), ...(t.saddle ? ["minecraft:carrot_on_a_stick"] : [])];
+
   const adult = {
     "minecraft:experience_reward": { on_death: "q.last_hit_by_player ? Math.Random(1, 3) : 0" },
   };
@@ -193,6 +196,9 @@ function buildEntity(animal, t) {
       // (systems/growth.js keeps the script's side of it).
       "minecraft:ageable": {
         duration: 1200,
+        // Baby birds grow a little with each seed, as in vanilla; the engine takes the seed and no
+        // script handles the click. Young mammals have the nursing bottle instead.
+        ...(animal.reproduction === "egg" ? { feed_items: animal.temptItems.map(rid) } : {}),
         pause_growth_items: ["minecraft:golden_dandelion"],
         reset_growth_items: ["minecraft:golden_dandelion"],
         grow_up: { event: g("grow_up"), target: "self" },
@@ -211,7 +217,7 @@ function buildEntity(animal, t) {
         speed_multiplier: 1.3,
         within_radius: 32,
         can_tempt_vertically: true,
-        items: [rid("cowbell"), ...animal.temptItems.map(rid)],
+        items: [rid("cowbell"), ...tempting],
       },
       "minecraft:timer": { looping: false, time: 60, time_down_event: { event: g("uncalled"), target: "self" } },
     },
@@ -351,11 +357,15 @@ function buildEntity(animal, t) {
     components["minecraft:behavior.tempt"] = {
       priority: 4,
       speed_multiplier: 1.25,
-      items: animal.temptItems.map(rid),
+      items: tempting,
     };
   }
   if (t.noFallDamage) {
     components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: "no" } };
+  }
+  // The high jump needs the vanilla goat's softer landing: 10 points less from every fall.
+  if (t.goat) {
+    components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: "yes", damage_modifier: -10 } };
   }
   if (t.wool) {
     components["minecraft:behavior.eat_block"] = {
@@ -450,8 +460,13 @@ function buildEntity(animal, t) {
     events[g("take_off_pack_bag")] = { remove: { component_groups: [g("pack_bag")] } };
   }
   if (t.saddle) {
+    // A saddled pig is a player's: it no longer despawns.
     events[g("on_saddled")] = {
-      sequence: [{ remove: { component_groups: [g("unsaddled")] } }, { add: { component_groups: [g("saddled")] } }],
+      sequence: [{ remove: { component_groups: [g("unsaddled"), g("wild")] } }, { add: { component_groups: [g("saddled"), g("persistent")] } }],
+    };
+    // Shears take the saddle off (systems/vanillaParity.js).
+    events[g("on_unsaddled")] = {
+      sequence: [{ remove: { component_groups: [g("saddled")] } }, { add: { component_groups: [g("unsaddled")] } }],
     };
   }
 

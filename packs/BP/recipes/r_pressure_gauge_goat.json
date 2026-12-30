@@ -29,6 +29,15 @@
     },
     "unlock": [
       {
+        "item": "minecraft:copper_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:billy_goat_horn"
+      },
+      {
+        "item": "minecraft:glass_pane"
+      },
+      {
         "item": "kaleidoscope_ranching:pressure_gauge"
       }
     ]

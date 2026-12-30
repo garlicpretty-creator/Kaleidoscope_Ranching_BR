@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:alfalfa_seeds"
+      },
+      {
+        "item": "minecraft:wheat_seeds"
+      },
+      {
         "item": "kaleidoscope_ranching:pasture_seed"
       }
     ]

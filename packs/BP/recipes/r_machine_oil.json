@@ -21,6 +21,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:beef_tallow"
+      },
+      {
+        "item": "kaleidoscope_ranching:mutton_tallow"
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      },
+      {
         "item": "kaleidoscope_ranching:machine_oil"
       }
     ]

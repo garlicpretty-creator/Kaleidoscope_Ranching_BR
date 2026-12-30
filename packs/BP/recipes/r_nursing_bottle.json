@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "item": "minecraft:slime_ball"
+      },
+      {
         "item": "kaleidoscope_ranching:nursing_bottle"
       }
     ]

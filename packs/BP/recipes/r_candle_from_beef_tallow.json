@@ -22,6 +22,9 @@
     "unlock": [
       {
         "item": "kaleidoscope_ranching:beef_tallow"
+      },
+      {
+        "item": "minecraft:string"
       }
     ]
   }

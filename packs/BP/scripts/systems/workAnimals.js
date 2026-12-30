@@ -19,7 +19,7 @@
 // ## Herding pushes animals with impulses from a script rather than using the
 // ## vanilla AI, and touches at most HERD_LIMIT animals per pass.
 
-import { BlockPermutation, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, system, world } from "@minecraft/server";
 import { isBaby, isRanchAnimal } from "../core/animal.js";
 import { emitRanchEvent } from "../core/events.js";
 import { getAffection } from "../core/husbandry.js";
@@ -59,6 +59,7 @@ const TILLABLE = ["minecraft:grass_block", "minecraft:dirt", "minecraft:grass_pa
 const GATE = rid("pen_gate");
 const GATE_TOP = rid("pen_gate_top");
 const OPEN = "kaleidoscope_ranching:open";
+const CARDINAL = "minecraft:cardinal_direction";
 
 
 const leashHolder = (entity) => {
@@ -133,9 +134,10 @@ export function plough(buffalo) {
   const length = Math.hypot(view.x, view.z) || 1;
   const side = { x: -view.z / length, z: view.x / length };
   const { x, y, z } = buffalo.location;
+  const groundY = Math.floor(y + 0.1) - 1; // ## paths and farmland are 15/16 high: she stands at .9375
   let tilled = 0;
   for (const offset of [-1, 0, 1]) {
-    const at = { x: Math.floor(x + side.x * offset), y: Math.floor(y) - 1, z: Math.floor(z + side.z * offset) };
+    const at = { x: Math.floor(x + side.x * offset), y: groundY, z: Math.floor(z + side.z * offset) };
     try {
       const ground = buffalo.dimension.getBlock(at);
       const above = buffalo.dimension.getBlock({ ...at, y: at.y + 1 });
@@ -196,6 +198,23 @@ export function makeSheepdog(player, wolf) {
   if (!isTamedBy(wolf, player)) return refuse(player, wolf); // not your dog
   wolf.setDynamicProperty(SHEEPDOG_OF, player.id);
   cue(wolf, "mob.wolf.bark", { particle: "minecraft:heart_particle" });
+}
+
+let rallyTick = -1;
+let rallied = ""; // the player and tick of the last rally point set
+
+/**
+ * A click on a hitching post with the horn in hand. ## Bedrock may report it to the item, to the
+ * ## block (hitchingPost.js), or to both: the point is set once, and the horn is not blown as well.
+ */
+export function pointRally(player, block) {
+  rallyTick = system.currentTick;
+  system.run(() => {
+    const click = `${player.id}|${system.currentTick}`;
+    if (rallied === click) return;
+    rallied = click;
+    setRally(player, block);
+  });
 }
 
 export function setRally(player, block) {
@@ -279,13 +298,10 @@ function herdAll() {
   }
 }
 
-let rallyTick = -1;
-
 export const hornItemComponent = {
   onUseOn({ source, block }) {
     if (source?.typeId !== "minecraft:player" || block?.typeId !== rid("hitching_post")) return;
-    rallyTick = system.currentTick;
-    system.run(() => setRally(source, block));
+    pointRally(source, block);
   },
   onUse({ source }) {
     if (source?.typeId !== "minecraft:player") return;
@@ -300,34 +316,42 @@ export const hornItemComponent = {
 const openGates = new Map(); // key → { dimension, location }
 const keyOf = (dimension, { x, y, z }) => `${dimension.id}|${x},${y},${z}`;
 
+const facing = (gate) => gate.permutation.getState(CARDINAL) ?? "south";
+
 function setGate(block, open) {
   try {
     block.setPermutation(block.permutation.withState(OPEN, open));
     const top = block.above();
-    if (top?.typeId === GATE_TOP) top.setPermutation(top.permutation.withState(OPEN, open));
+    if (top?.typeId === GATE_TOP) top.setPermutation(top.permutation.withState(OPEN, open).withState(CARDINAL, facing(block))); // ## tops placed before 1.2.1 all face the default way
   } catch {}
+}
+
+/** Where the gates within GATE_REACH of a player are. ## One search by the game: this runs five times a second. */
+function gatesAround(player) {
+  const [x, y, z] = [player.location.x, player.location.y, player.location.z].map(Math.floor);
+  const volume = new BlockVolume({ x: x - GATE_REACH, y: y - 1, z: z - GATE_REACH }, { x: x + GATE_REACH, y, z: z + GATE_REACH });
+  try {
+    return [...player.dimension.getBlocks(volume, { includeTypes: [GATE] }, true).getBlockLocationIterator()];
+  } catch {
+    return [];
+  }
 }
 
 /** Opens gates within GATE_REACH of each player and shuts the rest. */
 export function tendGates() {
   const near = new Set();
   for (const player of world.getAllPlayers()) {
-    const { x, y, z } = player.location;
-    for (let dx = -GATE_REACH; dx <= GATE_REACH; dx++) {
-      for (let dz = -GATE_REACH; dz <= GATE_REACH; dz++) {
-        for (let dy = -1; dy <= 0; dy++) {
-          let block;
-          try {
-            block = player.dimension.getBlock({ x: Math.floor(x) + dx, y: Math.floor(y) + dy, z: Math.floor(z) + dz });
-          } catch {}
-          if (block?.typeId !== GATE) continue;
-          const key = keyOf(block.dimension, block.location);
-          near.add(key);
-          if (!openGates.has(key)) {
-            setGate(block, true);
-            openGates.set(key, { dimension: block.dimension, location: block.location });
-          }
-        }
+    for (const location of gatesAround(player)) {
+      let block;
+      try {
+        block = player.dimension.getBlock(location);
+      } catch {}
+      if (block?.typeId !== GATE) continue;
+      const key = keyOf(block.dimension, block.location);
+      near.add(key);
+      if (!openGates.has(key)) {
+        setGate(block, true);
+        openGates.set(key, { dimension: block.dimension, location: block.location });
       }
     }
   }
@@ -346,9 +370,11 @@ export const penGateComponent = {
     const above = event.block.above();
     if (above && !above.isAir) event.cancel = true;
   },
-  onPlace({ block }) {
+  onPlace({ block, previousBlock }) {
+    if (previousBlock?.type?.id === GATE) return; // ## a state step (open, shut) is no new gate
     try {
-      block.above()?.setPermutation(BlockPermutation.resolve(GATE_TOP, { [OPEN]: false }));
+      // ## Only a player's placing fills in the direction, so the top takes the gate's.
+      block.above()?.setPermutation(BlockPermutation.resolve(GATE_TOP, { [OPEN]: false, [CARDINAL]: facing(block) }));
     } catch {}
   },
   onPlayerBreak({ block }) {

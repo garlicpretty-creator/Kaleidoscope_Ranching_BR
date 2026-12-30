@@ -19,6 +19,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:eggshell"
+      },
+      {
         "item": "kaleidoscope_ranching:calcium_powder"
       }
     ]

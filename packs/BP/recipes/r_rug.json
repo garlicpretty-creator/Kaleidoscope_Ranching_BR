@@ -21,6 +21,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:plush_cloth"
+      },
+      {
         "item": "kaleidoscope_ranching:rug"
       }
     ]

@@ -2,7 +2,7 @@
 
 import { CARE } from "../data/care_config.js";
 import { SPECIES } from "../data/species.js";
-import { ensureSettled, mark } from "../care/state.js";
+import { settleIfDue, isMarkedToday, mark } from "../care/state.js";
 import { clockBlockEvents, untrackBlock } from "../core/blockClock.js";
 import { today, getState, setStates, animalsNear, blockGet, blockSet, blockClear } from "../utils/world_util.js";
 
@@ -13,8 +13,8 @@ export function tickSaltLick(block) {
   let used = false;
   for (const e of animals) {
     if (!SPECIES[e.typeId]) continue;
-    ensureSettled(e, day);
-    if (mark(e, "salt")) used = true;
+    settleIfDue(e, day);
+    if (!isMarkedToday(e, "salt") && mark(e, "salt")) used = true;
   }
   if (!used || blockGet(block, "used_day") === day) return;
   blockSet(block, "used_day", day);

@@ -6,10 +6,10 @@ import { playAtBlock } from "../core/actions.js";
 import { CARE } from "../data/care_config.js";
 import { FEEDS, KIND, KIND_TIER } from "../data/feeds.js";
 import { SPECIES } from "../data/species.js";
-import { ensureSettled, mark, isMarkedToday, cleanNeedEnabled } from "../care/state.js";
+import { settleIfDue, mark, isMarkedToday, cleanNeedEnabled } from "../care/state.js";
 import {
   today, getState, setStates, animalsNear, countBlocksNear, blockGet, blockSet,
-  mainhand, consumeMainhand,
+  mainhand, consumeMainhand, dropAt, center,
 } from "../utils/world_util.js";
 import { MANURE_BLOCK } from "./manure.js";
 import { FEED_BAG, bagToTrough } from "../events/feed_bag.js";
@@ -38,8 +38,10 @@ export function itemsThatFit(block, feed, have) {
   return Math.min(have, Math.floor((CARE.TROUGH_CAPACITY - fill) / feed.units));
 }
 
+// ## Only a clean pen is remembered for the day: a dirty one is counted again each pass, so
+// ## clearing the manure counts at once.
 function penIsClean(block, day) {
-  if (blockGet(block, "clean_day") === day) return blockGet(block, "clean_ok") === true;
+  if (blockGet(block, "clean_day") === day && blockGet(block, "clean_ok") === true) return true;
   const ok = countBlocksNear(block, MANURE_BLOCK) <= CARE.MANURE_DIRTY_THRESHOLD;
   blockSet(block, "clean_day", day);
   blockSet(block, "clean_ok", ok);
@@ -60,7 +62,7 @@ export function tickTrough(block) {
   for (const e of animals) {
     const sp = SPECIES[e.typeId];
     if (!sp) continue;
-    ensureSettled(e, day);
+    settleIfDue(e, day);
     if (checkClean && !isMarkedToday(e, "clean")) {
       if (clean === null) clean = penIsClean(block, day);
       if (clean) mark(e, "clean");
@@ -90,8 +92,47 @@ function interact(block, player) {
   cue(block, "block.composter.fill", { pitch: levelPitch(getState(block, "fill"), CARE.TROUGH_CAPACITY) });
 }
 
+// What a broken trough gives back for each kind of feed.
+const PLAIN = {
+  [KIND.GRASS]: "forage",
+  [KIND.GRAIN]: "minecraft:wheat_seeds",
+  [KIND.VEG]: "food_waste",
+  [KIND.MIXED]: "mixed_feed",
+  [KIND.CONCENTRATE]: "concentrate_feed",
+  [KIND.SILAGE]: "silage",
+  [KIND.CALCIUM]: "calcium_feed",
+};
+const PELLETS = {
+  [KIND.MIXED]: "mixed_feed_pellets",
+  [KIND.CONCENTRATE]: "concentrate_pellets",
+  [KIND.CALCIUM]: "calcium_pellets",
+};
+const full = (id) => (id.includes(":") ? id : `kaleidoscope_ranching:${id}`);
+
+/**
+ * The items a trough holding `units` of `kind` breaks into, as [item, amount]: exactly its units.
+ * ## The trough does not know what filled it. A pellet fills two units but costs one and a half
+ * ## feeds, so a feed for each unit would let pellets be milled for more feed than went in:
+ * ## every two units of a pressed kind come back as one pellet.
+ */
+export function troughSpill(kind, units) {
+  const pellets = PELLETS[kind] ? Math.floor(units / 2) : 0;
+  const plain = units - pellets * 2;
+  return [
+    ...(pellets > 0 ? [[full(PELLETS[kind]), pellets]] : []),
+    ...(PLAIN[kind] && plain > 0 ? [[full(PLAIN[kind]), plain]] : []),
+  ];
+}
+
 export const troughComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
     if (player) interact(block, player);
+  },
+  // ## onBreak alone: it fires however the trough goes, and the feed is in the block's states, so
+  // ## a second handler would drop it twice.
+  onBreak({ block, dimension, brokenBlockPermutation }) {
+    const kind = brokenBlockPermutation?.getState("kaleidoscope_ranching:kind") ?? KIND.EMPTY;
+    const fill = brokenBlockPermutation?.getState("kaleidoscope_ranching:fill") ?? 0;
+    for (const [item, amount] of troughSpill(kind, fill)) dropAt(dimension ?? block.dimension, center(block), item, amount);
   },
 });

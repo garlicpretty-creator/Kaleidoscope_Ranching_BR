@@ -18,6 +18,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:smoked_cheese_wheel"
+      },
+      {
         "item": "kaleidoscope_ranching:smoked_cheese_slice"
       }
     ]

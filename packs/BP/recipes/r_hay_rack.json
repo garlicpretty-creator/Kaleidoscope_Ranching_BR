@@ -29,6 +29,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:hay_block"
+      },
+      {
         "item": "kaleidoscope_ranching:hay_rack"
       }
     ]

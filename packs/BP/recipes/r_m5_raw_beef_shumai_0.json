@@ -21,6 +21,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:beef_mince"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_beef_shumai"
       }
     ]

@@ -18,6 +18,9 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:milk_crate"
+      },
+      {
         "item": "kaleidoscope_ranching:pasteurized_milk"
       }
     ]

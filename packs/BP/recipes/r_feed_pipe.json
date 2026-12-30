@@ -26,6 +26,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:copper_ingot"
+      },
+      {
+        "item": "minecraft:hopper"
+      },
+      {
         "item": "kaleidoscope_ranching:feed_pipe"
       }
     ]

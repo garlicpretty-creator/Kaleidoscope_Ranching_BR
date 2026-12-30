@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "minecraft:potato"
+      },
+      {
+        "item": "kaleidoscope_ranching:cheese_slice"
+      },
+      {
+        "item": "kaleidoscope_ranching:cream"
+      },
+      {
+        "item": "minecraft:bowl"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_cheese_gratin"
       }
     ]

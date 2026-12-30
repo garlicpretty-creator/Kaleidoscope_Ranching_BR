@@ -24,6 +24,15 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
+        "item": "kaleidoscope_cookery:tomato"
+      },
+      {
+        "item": "kaleidoscope_ranching:mozzarella"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_pizza"
       }
     ]

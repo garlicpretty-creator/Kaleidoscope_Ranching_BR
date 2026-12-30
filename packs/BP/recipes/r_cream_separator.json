@@ -29,6 +29,12 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
         "item": "kaleidoscope_ranching:cream_separator"
       }
     ]

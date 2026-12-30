@@ -35,6 +35,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "minecraft:oak_fence"
+      },
+      {
         "item": "kaleidoscope_ranching:windmill"
       }
     ]

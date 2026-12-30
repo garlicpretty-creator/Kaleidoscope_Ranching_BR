@@ -22,6 +22,9 @@
     },
     "unlock": [
       {
+        "item": "minecraft:feather"
+      },
+      {
         "item": "kaleidoscope_ranching:feather_duster"
       }
     ]

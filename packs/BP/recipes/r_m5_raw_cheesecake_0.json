@@ -27,6 +27,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:ricotta"
+      },
+      {
+        "item": "minecraft:egg"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
+        "item": "kaleidoscope_cookery:raw_dough"
+      },
+      {
         "item": "kaleidoscope_ranching:raw_cheesecake"
       }
     ]

@@ -30,6 +30,18 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:quail_egg"
+      },
+      {
+        "item": "kaleidoscope_cookery:lettuce"
+      },
+      {
+        "item": "kaleidoscope_ranching:yogurt"
+      },
+      {
+        "item": "minecraft:bowl"
+      },
+      {
         "item": "kaleidoscope_ranching:quail_egg_salad"
       }
     ]

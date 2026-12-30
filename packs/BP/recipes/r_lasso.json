@@ -22,6 +22,12 @@
     },
     "unlock": [
       {
+        "item": "kaleidoscope_ranching:oiled_leather"
+      },
+      {
+        "item": "minecraft:string"
+      },
+      {
         "item": "kaleidoscope_ranching:lasso"
       }
     ]

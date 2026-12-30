@@ -28,6 +28,15 @@
     },
     "unlock": [
       {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "kaleidoscope_ranching:shaft"
+      },
+      {
+        "item": "kaleidoscope_ranching:cream_separator"
+      },
+      {
         "item": "kaleidoscope_ranching:powered_separator"
       }
     ]
