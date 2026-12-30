@@ -988,6 +988,43 @@ for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith
   for (const item of ITEMS) if (!consumed.has(item.id)) fail(`items.js: "${item.id}" (${item.zh}) has no use: no recipe, feed, dish, block or script consumes it`);
 }
 
+// ## The other way round: every block a player is meant to have can be had. A crafting recipe or a
+// ## machine makes it, or it is what an item turns into when set down. The pasture post went out in
+// ## 1.2.0 without a recipe, and the whole grazing system with it.
+{
+  const { PLACED_FOODS } = await load("placedFoods.js");
+  const { GUIDE_SKIP } = await load("guidebook.js"); // manure, the alfalfa crop, the gate's top half: never picked up
+  const { MACHINES } = await load("machines.js");
+  const made = new Set([...PLACED_FOODS.map((food) => food.block), ...Object.keys(GUIDE_SKIP)]);
+  for (const machine of Object.values(MACHINES)) for (const recipe of machine.recipes ?? []) for (const output of recipe.outputs) made.add(output.item);
+  for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json"))) {
+    const recipe = Object.values(readJson(path)).find((v) => v && typeof v === "object" && v.description);
+    if (recipe?.result?.item) made.add(recipe.result.item.replace("kaleidoscope_ranching:", ""));
+  }
+  for (const block of BLOCKS) if (!made.has(block.id)) fail(`blocks.js: "${block.id}" (${block.zh}) cannot be had in survival: no recipe or machine makes it`);
+}
+
+// --- 4c. Manifests -------------------------------------------------------------
+
+// ## The scripts only load where their @minecraft/server version exists (2.7.0 came with 1.26.20), so
+// ## an older game must refuse the pack instead of showing blocks that do nothing. Packs are linked by
+// ## UUID only to each other: Cookery is required, but its UUID changed between releases, and a link to
+// ## an old one says "missing dependency" with Cookery installed (api/cookery.js checks for it instead).
+{
+  const FIRST_ENGINE = { "2.7.0": [1, 26, 20] };
+  for (const base of ["packs", join("examples", "api-example")]) {
+    const packs = ["BP", "RP"].map((side) => [join(base, side, "manifest.json"), readJson(join(root, base, side, "manifest.json"))]);
+    const own = new Set(packs.map(([, manifest]) => manifest.header.uuid));
+    const server = packs[0][1].dependencies.find((d) => d.module_name === "@minecraft/server")?.version;
+    const wanted = FIRST_ENGINE[server];
+    if (!wanted) fail(`${packs[0][0]}: @minecraft/server ${server}: add the game version it first came with to FIRST_ENGINE`);
+    for (const [path, manifest] of packs) {
+      if (wanted && manifest.header.min_engine_version.join() !== wanted.join()) fail(`${path}: min_engine_version must be ${wanted.join(".")}, the first game with @minecraft/server ${server}`);
+      for (const { uuid } of manifest.dependencies ?? []) if (uuid && !own.has(uuid)) fail(`${path}: depends on the pack ${uuid}, which is not one of this add-on's`);
+    }
+  }
+}
+
 // --- 5. API example add-on -------------------------------------------------
 
 // ## The example is what add-on authors copy, so it must stay valid: its JSON

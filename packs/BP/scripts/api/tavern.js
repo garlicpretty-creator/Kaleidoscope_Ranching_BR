@@ -107,9 +107,9 @@ export const TAVERN_EXTENSION = {
       id: R("milk_wine"),
       title: text("奶酒與角杯", "奶酒与角杯", "Milk wine and the horn cup"),
       body: text(
-        "把桶裝鮮奶或桶裝氂牛奶倒進酒桶，加優格當酒引，再加糖、蜂蜜或小麥。熟成後用角杯（一個牛角做成）裝出來；喝完會留下角杯。桶裝鮮奶用原版牛奶桶換，或一個空桶加三瓶牛奶、山羊奶或水牛奶；桶裝氂牛奶用空桶加三瓶氂牛奶。",
-        "把桶装鲜奶或桶装牦牛奶倒进酒桶，加酸奶当酒引，再加糖、蜂蜜或小麦。熟成后用角杯（一个牛角做成）装出来；喝完会留下角杯。桶装鲜奶用原版牛奶桶换，或一个空桶加三瓶牛奶、山羊奶或水牛奶；桶装牦牛奶用空桶加三瓶牦牛奶。",
-        "Pour a bucket of fresh milk or yak milk into the barrel, add yogurt as the starter and sugar, honey or wheat. Draw the wine off into a horn cup (made from one cattle horn); the cup comes back when you drink it. Fresh milk comes from a vanilla milk bucket, or a bucket and three bottles of cow, goat or buffalo milk; yak milk from a bucket and three bottles of yak milk."
+        "把桶裝鮮奶或桶裝氂牛奶倒進酒桶，加優格當酒引，再加糖、蜂蜜或小麥。熟成後用角杯（一個牛角做成）裝出來；喝完會留下角杯。桶裝鮮奶用一個空桶加三瓶牛奶、山羊奶、水牛奶或鮮乳（三瓶要同一種）；桶裝氂牛奶用空桶加三瓶氂牛奶。",
+        "把桶装鲜奶或桶装牦牛奶倒进酒桶，加酸奶当酒引，再加糖、蜂蜜或小麦。熟成后用角杯（一个牛角做成）装出来；喝完会留下角杯。桶装鲜奶用一个空桶加三瓶牛奶、山羊奶、水牛奶或鲜乳（三瓶要同一种）；桶装牦牛奶用空桶加三瓶牦牛奶。",
+        "Pour a bucket of fresh milk or yak milk into the barrel, add yogurt as the starter and sugar, honey or wheat. Draw the wine off into a horn cup (made from one cattle horn); the cup comes back when you drink it. A Bucket of Fresh Milk takes a bucket and three bottles of one milk: cow, goat, buffalo or Fresh Milk; a Bucket of Yak Milk takes a bucket and three bottles of yak milk."
       ),
       recipeIds: [R("barrel/milk_wine"), R("barrel/yak_milk_wine")],
     },

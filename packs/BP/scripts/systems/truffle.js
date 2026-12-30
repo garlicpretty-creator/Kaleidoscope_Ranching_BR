@@ -25,7 +25,8 @@ const TRUFFLE_RANGE = 64;
 const FOREST_RADIUS = 4;
 const LAST_TRY_DAY = dp("truffle_day");
 const SOILS = ["minecraft:grass_block", "minecraft:podzol"];
-const TREE = /^minecraft:(\w+_)?(log|wood|stem)$/;
+// ## Logs, wood and the two nether stems; pumpkin and melon stems are crops.
+const TREE = /^minecraft:((\w+_)?(log|wood)|(stripped_)?(crimson|warped)_stem)$/;
 
 /** Whether a log stands within FOREST_RADIUS blocks of the pig (same height or up to 4 above). */
 function inForest(dimension, location) {

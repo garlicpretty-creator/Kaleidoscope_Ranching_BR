@@ -640,6 +640,35 @@ test("pasture: too little grass feeds only the animals it covers; a trough feeds
   equal(postData(post, {}).eaten ?? 0, 0, "by the trough, not the pasture");
 });
 
+test("audit: a pasture post that cannot see its whole range yet waits, and counts the grass on the next pass", () => {
+  clearWorld();
+  grassPatch(30);
+  const post = place("pasture_post", at(0));
+  const cow = ranch("cow", 1, "female");
+  overworld.getBlocks = () => {
+    throw new Error("UnloadedChunksError");
+  };
+  try {
+    runBlockClock();
+    equal(postData(post, null), null, "nothing is saved for the day");
+    assert(!care.isMarkedToday(cow, "fed"), "nobody fed yet");
+  } finally {
+    delete overworld.getBlocks;
+  }
+  // An engine that cannot filter by tag still counts the vanilla grass.
+  overworld.getBlocks = function (volume, filter, partial) {
+    if (filter.includeTags) throw new Error("no tag filter");
+    return Object.getPrototypeOf(this).getBlocks.call(this, volume, filter, partial);
+  };
+  try {
+    runBlockClock();
+  } finally {
+    delete overworld.getBlocks;
+  }
+  equal(postData(post, {}).grass, 30, "counted once it is all loaded");
+  assert(care.isMarkedToday(cow, "fed"), "and the cow grazes the same day");
+});
+
 test("pasture: a rested pasture gives extra affection; turned off, nothing grazes", () => {
   clearWorld();
   grassPatch(20);
@@ -771,6 +800,59 @@ test("audit: fertilizer grows alfalfa but does not finish a compost bin or a sta
   equal(player.inventory.count(`${NS}:fertilizer`), 2, "one used");
 });
 
+test("audit: fertilizer ripens crops that share a longer state, and is not spent on plants that are no crop", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  // Bedrock's `age` runs to 15 for every block, but each block takes only its own values.
+  const AGE = [...Array(16).keys()];
+  mc.__defineState("age", AGE);
+  mc.__defineState("growth", [0, 1, 2, 3, 4, 5, 6, 7]);
+  const grows = (typeId, name, value, max) => {
+    const permutation = new BlockPermutation(typeId, { [name]: value });
+    permutation.withState = (key, next) => {
+      if (next > max) throw new Error(`${typeId} has no ${key} ${next}`);
+      return grows(typeId, key, next, max);
+    };
+    return permutation;
+  };
+  /** [stage after one use, fertilizer used] */
+  const use1 = (...plant) => {
+    const block = overworld.getBlock(at(3));
+    block.setPermutation(grows(...plant));
+    hold(player, `${NS}:fertilizer`, 5);
+    fertilizerComponent.onUseOn({ source: player, block });
+    return `${block.permutation.getState(plant[1])}/${5 - player.inventory.count(`${NS}:fertilizer`)}`;
+  };
+  equal(use1("minecraft:nether_wart", "age", 0, 3), "2/1", "nether wart: two stages");
+  equal(use1("minecraft:nether_wart", "age", 2, 3), "3/1", "one before ripe: the last one");
+  equal(use1("minecraft:nether_wart", "age", 3, 3), "3/0", "ripe: none used");
+  equal(use1("minecraft:cocoa", "age", 1, 2), "2/1", "cocoa at its middle stage");
+  equal(use1("minecraft:wheat", "growth", 6, 7), "7/1", "wheat");
+  for (const [id, name, max] of [["cactus", "age", 15], ["reeds", "age", 15], ["fire", "age", 15], ["pink_petals", "growth", 7], ["leaf_litter", "growth", 7]]) {
+    equal(use1(`minecraft:${id}`, name, 1, max), "1/0", `${id} is no crop`);
+  }
+  equal(use1("kaleidoscope_cookery:rice_crop", "growth", 1, 7), "3/1", "another add-on's crop");
+});
+
+test("audit: breaking grass gives alfalfa seeds in survival, nothing in creative", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const real = Math.random;
+  const breakGrass = () => {
+    overworld.items = [];
+    world.afterEvents.playerBreakBlock.fire({ player, block: overworld.getBlock(at(1)), brokenBlockPermutation: new BlockPermutation("minecraft:short_grass") });
+    return overworld.items.map((drop) => drop.item.typeId).join();
+  };
+  Math.random = () => 0;
+  try {
+    equal(breakGrass(), `${NS}:alfalfa_seeds`, "survival");
+    player.gameMode = "Creative";
+    equal(breakGrass(), "", "creative");
+  } finally {
+    Math.random = real;
+  }
+});
+
 test("M2: one click with a brush is handled once, by M2 only", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -874,6 +956,23 @@ test("1.1 special: an adult tom near a player now and then fans out; hens, poult
   equal(tom.getProperty(ACTION), "none", "back to rest after the display");
   tom.triggerEvent(`${NS}:fall_asleep`);
   equal(special.displayNearPlayers(always), 0, "asleep, it does not");
+});
+
+test("audit: a bird that unloaded in mid-action can play it again once it is back", () => {
+  clearWorld();
+  __newPlayer(at(0));
+  const tom = ranch("turkey", 3, "male");
+  equal(special.displayNearPlayers(always), 1, "displays");
+  tom.isValid = false; // unloaded: the timer cannot reset the property
+  __advance(actionData.ACTION_SECONDS.display * 20);
+  tom.isValid = true;
+  equal(tom.getProperty(ACTION), "display", "left as it was");
+  world.afterEvents.entityLoad.fire({ entity: tom });
+  equal(tom.getProperty(ACTION), "none", "at rest after loading");
+  equal(special.displayNearPlayers(always), 1, "and displays again");
+  const zombie = overworld.__spawnVanilla("minecraft:zombie", at(5));
+  world.afterEvents.entityLoad.fire({ entity: zombie });
+  equal(zombie.getProperty(ACTION), undefined, "other mobs are left alone");
 });
 
 test("1.1 special: a quail on sand dust-bathes in the daytime and raises dust where a player can see", () => {
@@ -1011,6 +1110,43 @@ test("an adult dies into one carcass that remembers its sex; a baby drops nothin
   calf.triggerEvent("kaleidoscope_ranching:become_baby");
   calf.kill();
   equal(overworld.items.length, 0, "no drop from a calf");
+});
+
+test("audit: a pig killed with a Cookery kitchen knife also drops Cookery's oil, as a vanilla pig does", () => {
+  const OIL = "kaleidoscope_cookery:oil";
+  const KNIFE = "kaleidoscope_cookery:iron_kitchen_knife";
+  const killed = (type, item, { baby = false, looting = 0, by } = {}) => {
+    clearWorld();
+    const player = __newPlayer(at(0));
+    const stack = new ItemStack(item, 1);
+    player.inventory.setItem(0, stack);
+    if (looting) {
+      const own = stack.getComponent.bind(stack);
+      stack.getComponent = (id) => (id === "minecraft:enchantable" ? { getEnchantment: () => ({ level: looting }) } : own(id));
+      player.inventory.getItem = () => stack;
+    }
+    const animal = ranch(type, 1, "female");
+    if (baby) animal.triggerEvent("kaleidoscope_ranching:become_baby");
+    animal.remove();
+    world.afterEvents.entityDie.fire({ deadEntity: animal, damageSource: { damagingEntity: by === undefined ? player : by } });
+    return dropsOf(OIL).reduce((n, drop) => n + drop.item.amount, 0);
+  };
+  const real = Math.random;
+  try {
+    Math.random = () => 0;
+    equal(killed("pig", KNIFE), 1, "at least one");
+    equal(dropsOf("kaleidoscope_ranching:pig_carcass").length, 1, "the carcass still drops");
+    equal(killed("pig", "minecraft:iron_sword"), 0, "not with a sword");
+    equal(killed("pig", KNIFE, { by: null }), 0, "not when something else killed it");
+    equal(killed("cow", KNIFE), 0, "pigs only");
+    equal(killed("pig", KNIFE, { baby: true }), 1, "a piglet too, as in Cookery");
+    equal(dropsOf("kaleidoscope_ranching:pig_carcass").length, 0, "but no carcass");
+    Math.random = () => 0.99;
+    equal(killed("pig", KNIFE), 2, "two at most");
+    equal(killed("pig", KNIFE, { looting: 3 }), 5, "up to three more with Looting III");
+  } finally {
+    Math.random = real;
+  }
 });
 
 test("a bull carcass is cut stroke by stroke into vanilla beef, cuts and horns", () => {
@@ -2423,6 +2559,28 @@ test("audit: no round of trough, hay rack, chaff cutter, crafting table and pell
   for (const [, , pellet, made] of pressed) equal(JSON.stringify(throughTrough(player, pellet, made)), JSON.stringify([[pellet, made]]), pellet);
 });
 
+test("audit: recipes ask for no particular wood or wool, and the hand cutter takes the powered one's grasses", () => {
+  const recipe = (file) => JSON.parse(readFileSync(new URL(`../../packs/BP/recipes/${file}.json`, import.meta.url), "utf8"));
+  for (const id of ["hitching_post", "milking_rack", "milking_stall", "windmill", "shearing_station", "treadmill", "pasture_post"]) {
+    const data = recipe(`r_${id}`)["minecraft:recipe_shaped"];
+    equal(data.result.item, `${NS}:${id}`, `${id}: made`);
+    assert(Object.values(data.key).some((k) => k.tag === "minecraft:planks"), `${id}: planks of any wood`);
+    assert(!JSON.stringify(data).includes("fence"), `${id}: no fence of one wood`);
+  }
+  const brush = recipe("brush_wool")["minecraft:recipe_shaped"];
+  equal(brush.key.W.tag, "minecraft:wool", "a brush from wool of any colour");
+  assert(brush.unlock.some((u) => u.item === "minecraft:black_wool") && brush.unlock.some((u) => u.item === "minecraft:white_wool"), "and any wool shows it in the recipe book");
+  const grass = FEED_MACHINES.powered_chaff_cutter.recipes.find((r) => r.id === "chaff/grass");
+  for (const id of grass.inputs[0].anyOf) {
+    const file = id === "minecraft:short_grass" ? "forage_grass" : `forage_${id.split(":")[1]}`;
+    const cut = recipe(file)["minecraft:recipe_shapeless"];
+    equal(cut.tags.join(), `${NS}_chaff_cutter`, `${id}: in the chaff cutter only`);
+    equal(JSON.stringify([cut.ingredients, cut.result.count]), JSON.stringify([[{ item: id, count: grass.inputs[0].count }], grass.outputs[0].count]), `${id}: the same rate`);
+  }
+  const bucket = recipe("r_fresh_milk_bucket_pasteurized_milk")["minecraft:recipe_shapeless"];
+  equal(bucket.result.item, `${NS}:fresh_milk_bucket`, "Fresh Milk fills a Bucket of Fresh Milk");
+});
+
 // --- M1: vanilla parity ---------------------------------------------------
 
 test("shearing drops wool of the sheep's colour and marks it sheared", () => {
@@ -2436,6 +2594,49 @@ test("shearing drops wool of the sheep's colour and marks it sheared", () => {
   const wool = overworld.items.filter((drop) => drop.item.typeId === "minecraft:yellow_wool");
   assert(wool.length === 1 && wool[0].item.amount >= 1, "yellow wool dropped");
   assert(!__interact(player, sheep), "cannot shear twice");
+});
+
+test("audit: two clicks on one animal in a tick pay once; other animals and later clicks are not held up", () => {
+  const click = (player, entity) => world.beforeEvents.playerInteractWithEntity.fire({ player, target: entity, itemStack: player.inventory.getItem(player.selectedSlotIndex), cancel: false });
+  const sheared = (sheep) => sheep.hasComponent("minecraft:is_sheared");
+  clearWorld();
+  const players = [__newPlayer(at(0)), __newPlayer(at(0, 1))];
+  const flock = [1, 2, 3, 4, 5].map((x) => ranch("sheep", x, "female"));
+  for (const player of players) hold(player, "minecraft:shears");
+  for (const player of players) click(player, flock[0]);
+  __advance(1);
+  equal(overworld.items.length, 1, "one fleece from one sheep, whoever was first");
+
+  overworld.items = [];
+  players.forEach((player, i) => click(player, flock[1 + i]));
+  __advance(1);
+  equal(overworld.items.length, 2, "two players at two sheep in one tick both shear");
+
+  // One player running along the pen with the button held: a click a tick, each on the next sheep.
+  assert(__interact(players[0], flock[3]) && __interact(players[0], flock[4]), "handled");
+  assert(flock.every(sheared), "every sheep is shorn");
+  const wear = (player) => player.inventory.getItem(0).getComponent("minecraft:durability").damage;
+  equal(wear(players[0]) + wear(players[1]), 5, "five fleeces, five uses of the shears");
+
+  // The last wheat, given to two cows in one tick, feeds the first.
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const cows = [ranch("cow", 1, "female"), ranch("cow", 2, "female")];
+  cows.forEach((cow) => careFor(cow));
+  hold(player, "minecraft:wheat", 1);
+  cows.forEach((cow) => click(player, cow));
+  __advance(1);
+  const inLove = (cow) => cow.getDynamicProperty("kaleidoscope_ranching:love_until") !== undefined;
+  assert(inLove(cows[0]) && !inLove(cows[1]), "one wheat, one cow in love");
+  equal(player.inventory.count("minecraft:wheat"), 0, "the wheat is gone");
+  // With two in hand, both are fed.
+  cows[0] = ranch("cow", 3, "male");
+  careFor(cows[0]);
+  hold(player, "minecraft:wheat", 2);
+  cows.forEach((cow) => click(player, cow));
+  __advance(1);
+  assert(inLove(cows[1]) || cows[1].getDynamicProperty("kaleidoscope_ranching:pregnant_due") > 0, "the second is fed too");
+  equal(player.inventory.count("minecraft:wheat"), 0, "two used");
 });
 
 test("dye recolours a sheep and is used up", () => {
@@ -2685,6 +2886,21 @@ test("yak manure left a day dries; the fork collects it as dried yak dung", () =
   equal(dropsOf("kaleidoscope_ranching:dried_yak_dung").length, 1, "yak manure dried");
 });
 
+test("audit: a cow's pile where a yak pile was broken by hand is plain manure", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  __place(overworld, { x: 0, y: 63, z: 0 }, "minecraft:grass_block");
+  manureModule.placeManureNear(ranch("yak", 0, "female"));
+  overworld.setBlockType(at(0), "minecraft:air"); // by hand, water or a blast: no script hears it
+  __skipTime(DAY * 3);
+  manureModule.placeManureNear(ranch("cow", 0, "female"));
+  __skipTime(DAY);
+  hold(player, `${NS}:manure_fork`);
+  COMPONENTS[`${NS}:manure_fork`].onUseOn({ source: player, block: overworld.getBlock(at(0)) });
+  equal(dropsOf(`${NS}:manure_item`).length, 1, "manure");
+  equal(dropsOf(`${NS}:dried_yak_dung`).length, 0, "not dried yak dung");
+});
+
 // --- M4: crate, hitching post, cowbell ------------------------------------------
 
 const CRATE_ITEM = COMPONENTS["kaleidoscope_ranching:animal_crate"];
@@ -2752,6 +2968,48 @@ test("a leashed animal cannot be crated", () => {
   __advance(1);
   assert(cow.isValid, "still here");
   refused(player, "told why");
+});
+
+test("audit: a click counts only while its item is still in hand, and one crate takes one animal", () => {
+  const CRATE_ID = `${NS}:animal_crate`;
+  const click = (player, entity) => world.beforeEvents.playerInteractWithEntity.fire({ player, target: entity, itemStack: player.inventory.getItem(player.selectedSlotIndex), cancel: false });
+  const crated = (player, slot) => player.inventory.getItem(slot)?.getDynamicProperty("kaleidoscope_ranching:crate");
+
+  // The player scrolls to a sword before the click is handled.
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const cow = ranch("cow", 1, "female");
+  hold(player, CRATE_ID);
+  player.inventory.setItem(1, new ItemStack("minecraft:iron_sword", 1));
+  click(player, cow);
+  player.selectedSlotIndex = 1;
+  __advance(1);
+  assert(cow.isValid, "the cow stays where she is");
+  equal(player.inventory.count("minecraft:iron_sword"), 1, "the sword is not replaced by a crate");
+  equal(player.inventory.count(CRATE_ID), 1, "one crate");
+  player.selectedSlotIndex = 0;
+  assert(__interact(player, cow) && !cow.isValid && crated(player, 0), "the next click crates her");
+
+  // One empty crate, two animals in the same tick.
+  clearWorld();
+  const pair = [ranch("cow", 1, "female"), ranch("sheep", 2, "female")];
+  overworld.entities.push(player);
+  hold(player, CRATE_ID);
+  pair.forEach((animal) => click(player, animal));
+  __advance(1);
+  assert(!pair[0].isValid && pair[1].isValid, "the first goes in, the second stays");
+  equal(JSON.parse(crated(player, 0)).type, `${NS}:cow`, "the crate holds the first");
+
+  // Scrolling to a crate that is already full does not overwrite it either.
+  const full = player.inventory.getItem(0);
+  player.inventory.setItem(1, new ItemStack(CRATE_ID, 1));
+  player.selectedSlotIndex = 1;
+  click(player, pair[1]);
+  player.selectedSlotIndex = 0;
+  __advance(1);
+  assert(pair[1].isValid, "not crated");
+  equal(crated(player, 0), full.getDynamicProperty("kaleidoscope_ranching:crate"), "the cow is still in her crate");
+  noText(player, "crates");
 });
 
 test("the hitching post ties led animals and hands them back", () => {
@@ -3439,6 +3697,23 @@ test("roosters near a player crow once at dawn; hens and chicks do not", () => {
   equal(crowAtDawn(), 1, "and again the next dawn");
 });
 
+test("audit: roosters also crow for a player who sleeps until morning, once", () => {
+  clearWorld();
+  __newPlayer(at(0));
+  ranch("chicken", 3, "male");
+  toTimeOfDay(13000);
+  equal(crowAtDawn(), 0, "not in the evening");
+  toTimeOfDay(0); // a bed skips the dawn
+  equal(crowAtDawn(), 1, "crows on waking");
+  equal(crowAtDawn(), 0, "once");
+  toTimeOfDay(1200);
+  equal(crowAtDawn(), 0, "nor later that morning");
+  toTimeOfDay(23500);
+  equal(crowAtDawn(), 1, "a player who stays up hears it before sunrise");
+  toTimeOfDay(300);
+  equal(crowAtDawn(), 0, "and not again after it");
+});
+
 // --- Food waste bin ---------------------------------------------------------------
 
 const { foodWasteBinComponent: BIN, CAPACITY: BIN_CAPACITY } = await import("../../packs/BP/scripts/systems/foodWasteBin.js");
@@ -3806,6 +4081,19 @@ test("M8: a full-hearted pig in a forest roots up truffles; others do not", () =
   const shy = ranch("pig", 1, "male", 0);
   care.setAffection(shy, 60);
   assert(!rootForTruffle(shy, 0), "not without full hearts");
+});
+
+test("audit: truffles need a tree, and a pumpkin or melon stem is none", () => {
+  const digs = (plant) => {
+    clearWorld();
+    __place(overworld, { x: 1, y: 63, z: 0 }, "minecraft:grass_block");
+    __place(overworld, { x: 3, y: 64, z: 0 }, `minecraft:${plant}`);
+    const pig = ranch("pig", 1, "female");
+    care.setAffection(pig, 100);
+    return rootForTruffle(pig, 0);
+  };
+  for (const id of ["pumpkin_stem", "melon_stem", "stone"]) assert(!digs(id), `${id}: no tree`);
+  for (const id of ["cherry_log", "stripped_oak_log", "birch_wood", "crimson_stem", "stripped_warped_stem"]) assert(digs(id), `${id}: a tree`);
 });
 
 test("a pig whose roll fails does not have the woods searched for it", () => {

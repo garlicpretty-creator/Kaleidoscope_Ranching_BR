@@ -406,7 +406,10 @@ def it(i):
 # {"context": "AlwaysUnlocked"} ("invalid unlock ingredient"), so a tag stands for its items here.
 TAG_UNLOCK = {"minecraft:planks": [f"minecraft:{wood}_planks" for wood in (
     "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak",
-    "bamboo", "crimson", "warped")]}
+    "bamboo", "crimson", "warped")],
+    "minecraft:wool": [f"minecraft:{colour}_wool" for colour in (
+    "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green",
+    "cyan", "light_blue", "blue", "purple", "magenta", "pink")]}
 
 def unlock(ingredients):
     """1.20+ recipes need unlock data: shown once the player holds any ingredient."""
@@ -447,7 +450,7 @@ def recipes():
     shapeless("salt_lick", [("minecraft:clay_ball", 2), ("minecraft:bone_meal", 2)], "salt_lick")
     shaped("compost_bin", ["P P", "P P", "PPP"], {"P": P}, "compost_bin")
     shaped("brush_bristle", ["B", "S"], {"B": f"{NS}:pig_bristle", "S": "minecraft:stick"}, "brush")
-    shaped("brush_wool", ["W", "S"], {"W": "minecraft:white_wool", "S": "minecraft:stick"}, "brush")
+    shaped("brush_wool", ["W", "S"], {"W": "tag:minecraft:wool", "S": "minecraft:stick"}, "brush")
     shapeless("ranch_notebook", ["minecraft:book", "minecraft:wheat"], "ranch_notebook")
     shapeless("ear_tag", ["minecraft:iron_nugget", "minecraft:paper"], "ear_tag", 4)
     shaped("manure_fork", ["I I", " S ", " S "], {"I": I, "S": "minecraft:stick"}, "manure_fork")
@@ -456,7 +459,9 @@ def recipes():
     shapeless("forage_hand", [("minecraft:wheat", 2)], "forage", 1)
     cut = f"{NS}_chaff_cutter"
     shapeless("forage_wheat", ["minecraft:wheat"], "forage", 2, tag=cut)
-    shapeless("forage_grass", [("minecraft:short_grass", 2)], "forage", 1, tag=cut)
+    # The grasses the powered cutter takes (data/machines.js chaff/grass).
+    for name, plant in [("grass", "short_grass"), ("tall_grass", "tall_grass"), ("fern", "fern")]:
+        shapeless(f"forage_{name}", [(f"minecraft:{plant}", 2)], "forage", 1, tag=cut)
     shapeless("forage_alfalfa", ["alfalfa"], "forage", 3, tag=cut)
     shapeless("forage_hay", ["minecraft:hay_block"], "forage", 18, tag=cut)
     mix = f"{NS}_feed_mixer"

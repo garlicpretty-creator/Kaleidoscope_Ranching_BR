@@ -7,6 +7,14 @@ import { takeBlockData } from "../core/blockStore.js";
 import { today } from "../core/time.js";
 import { consumeMainhand, damageMainhand, dropAt, center } from "../utils/world_util.js";
 
+/**
+ * Vanilla blocks fertilizer works on. ## A short list, as cactus, reeds, fire, leaf litter and
+ * ## petals have an `age` or `growth` state too.
+ */
+const VANILLA_CROPS = new Set(
+  ["wheat", "carrots", "potatoes", "beetroot", "melon_stem", "pumpkin_stem", "nether_wart", "cocoa", "sweet_berry_bush", "torchflower_crop", "pitcher_crop"].map((id) => `minecraft:${id}`)
+);
+
 /** Find an integer growth-like state on any crop (vanilla, Cookery, Ranching). */
 function growthState(permutation) {
   const states = permutation.getAllStates();
@@ -21,16 +29,33 @@ function growthState(permutation) {
   return null;
 }
 
+/**
+ * The crop a few stages on, or null when it cannot grow.
+ * ## Blocks share a state's values (`age` runs to 15), so a crop that is ripe earlier (nether wart
+ * ## at 3, cocoa at 2) refuses the values above it: take the largest step it accepts.
+ */
+function grown(permutation) {
+  const g = growthState(permutation);
+  if (!g) return null;
+  for (let step = Math.min(CARE.FERTILIZER_STAGES, g.max - g.value); step > 0; step--) {
+    try {
+      return permutation.withState(g.name, g.value + step);
+    } catch {}
+  }
+  return null;
+}
+
 export const fertilizerComponent = {
   onUseOn({ source, block }) {
     if (!source || !block) return;
     // ## Of Ranching's own blocks only alfalfa grows: the `stage` of a compost bin or a station is
     // ## its work, and fertilizer must not finish that.
     if (block.typeId.startsWith("kaleidoscope_ranching:") && block.typeId !== "kaleidoscope_ranching:alfalfa_crop") return;
-    const g = growthState(block.permutation);
-    if (!g || g.value >= g.max) return;
+    if (block.typeId.startsWith("minecraft:") && !VANILLA_CROPS.has(block.typeId)) return;
+    const next = grown(block.permutation);
+    if (!next) return;
     try {
-      block.setPermutation(block.permutation.withState(g.name, Math.min(g.max, g.value + CARE.FERTILIZER_STAGES)));
+      block.setPermutation(next);
     } catch {
       return;
     }

@@ -234,6 +234,7 @@ const AUTO_STATION = [
   "也會自己做：從正上方的容器拿材料，成品放進正下方的容器。",
   "It also works on its own: ingredients from the container above, results into the container below.",
 ];
+const BOTTLES_USED = ["裝奶的玻璃瓶會一起用掉，不會還。", "The milk bottles are used up here."];
 const OFFAL_FEED = ["沒用完的生內臟算蔬菜類飼料，豬和兔會吃。", "Offal nobody cooks is vegetable feed for pigs and rabbits."];
 const TAVERN = ["需要《森羅物語：酒館》。", "Needs Kaleidoscope Tavern."];
 const POULTRY = ["雞、鴨、鵝、鵪鶉、火雞", "chickens, ducks, geese, quail and turkeys"];
@@ -261,7 +262,7 @@ export const GUIDE_TEXT = {
     ["成年死亡時掉一具山羊屠體，公山羊的屠體有羊角。", "An adult drops a Goat Carcass when it dies; a billy's carcass has horns."],
   ],
   pig: [
-    ["取代原版的豬。用毛刷刷牠有 35% 機率掉豬鬃；拿剪刀點裝了鞍的豬，就能取下鞍。", "Replaces the vanilla pig. Brushing has a 35% chance to give a Pig Bristle; shears take the saddle off a saddled pig."],
+    ["取代原版的豬。用毛刷刷牠有 35% 機率掉豬鬃；拿剪刀點裝了鞍的豬，就能取下鞍。拿廚房的菜刀殺牠，還會掉 1 到 2 份廚房的油脂。", "Replaces the vanilla pig. Brushing has a 35% chance to give a Pig Bristle; shears take the saddle off a saddled pig. Killed with one of Cookery's kitchen knives, it also drops 1 or 2 of Cookery's Oil."],
     ["吃蔬菜類（包括廚餘和生內臟）、混合飼料和精飼料；最愛甜菜糖塊。", "Eats vegetable feed (food scraps and raw offal count), mixed feed and concentrate; its favorite treat is the Beet Sugar Cube."],
     ["繁殖要一公一母：拿胡蘿蔔、馬鈴薯、甜菜根、混合飼料或精飼料餵成年的牠，雙方當天都要照顧好，3 天後生產；生產後休息 5 分鐘。", "Breeding needs a male and a female fed carrots, potatoes, beetroot, mixed feed or concentrate, both cared for that day; piglets come 3 days later, and parents rest 5 minutes."],
     ["好感度滿 5 心的成年豬站在草地或灰壤上、4 格內有原木時，每天有 25% 機率拱出松露。", "A five-heart adult pig on grass or podzol with a log within 4 blocks has a 25% chance a day to root up a Truffle."],
@@ -352,7 +353,7 @@ export const GUIDE_TEXT = {
   ],
   chaff_cutter: [
     ["打開後是專用的合成格，把草料切成飼草。", "Opens its own crafting grid that cuts fodder into forage."],
-    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草捆 → 18 飼草；2 株草 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 18; 2 grass → 1."],
+    ["1 小麥 → 2 飼草；1 苜蓿 → 3 飼草；1 乾草捆 → 18 飼草；2 株同樣的稀疏青草、茂密青草或蕨 → 1 飼草。", "1 wheat → 2 forage; 1 alfalfa → 3; 1 hay bale → 18; 2 of the same short grass, tall grass or fern → 1."],
     ["在一般工作台做，2 小麥只換 1 飼草。", "On a crafting table, 2 wheat make only 1 forage."],
   ],
   hay_rack: [
@@ -362,7 +363,7 @@ export const GUIDE_TEXT = {
     ["動物入睡時 4 格內有乾草架或地毯、頭上 8 格內有遮蔽，就算睡得好，好感度 +4 點。", "An animal that falls asleep with a hay rack or rug within 4 blocks and a roof within 8 sleeps well: +4 affection points."],
   ],
   pasture_post: [
-    ["半徑 8 格內的青草方塊就是草場。牛、水牛、氂牛、羊駝每天吃 3 格草，羊、山羊 2 格，兔、鵝、火雞 1 格，幼體吃一半。", "The grass blocks within 8 blocks are its pasture. Cows, buffalo, yaks and alpacas eat 3 a day, sheep and goats 2, rabbits, geese and turkeys 1; young ones half."],
+    ["工作台：上面 1 份牧草種子，下面直排 2 塊木材。半徑 8 格內的青草方塊就是草場。牛、水牛、氂牛、羊駝每天吃 3 格草，羊、山羊 2 格，兔、鵝、火雞 1 格，幼體吃一半。", "Crafting table: 1 Pasture Seed above 2 planks, in a column. The grass blocks within 8 blocks are its pasture. Cows, buffalo, yaks and alpacas eat 3 a day, sheep and goats 2, rabbits, geese and turkeys 1; young ones half."],
     ["今天還沒吃飽的放牧動物會吃草場的草，等於吃了乾草；範圍內有飼槽或乾草架時先吃那些。豬、雞、鴨、鵪鶉不吃草。", "Grazers that have not eaten today eat its grass as if it were hay; troughs and hay racks in range feed them first. Pigs, chickens, ducks and quail do not graze."],
     ["每吃掉 2 格草，就有 1 格青草方塊變成泥土，旁邊的草地會慢慢長回來，也可以撒牧草種子。", "Every 2 grass eaten turns one grass block to dirt; the grass grows back from its neighbours, or sow Pasture Seed."],
     ["連續 2 天沒有動物吃草就算休養過，那之後第一天在這裡吃飽的動物好感度 +5 點。手持觀察手冊點它可以看今天的草。", "Left ungrazed for two days it is rested: animals that eat there the next day gain 5 affection points. Use the Observation Journal on it to see today's grass."],
@@ -424,12 +425,14 @@ export const GUIDE_TEXT = {
     STATION,
     ["2 瓶牛奶、山羊奶或水牛奶 → 奶油（30 秒）；這類奶不到 2 瓶時 → 1 份鮮奶油（15 秒）。2 瓶氂牛奶 → 酥油（30 秒）。", "2 cow, goat or buffalo milk → Butter (30 s); with fewer than 2 of those milks → Cream (15 s). 2 yak milk → Ghee (30 s)."],
     ["手拿雞蛋點：2 雞蛋、1 瓶任何奶、1 糖 → 2 份卡士達醬（15 秒）。1 鵝肝加 1 奶油 → 鵝肝醬（30 秒）。", "Holding an egg: 2 eggs, 1 milk of any kind and 1 sugar → 2 Custard (15 s). 1 goose liver and 1 butter → Goose Liver Pâté (30 s)."],
+    BOTTLES_USED,
     AUTO_STATION,
   ],
   cheese_press: [
     STATION,
     ["3 瓶奶壓半個遊戲日：牛奶 → 新鮮乳酪、山羊奶 → 山羊乳酪、水牛奶 → 莫札瑞拉、氂牛奶 → 曲拉，都附 1 份乳清。", "3 milk for half a game day: cow → Fresh Cheese, goat → Goat Cheese, buffalo → Mozzarella, yak → Chhurpi, each with 1 whey."],
     ["3 份乳清壓四分之一個遊戲日 → 瑞可塔；3 瓶脫脂奶壓半個遊戲日 → 2 塊奶豆腐與 1 份乳清。", "3 whey for a quarter day → Ricotta; 3 skim milk for half a day → 2 Milk Tofu and 1 whey."],
+    BOTTLES_USED,
     AUTO_STATION,
   ],
   aging_rack: [
@@ -447,6 +450,7 @@ export const GUIDE_TEXT = {
   fermenting_jar: [
     STATION,
     ["1 瓶任何奶放 1 個遊戲日 → 優格。", "1 milk of any kind for one game day → Yogurt."],
+    BOTTLES_USED,
     AUTO_STATION,
   ],
   pickling_vat: [
@@ -559,7 +563,7 @@ export const GUIDE_TEXT = {
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
   powered_churn: [
-    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，成品放進下方容器。奶會先做成奶油（氂牛奶是酥油）；要鮮奶油請用動力分離機。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time, into the container below. Milk goes to butter first (yak milk to ghee); for cream use the powered separator."],
+    ["接上動力網路，耗 2 轉。從上方容器拿料，做攪乳桶的東西：一次 4 份，成品放進下方容器。奶會先做成奶油（氂牛奶是酥油）；要鮮奶油請用動力分離機。裝奶的玻璃瓶會一起用掉。", "On a power network, using 2 power. It takes from the container above and makes what the butter churn makes, four at a time, into the container below. Milk goes to butter first (yak milk to ghee); for cream use the powered separator. The milk bottles are used up."],
     ["所有機器都一樣：沒有動力就不開工；網路不夠力時變慢。打掉時，沒做完的原料、做好的成品會掉出來。", "Like every machine: without power it starts nothing, and it slows when the network is short. Broken, it drops the ingredients of an unfinished batch or the finished goods."],
   ],
   powered_separator: [
@@ -604,7 +608,7 @@ export const GUIDE_TEXT = {
   ],
   // --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js) ---------------------
   powered_chaff_cutter: [
-    ["耗 2 轉。從上方容器拿乾草捆、苜蓿、小麥或草，切成飼草放進下方容器，比例和鍘草機一樣，一次 4 份。", "Uses 2 power. Hay bales, alfalfa, wheat or grass from the container above are cut into forage for the container below, as the chaff cutter cuts them, four at a time."],
+    ["耗 2 轉。從上方容器拿乾草捆、苜蓿、小麥、稀疏青草、茂密青草或蕨，切成飼草放進下方容器，比例和鍘草機一樣，一次 4 份。", "Uses 2 power. Hay bales, alfalfa, wheat, short grass, tall grass or ferns from the container above are cut into forage for the container below, as the chaff cutter cuts them, four at a time."],
   ],
   pellet_mill: [
     ["耗 3 轉。3 份混合飼料、精飼料或鈣質飼料壓成 2 份顆粒飼料，1 分鐘一批。", "Uses 3 power. Three mixed, concentrate or calcium feeds press into two pellets of the same feed, a batch a minute."],
@@ -662,7 +666,7 @@ export const GUIDE_TEXT = {
     ["裝瓶機裝好的 8 瓶鮮乳，可以放在地上當裝飾，也能疊起來。在工作台上拆開就是 8 瓶鮮乳。", "Eight bottles of fresh milk from the bottler. Set it down as decoration, or stack crates; open it in a crafting table for the 8 bottles."],
   ],
   pasteurized_milk: [
-    ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。做菜時當任何一種奶用，可以用來餵奶瓶，也能裝箱。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It cooks as any milk does, works in the nursing bottle, and the bottler crates it."],
+    ["巴氏殺菌槽做的，比生奶好喝一點，喝完還回玻璃瓶。做菜時當任何一種奶用，可以用來餵奶瓶，也能裝箱，或用空桶加 3 瓶做成桶裝鮮奶。", "From the pasteurizer: a little better to drink than raw milk, and the bottle comes back. It cooks as any milk does, works in the nursing bottle, and the bottler crates it; a bucket and 3 bottles make a Bucket of Fresh Milk."],
   ],
   milk_powder: [
     ["噴霧乾燥塔做的，放進飼槽算 2 份精飼料。", "From the spray dryer. In a feed trough it is 2 portions of concentrate."],
@@ -719,6 +723,7 @@ export const GUIDE_TEXT = {
   pasture_seed: [
     ["工作台：苜蓿種子與小麥種子各 1，做出 2 份。", "Crafting table: 1 alfalfa seeds and 1 wheat seeds make 2."],
     ["對泥土使用，周圍 3×3 的泥土立刻變成青草方塊，補回被吃光的草場。", "Use it on dirt to turn the 3×3 patch of dirt around it into grass at once, mending a bare pasture."],
+    ["加 2 塊木材做草場界樁。", "With 2 planks it makes a Pasture Post."],
   ],
   feather_duster: [["對蜘蛛網或雪層使用，清掉周圍 3×3 範圍內的同種方塊。耐久度 64。", "Use it on cobwebs or snow layers to clear that block in a 3×3 area. 64 durability."]],
   wool_hat: [["戴在頭盔欄位，護甲 1，耐久度 80。", "Worn in the helmet slot: 1 armor, 80 durability."]],
@@ -866,7 +871,7 @@ export const GUIDE_TEXT = {
   // --- Dairy -----------------------------------------------------------------------------------
   butter: [
     ["攪乳桶：2 瓶牛奶、山羊奶或水牛奶，30 秒。", "Butter Churn: 2 cow, goat or buffalo milk, 30 seconds."],
-    ["用來做奶油煎牛排；加鵝肝在攪乳桶做鵝肝醬。", "Goes into Butter-seared Steak, and with a goose liver into pâté at the churn."],
+    ["用來做奶油煎牛排、香煎鵝肝、酥餅生料和流沙包生料；加鵝肝在攪乳桶做鵝肝醬。", "Goes into Butter-seared Steak, Seared Foie Gras, Unbaked Shortbread and Unsteamed Custard Bun, and with a goose liver into pâté at the churn."],
   ],
   cream: [
     ["攪乳桶：背包裡牛奶、山羊奶、水牛奶加起來不到 2 瓶時，1 瓶做 1 份（15 秒）；2 瓶以上會做成奶油。", "Butter Churn: with fewer than 2 cow, goat or buffalo milk in your inventory, 1 makes cream (15 s); 2 or more make butter."],
@@ -883,7 +888,7 @@ export const GUIDE_TEXT = {
   ],
   fresh_cheese: [
     ["乳酪壓模：3 瓶牛奶壓半個遊戲日，另得 1 份乳清。", "Cheese Press: 3 cow milk for half a game day, with 1 whey."],
-    ["可以吃。4 塊放上熟成架 3 天變熟成乳酪輪。", "Edible. 4 on the Aging Rack for 3 days make an Aged Cheese Wheel."],
+    ["可以吃。4 塊放上熟成架 3 天變熟成乳酪輪；也用來做起司蛋糕生料。", "Edible. 4 on the Aging Rack for 3 days make an Aged Cheese Wheel; also goes into Unbaked Cheesecake."],
   ],
   aged_cheese_wheel: [
     ["熟成架：4 塊新鮮乳酪放 3 天；超過 7 天才取出會變陳年乳酪輪。", "Aging Rack: 4 fresh cheese for 3 days; left 7 days or more it becomes a Vintage Cheese Wheel."],
@@ -927,7 +932,7 @@ export const GUIDE_TEXT = {
   ],
   mozzarella: [
     ["乳酪壓模：3 瓶水牛奶壓半個遊戲日，另得 1 份乳清。", "Cheese Press: 3 buffalo milk for half a game day, with 1 whey."],
-    ["可以吃；也是披薩生料的材料。", "Edible, and goes into an unbaked pizza."],
+    ["可以吃；也用來做披薩生料和起司餡餅。", "Edible, and goes into Unbaked Pizza and Quesadilla."],
   ],
   chhurpi: [
     ["乳酪壓模：3 瓶氂牛奶壓半個遊戲日，另得 1 份乳清。", "Cheese Press: 3 yak milk for half a game day, with 1 whey."],
@@ -956,11 +961,11 @@ export const GUIDE_TEXT = {
   ],
   ricotta: [
     ["乳酪壓模：3 份乳清壓四分之一個遊戲日。", "Cheese Press: 3 whey for a quarter of a game day."],
-    ["可以吃；也用來做瑞可塔鬆餅。", "Edible, and makes Ricotta Pancakes."],
+    ["可以吃；也用來做瑞可塔鬆餅和起司蛋糕生料。", "Edible, and goes into Ricotta Pancakes and Unbaked Cheesecake."],
   ],
   milk_tofu: [
     ["乳酪壓模：3 瓶脫脂奶壓半個遊戲日，得 2 塊，另得 1 份乳清。", "Cheese Press: 3 skim milk for half a game day make 2, with 1 whey."],
-    ["可以吃。", "Edible."],
+    ["可以吃；也用來做拔絲奶豆腐、奶豆腐炒蛋和奶豆腐奶茶。", "Edible, and goes into Candied Milk Tofu, Milk Tofu Scrambled Eggs and Milk Tofu Tea."],
   ],
   cream_cocoa: [
     [`${TAVERN[0]}在酒館的調酒器用鮮奶油、可可豆、糖調成。`, `${TAVERN[1]} Shaken in the Tavern shaker from cream, cocoa beans and sugar.`],
@@ -971,7 +976,7 @@ export const GUIDE_TEXT = {
     ["喝完留下玻璃瓶。", "The glass bottle is left when you drink it."],
   ],
   fresh_milk_bucket: [
-    ["空桶加 3 瓶牛奶、山羊奶或水牛奶。", "A bucket and 3 cow, goat or buffalo milk."],
+    ["空桶加 3 瓶同一種奶：牛奶、山羊奶、水牛奶或鮮乳。", "A bucket and 3 of one milk: cow, goat, buffalo or Fresh Milk."],
     [`${TAVERN[0]}在酒館的酒桶加優格、糖或蜂蜜瓶，發酵成奶酒。`, `${TAVERN[1]} In a Tavern barrel with yogurt and sugar or honey it ferments into Milk Wine.`],
   ],
   yak_milk_bucket: [
@@ -1003,6 +1008,7 @@ export const GUIDE_TEXT = {
   quail_egg: [
     ["成年母鵪鶉每天在 8 格內的巢箱下 2 顆。", "An adult quail lays two a day into a Nest Box within 8 blocks."],
     ["工作台：4 顆換 1 顆雞蛋。", "Crafting table: 4 make one egg."],
+    ["也用來做茶葉鵪鶉蛋、番茄炒鵪鶉蛋、鵪鶉蛋沙拉和燒賣生料。", "Also goes into Tea Quail Eggs, Tomato and Quail Egg Stir-fry, Quail Egg Salad and Unsteamed Shumai."],
   ],
   fertilized_quail_egg: [
     ["巢箱 8 格內有成年公鵪鶉時，母鵪鶉的蛋依好感度有機會受精。", "With an adult cock within 8 blocks of the nest, a quail's egg may be fertilized, more often the happier she is."],
@@ -1019,6 +1025,7 @@ export const GUIDE_TEXT = {
   quail_meat: [
     ["分切鵪鶉屠體取得。", "Cut from a Quail Carcass."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
+    ["2 塊一起放進廚房的炒鍋，做香煎鵪鶉。", "Two together in Cookery's wok make Pan-fried Quail."],
   ],
   cooked_quail_meat: [["生鵪鶉肉烤熟或在炒鍋煎熟。可以吃，4 點飢餓值。", "Raw quail cooked in a furnace or the wok. 4 hunger."]],
   turkey_meat: [
@@ -1026,7 +1033,10 @@ export const GUIDE_TEXT = {
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
   ],
   cooked_turkey_meat: [["生火雞肉烤熟或在炒鍋煎熟。可以吃，7 點飢餓值。", "Raw turkey cooked in a furnace or the wok. 7 hunger."]],
-  turkey_leg: [["分切火雞屠體取得，一具 2 隻。", "Cut from a Turkey Carcass, 2 each."]],
+  turkey_leg: [
+    ["分切火雞屠體取得，一具 2 隻。", "Cut from a Turkey Carcass, 2 each."],
+    ["在廚房的湯鍋做火雞腿燉菜。", "Goes into Turkey Leg Stew in Cookery's stockpot."],
+  ],
   turkey_breast: [
     ["分切火雞屠體取得，一具 1 塊。", "Cut from a Turkey Carcass, 1 each."],
     ["熔爐、煙燻爐或營火烤成熟火雞胸；也能在炒鍋直接煎熟。", "Cook it into Cooked Turkey Breast in a furnace, smoker or campfire, or in the wok."],
@@ -1039,6 +1049,7 @@ export const GUIDE_TEXT = {
   alpaca_meat: [
     ["分切羊駝屠體取得，公的多一份。", "Cut from an Alpaca Carcass; a male gives one more."],
     ["熔爐、煙燻爐或營火烤熟；也能在廚房的炒鍋直接煎熟。", "Cook it in a furnace, smoker or campfire, or straight in Cookery's wok."],
+    ["也用來做羊駝肉燉飯和羊駝肉串。", "Also goes into Alpaca Meat Risotto and Raw Alpaca Skewers."],
   ],
   cooked_alpaca_meat: [["生羊駝肉烤熟或在炒鍋煎熟。可以吃，8 點飢餓值。", "Raw alpaca cooked in a furnace or the wok. 8 hunger."]],
   alpaca_wool: [
@@ -1132,7 +1143,7 @@ export const GUIDE_TEXT = {
   ],
   cured_sausage: [
     ["生香腸掛在空的屠宰掛架風乾 3 天。", "Raw sausage air-dried for 3 days on an empty Butcher Rack."],
-    ["可以吃；也用來做臘味煲仔飯。", "Edible, and goes into Cured Meat Claypot Rice."],
+    ["可以吃；也用來做臘味煲仔飯、番茄臘腸燉馬鈴薯和臘腸雞肉燉飯。", "Edible, and goes into Cured Meat Claypot Rice, Sausage and Potato Stew and Paella."],
   ],
   cured_pork_belly: [
     ["五花肉掛在空的屠宰掛架風乾 3 天。", "Pork belly air-dried for 3 days on an empty Butcher Rack."],
@@ -1144,7 +1155,7 @@ export const GUIDE_TEXT = {
   ],
   beef_jerky: [
     ["牛腱掛在空的屠宰掛架風乾 3 天。", "Beef shank air-dried for 3 days on an empty Butcher Rack."],
-    ["可以吃。", "Edible."],
+    ["可以吃；也用來做牛肉乾炒飯、牛肉乾燉菜和牧人乾糧。", "Edible, and goes into Jerky Fried Rice, Jerky Stew and Herder's Rations."],
   ],
   pork_liver: [
     ["分切豬屠體時剝皮後的那一刀取得。", "Cut from a Pig Carcass right after the skin."],
@@ -1168,7 +1179,7 @@ export const GUIDE_TEXT = {
   ],
   goose_liver: [
     ["分切鵝屠體時取得。", "Cut from a Goose Carcass."],
-    ["加 1 份奶油在攪乳桶做鵝肝醬。", "With a butter at the Butter Churn it makes Goose Liver Pâté."],
+    ["加 1 份奶油在攪乳桶做鵝肝醬；也用來做香煎鵝肝和鵝肝燉飯。", "With a butter at the Butter Churn it makes Goose Liver Pâté; also goes into Seared Foie Gras and Foie Gras Risotto."],
     OFFAL_FEED,
   ],
   beef_tripe: [
@@ -1190,7 +1201,7 @@ export const GUIDE_TEXT = {
   // --- Cloth and leather ----------------------------------------------------------------------
   oiled_leather: [
     ["鞣皮架：1 張皮革加 1 份牛脂或羊脂，放 1 天。", "Tanning Rack: 1 leather and 1 beef or mutton tallow for a day."],
-    ["做皮圍裙、套索、挽具、皮手套和馱袋。", "Makes the Leather Apron, Lasso, Harness, Leather Gloves and Pack Bag."],
+    ["做皮圍裙、套索、挽具、皮手套、馱袋和傳動皮帶。", "Makes the Leather Apron, Lasso, Harness, Leather Gloves, Pack Bag and Drive Belt."],
   ],
   yarn: [
     ["紡車：1 塊羊毛（任何顏色）→ 2 份；2 份氂牛毛 → 2 份。", "Spinning Wheel: 1 wool of any color → 2; 2 yak hair → 2."],
@@ -1270,38 +1281,41 @@ export const GUIDE_TEXT = {
   beef_tallow: [
     ["分切牛屠體取得。", "Cut from a Cow Carcass."],
     ["鞣皮架上加皮革做油鞣皮革；也能做肥皂，或加 1 條線做蠟燭。", "With leather on the Tanning Rack it makes oiled leather; also makes soap, or a candle with a string."],
+    ["加 1 個玻璃瓶做潤滑油；也能當蒸汽鍋爐的燃料。", "With a glass bottle it makes Machine Oil; the Steam Boiler burns it too."],
   ],
   mutton_tallow: [
     ["分切羊屠體取得。", "Cut from a Sheep Carcass."],
     ["鞣皮架上加皮革做油鞣皮革；也能做肥皂，或加 1 條線做蠟燭。", "With leather on the Tanning Rack it makes oiled leather; also makes soap, or a candle with a string."],
+    ["加 1 個玻璃瓶做潤滑油；也能當蒸汽鍋爐的燃料。", "With a glass bottle it makes Machine Oil; the Steam Boiler burns it too."],
   ],
   pork_fat: [
     ["分切豬屠體取得。", "Cut from a Pig Carcass."],
-    ["放進熔爐煉成豬油。", "Render it into lard in a furnace."],
+    ["放進熔爐煉成豬油；也用來做豬油拌飯和火雞肉飯。", "Render it into lard in a furnace; also goes into Lard Rice and Turkey Rice."],
   ],
   lard: [
     ["豬板油放進熔爐煉成。", "Pork fat rendered in a furnace."],
     ["廚房炒鍋的用油：一份用 16 次，用完留下碗。所以不能堆疊。", "Cooking oil for Cookery's wok: 16 uses, then a bowl is left. That is why it does not stack."],
+    ["加 2 個玻璃瓶做 2 瓶潤滑油。", "With 2 glass bottles it makes 2 Machine Oil."],
   ],
   cattle_horn: [
     ["分切公牛屠體或水牛屠體取得，一次 2 支。", "Cut from a bull's carcass or any buffalo carcass, 2 at a time."],
-    ["做牧笛、角製掛飾或角杯；在工作台 2 根換 6 份骨粉。", "Makes a Herding Horn, a Horn Decoration or a Horn Cup, or two craft into 6 bone meal."],
+    ["做牧笛、角製掛飾、角杯或蒸汽鍋爐用的壓力錶；在工作台 2 根換 6 份骨粉。", "Makes a Herding Horn, a Horn Decoration, a Horn Cup or the steam boiler's Pressure Gauge, or two craft into 6 bone meal."],
   ],
   billy_goat_horn: [
     ["分切公山羊屠體取得，一次 2 支。", "Cut from a billy goat's carcass, 2 at a time."],
-    ["做牧笛或角製掛飾；在工作台換成原版的山羊角。", "Makes a Herding Horn or a Horn Decoration, or crafts into a vanilla goat horn."],
+    ["做牧笛、角製掛飾或蒸汽鍋爐用的壓力錶；在工作台換成原版的山羊角。", "Makes a Herding Horn, a Horn Decoration or the steam boiler's Pressure Gauge, or crafts into a vanilla goat horn."],
   ],
   down: [
     ["分切鴨、鵝屠體取得；好感度 4 心以上的成年鴨、鵝每天也有 20% 機率掉一根。", "Cut from duck and goose carcasses; adult ducks and geese with four hearts also molt one a day at a 20% chance."],
     ["做羽絨枕（3 根）和羽絨被（4 根）；4 根換 1 塊白色羊毛。", "Makes the Down Pillow (3) and Down Quilt (4); 4 craft into a white wool."],
   ],
   yak_hair: [
-    ["分切氂牛屠體時剝下，一具 2 到 3 份。", "Skinned from a Yak Carcass, 2 or 3 each."],
+    ["分切氂牛屠體時剝下，一具 2 到 3 份；剪毛站每天也會從氂牛身上梳下來。", "Skinned from a Yak Carcass, 2 or 3 each; a Shearing Station also combs some from yaks every day."],
     ["紡車：2 份紡成 2 份毛線；在工作台 4 份換 1 塊棕色羊毛。", "Spinning Wheel: 2 spin into 2 yarn; 4 craft into a brown wool."],
   ],
   pig_bristle: [
     ["用毛刷刷豬，有 35% 機率掉落。", "Brushing a pig has a 35% chance to give one."],
-    ["加 1 根木棍做毛刷。", "With a stick it makes a Brush."],
+    ["加 1 根木棍做毛刷；3 根加 1 根木棍做機器清潔刷。", "With a stick it makes a Brush; three and a stick make a Machine Brush."],
   ],
   manure_item: [
     ["動物每天約有一半機率在地上留下一坨糞便；用糞叉清理得到。", "Each animal leaves a pile on the ground about every other day; clear it with a Manure Fork."],
@@ -1313,7 +1327,7 @@ export const GUIDE_TEXT = {
   ],
   fertilizer: [
     ["堆肥槽：4 份糞便加 1 份小麥，發酵 1 個遊戲日得 4 份。", "Compost Bin: 4 manure and 1 wheat ferment for a game day into 4."],
-    ["只對作物有用，一次長 2 個階段；原版、廚房和樂牧的作物都可以。", "Works only on crops, growing them two stages: vanilla, Cookery and Ranching ones."],
+    ["只對作物有用，一次最多長 2 個階段；原版、廚房和樂牧的作物都可以。", "Works only on crops, growing them up to two stages: vanilla, Cookery and Ranching ones."],
   ],
 
   // --- Dish preparations (crafting table) ---------------------------------------------------

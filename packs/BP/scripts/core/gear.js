@@ -13,6 +13,7 @@
 
 import { world } from "@minecraft/server";
 import { GEAR, gearProperty } from "../data/gear.js";
+import { stopAction } from "./actions.js";
 import { keep } from "./animal.js";
 import { dp } from "./ids.js";
 
@@ -43,9 +44,11 @@ export function syncGear(entity) {
   }
 }
 
-/** Animals saved before gear was drawn pick up their properties as they load. */
+/** Animals saved before gear was drawn pick up their properties as they load, and drop a stuck action. */
 export function startGear() {
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
-    if (entity?.typeId?.startsWith("kaleidoscope_ranching:")) syncGear(entity);
+    if (!entity?.typeId?.startsWith("kaleidoscope_ranching:")) return;
+    syncGear(entity);
+    stopAction(entity);
   });
 }

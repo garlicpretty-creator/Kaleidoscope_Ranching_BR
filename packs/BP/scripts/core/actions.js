@@ -3,9 +3,9 @@
 // (data/actions.js). The resource pack does the rest; nothing here runs per tick.
 //
 // ## An animal asleep, or one without the property (another add-on's animal
-// ## registered through the API), is left alone. If the world closes before the
-// ## timer fires, the property stays set; the client's animation controller still
-// ## stops the animation after its time, and the next action resets it.
+// ## registered through the API), is left alone. If the animal unloads before the
+// ## timer fires, the property stays set: stopAction() clears it as the animal loads
+// ## again (core/gear.js startGear), or a wild bird would never count as idle again.
 
 import { system } from "@minecraft/server";
 import { ACTION_CHANCE, ACTION_PROPERTY, ACTION_REACH, ACTION_SECONDS } from "../data/actions.js";
@@ -34,11 +34,19 @@ export function playAction(entity, action) {
       try {
         if (entity.isValid && entity.getProperty(ACTION_PROPERTY) === action) entity.setProperty(ACTION_PROPERTY, "none");
       } catch {
-        // the entity unloaded; the client controller has already stopped the animation
+        // the entity unloaded: stopAction() clears the property when it is back
       }
     }, Math.round(seconds * 20))
   );
   return true;
+}
+
+/** Clears an action left over from before the animal unloaded. */
+export function stopAction(entity) {
+  try {
+    const action = entity.getProperty(ACTION_PROPERTY);
+    if (action !== undefined && action !== "none") entity.setProperty(ACTION_PROPERTY, "none");
+  } catch {}
 }
 
 /**
