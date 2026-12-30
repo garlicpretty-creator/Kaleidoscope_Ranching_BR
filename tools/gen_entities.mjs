@@ -721,13 +721,16 @@ writeFileSync(join(rpRoot, "textures/entity/ranching/milk_surface.png"), Buffer.
 // --- Animal sounds (RP sounds.json) --------------------------------------------
 // Custom entities are silent unless sounds.json maps their sound events. The six
 // replaced animals use their vanilla sounds; the four new ones borrow the closest
-// vanilla voice at another pitch (no dedicated recordings yet). `milk` and
-// `saddle` are the events the entities' interact components play.
+// vanilla voice at another pitch (no dedicated recordings yet). `milk`,
+// `saddle` and `boost` (carrot on a stick) are the events the entities' interact components play.
 const voice = (prefix, { death = `${prefix}.hurt`, hurt = `${prefix}.hurt`, ambient = `${prefix}.say`, step = `${prefix}.step` } = {}) =>
   ({ ambient, hurt, death, step });
+// ## Footsteps quieter than the voice, as vanilla has them. A step given its own volume does not
+// ## take the animal's pitch, so it names the range too.
+const softStep = (sound, volume, pitch) => ({ step: { sound, volume, pitch } });
 const SOUNDS = {
-  cow: { pitch: [0.9, 1.1], events: { ...voice("mob.cow"), milk: "mob.cow.milk" } },
-  sheep: { pitch: [0.9, 1.1], events: voice("mob.sheep", { hurt: "mob.sheep.say", death: "mob.sheep.say" }) },
+  cow: { pitch: [0.9, 1.1], events: { ...voice("mob.cow"), ...softStep("mob.cow.step", 0.65, [0.9, 1.1]), milk: "mob.cow.milk" } },
+  sheep: { pitch: [0.9, 1.1], events: { ...voice("mob.sheep", { hurt: "mob.sheep.say", death: "mob.sheep.say" }), ...softStep("mob.sheep.step", 0.4, [0.9, 1.1]) } },
   goat: {
     pitch: [0.9, 1.1],
     events: {
@@ -737,18 +740,18 @@ const SOUNDS = {
       ram_impact: "mob.goat.ram_impact",
     },
   },
-  pig: { pitch: [0.9, 1.1], events: { ...voice("mob.pig", { hurt: "mob.pig.say", death: "mob.pig.death" }), saddle: "mob.horse.leather" } },
+  pig: { pitch: [0.9, 1.1], events: { ...voice("mob.pig", { hurt: "mob.pig.say", death: "mob.pig.death" }), saddle: "mob.horse.leather", boost: "mob.pig.boost" } },
   chicken: { pitch: [0.9, 1.1], events: { ...voice("mob.chicken"), plop: "mob.chicken.plop" } },
   rabbit: { pitch: [0.9, 1.1], events: { ...voice("mob.rabbit", { ambient: "mob.rabbit.idle", death: "mob.rabbit.death", step: "mob.rabbit.hop" }), jump: "mob.rabbit.hop" } },
   // New animals: duck and goose a lower, rougher chicken; buffalo and yak a deeper cow.
   duck: { pitch: [0.7, 0.8], events: voice("mob.chicken") },
   goose: { pitch: [0.55, 0.65], events: voice("mob.chicken") },
-  buffalo: { pitch: [0.75, 0.85], events: { ...voice("mob.cow"), milk: "mob.cow.milk" } },
-  yak: { pitch: [0.65, 0.75], events: { ...voice("mob.cow"), milk: "mob.cow.milk" } },
+  buffalo: { pitch: [0.75, 0.85], events: { ...voice("mob.cow"), ...softStep("mob.cow.step", 0.65, [0.75, 0.85]), milk: "mob.cow.milk" } },
+  yak: { pitch: [0.65, 0.75], events: { ...voice("mob.cow"), ...softStep("mob.cow.step", 0.65, [0.65, 0.75]), milk: "mob.cow.milk" } },
   // 1.1 追加: the quail a quick high chicken, the turkey a low one, the alpaca the llama's voice
   quail: { pitch: [1.4, 1.6], events: voice("mob.chicken") },
   turkey: { pitch: [0.45, 0.55], events: voice("mob.chicken") },
-  alpaca: { pitch: [1.1, 1.3], events: voice("mob.llama", { ambient: "mob.llama.idle", hurt: "mob.llama.hurt", death: "mob.llama.death", step: "mob.llama.step" }) },
+  alpaca: { pitch: [1.1, 1.3], events: { ...voice("mob.llama", { ambient: "mob.llama.idle", death: "mob.llama.death" }), ...softStep("mob.llama.step", 0.15, [1.1, 1.3]) } },
 };
 for (const animal of ANIMALS) if (!SOUNDS[animal.id]) throw new Error(`gen_entities: no sounds for ${animal.id}`);
 writeFileSync(

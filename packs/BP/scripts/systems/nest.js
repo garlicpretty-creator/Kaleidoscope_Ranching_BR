@@ -43,7 +43,7 @@ import { TICKS_PER_DAY, nowTick, today } from "../core/time.js";
 import { emitRanchEvent } from "../core/events.js";
 import { KIND } from "../data/feeds.js";
 import { isMarkedToday } from "../care/state.js";
-import { cue, refuse } from "../core/feedback.js";
+import { cue, refuse, voice } from "../core/feedback.js";
 
 export const NEST_RADIUS = 8;
 export const MALE_RADIUS = 8;
@@ -97,6 +97,18 @@ function setStates(block, states) {
   if (changed) block.setPermutation(permutation);
 }
 
+/** Ticks the first calls of a clutch are spread over, so a full hatchery is not heard all at once. */
+const PEEP_SPREAD = 40;
+
+/** The shell cracks, and the chick peeps with a heart over it. */
+function firstPeep(baby) {
+  system.runTimeout(() => {
+    if (!baby.isValid) return;
+    cue(baby, "block.turtle_egg.crack", { pitch: 1.3 });
+    voice(baby, { pitch: 1.6, volume: 0.6, particle: "minecraft:heart_particle", y: 0.6 });
+  }, 1 + Math.floor(Math.random() * PEEP_SPREAD));
+}
+
 function hatch(dimension, location, speciesId, mother) {
   let baby;
   try {
@@ -112,6 +124,7 @@ function hatch(dimension, location, speciesId, mother) {
     } catch {}
   }
   notifyBorn(baby, mother, inheritedAffection(mother));
+  firstPeep(baby);
   return true;
 }
 

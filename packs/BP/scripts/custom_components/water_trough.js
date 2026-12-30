@@ -10,13 +10,30 @@ import {
   today, getState, setStates, animalsNear, blockGet, blockSet, mainhand, setMainhand,
   isCreative,
 } from "../utils/world_util.js";
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, system } from "@minecraft/server";
 import { clockBlockEvents } from "../core/blockClock.js";
 import { WASHING } from "../data/processing.js";
 import { consumeMainHand, give } from "../core/inventory.js";
 import { cue, refuse, levelPitch } from "../core/feedback.js";
 
 const NS = "kaleidoscope_ranching";
+
+const DROPS = 6;
+
+/** Drops leaping off the water, two a tick. ## Rain's splash: it starts where it is put and needs no air there. */
+function splash(block) {
+  const { dimension, typeId } = block;
+  const { x, y, z } = block.location;
+  const off = () => (Math.random() - 0.5) * 0.7;
+  for (let n = 0; n < DROPS; n++) {
+    system.runTimeout(() => {
+      try {
+        if (dimension.getBlock({ x, y, z })?.typeId !== typeId) return;
+        dimension.spawnParticle("minecraft:rain_splash_particle", { x: x + 0.5 + off(), y: y + 0.4, z: z + 0.5 + off() });
+      } catch {}
+    }, 1 + Math.floor(n / 2));
+  }
+}
 
 /** 1.1 清洗: washes one held piece of offal for one level of water. Returns true if the held item was washable. */
 function wash(block, player, held) {
@@ -32,7 +49,8 @@ function wash(block, player, held) {
   give(player, `${NS}:${out}`, 1);
   setStates(block, { water: level - 1 });
   // The water left shows in the trough's model; the splash drops in pitch as it runs low.
-  cue(block, "bucket.empty_water", { pitch: levelPitch(level - 1, CARE.WATER_LEVELS_PER_BUCKET), particle: "minecraft:water_splash_particle" });
+  cue(block, "bucket.empty_water", { pitch: levelPitch(level - 1, CARE.WATER_LEVELS_PER_BUCKET) });
+  splash(block);
   return true;
 }
 
@@ -58,7 +76,8 @@ function pourBottle(block, player) {
     consumeMainHand(player);
     give(player, "minecraft:glass_bottle", 1);
   }
-  cue(block, "bucket.empty_water", { volume: 0.6, pitch: levelPitch(next, max), particle: "minecraft:water_splash_particle" });
+  cue(block, "bucket.empty_water", { volume: 0.6, pitch: levelPitch(next, max) });
+  splash(block);
 }
 
 // Used with an empty hand next to a cauldron of water: the trough draws from it, one level
@@ -101,7 +120,8 @@ function drawFromCauldron(block, player) {
     if (level >= max) break;
   }
   setStates(block, { water: level });
-  cue(block, "bucket.empty_water", { pitch: levelPitch(level, max), particle: "minecraft:water_splash_particle" });
+  cue(block, "bucket.empty_water", { pitch: levelPitch(level, max) });
+  splash(block);
   return true;
 }
 
@@ -160,10 +180,12 @@ export const waterTroughComponent = clockBlockEvents({
     if (isWaterBottle(held)) return pourBottle(block, player);
     if (!held) return void drawFromCauldron(block, player);
     if (held?.typeId !== "minecraft:water_bucket") return;
+    if ((getState(block, "water") ?? 0) >= CARE.WATER_LEVELS_PER_BUCKET) return refuse(player); // already full
     // ## The water level shows in the trough's model (water state); no read-out.
     setStates(block, { water: CARE.WATER_LEVELS_PER_BUCKET });
     if (!isCreative(player)) setMainhand(player, new ItemStack("minecraft:bucket", 1));
-    cue(block, "bucket.empty_water", { particle: "minecraft:water_splash_particle" });
+    cue(block, "bucket.empty_water");
+    splash(block);
   },
 });
 
@@ -171,7 +193,8 @@ export const autoWatererComponent = clockBlockEvents({
   // Touching water: it bubbles and gurgles. Dry: a "no" (and no bubbles).
   onPlayerInteract({ block, player }) {
     if (!player) return;
-    if (touchesWaterSource(block)) cue(block, "bucket.fill_water", { particle: "minecraft:water_splash_particle", volume: 0.6 });
-    else refuse(player);
+    if (!touchesWaterSource(block)) return refuse(player);
+    cue(block, "bucket.fill_water", { volume: 0.6 });
+    splash(block);
   },
 });

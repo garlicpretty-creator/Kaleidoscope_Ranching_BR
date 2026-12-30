@@ -3,6 +3,7 @@
 //
 // - smoke  an aging rack smoking cheese over a lit campfire: smoke rises through it.
 // - chimney  a steam boiler or smokehouse with its fire lit: smoke from the chimney (1.2.1).
+// - vapour, exhaust  a biogas digester digesting, a biogas engine burning gas (1.2.1).
 // - steam  a pot, gratin or roast set down to share steams for five minutes.
 //
 // ## A 40-tick timer walks a short list of blocks a player recently started or
@@ -19,6 +20,9 @@ const CHAFF_CUTTER = "kaleidoscope_ranching:chaff_cutter";
 export const FX = {
   smoke: { particle: "minecraft:campfire_smoke_particle", y: 1.1 },
   chimney: { particle: "minecraft:campfire_smoke_particle", y: 1.5 },
+  // ## A digester is fed from the block on top: the vapour starts above a container there.
+  vapour: { particle: "minecraft:white_smoke_particle", y: 1.3, covered: 2.1 },
+  exhaust: { particle: "minecraft:basic_smoke_particle", y: 1.1 },
   steam: { particle: "minecraft:white_smoke_particle", y: 0.6 },
 };
 /** Seconds a set-down dish steams. */
@@ -63,6 +67,14 @@ function playerNear(dimension, location) {
   }
 }
 
+function isCovered(block) {
+  try {
+    return block.above()?.isAir === false;
+  } catch {
+    return false;
+  }
+}
+
 /** One pass of the timer. Returns how many particles were sent (tests). */
 export function runBlockFx() {
   let sent = 0;
@@ -85,7 +97,9 @@ export function runBlockFx() {
       continue;
     }
     if (!blockFxEnabled()) continue;
-    const at = { x: entry.location.x + 0.5, y: entry.location.y + FX[entry.kind].y, z: entry.location.z + 0.5 };
+    const { y, covered } = FX[entry.kind];
+    const up = covered !== undefined && isCovered(block) ? covered : y;
+    const at = { x: entry.location.x + 0.5, y: entry.location.y + up, z: entry.location.z + 0.5 };
     if (!playerNear(dimension, at)) continue;
     try {
       dimension.spawnParticle(FX[entry.kind].particle, at);

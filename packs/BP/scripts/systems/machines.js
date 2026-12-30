@@ -29,6 +29,7 @@ import { dropItems, give, mainHand } from "../core/inventory.js";
 import { taggedItems } from "../core/tags.js";
 import { AGING_CELLAR, AGING_SLOTS, MACHINES, PASS_TICKS } from "../data/machines.js";
 import { SMOKING } from "../data/processing.js";
+import { addFx } from "./blockFx.js";
 import { machineSpeed, machineTurning, powerBlockEvents, registerMachine } from "./power.js";
 
 const BUSY = rid("busy");
@@ -217,6 +218,8 @@ export function tickCellar(block) {
   }
   setBlockData(block, { ...data, slots });
   setStates(block, { [WHEELS]: slots.length, [BUSY]: slots.length > 0 });
+  // Smoke drifts from the cellar while a campfire beside it smokes the cheese, as on an aging rack.
+  if (slots.length && cellarSmoked(block)) addFx(block, "smoke", { seconds: PASS_TICKS / 20, keep: cellarSmoked });
   machineTurning(block, slots.some((slot) => !slotFinal(slot)) && speed > 0);
   return slots;
 }

@@ -317,7 +317,8 @@ export function fuelBoiler(block, player) {
   }
   setBurn(block, burnOf(block) + count * passes, stockFuel(stockOf(block), stack.typeId, count, passes));
   if (!isCreative(player)) consumeMainHand(player, count);
-  cue(block, "fire.ignite", { particle: "minecraft:basic_flame_particle", y: 1 });
+  if (hasWater(block)) cue(block, "fire.ignite", { particle: "minecraft:basic_flame_particle", y: 1 });
+  else cue(block, "random.fizz", { volume: 0.4, particle: "minecraft:basic_smoke_particle", y: 1 }); // no water: it does not catch
   // ## It lights at once; the fuel starts burning on the next clock pass, as always.
   if (hasWater(block) && !(output.get(blockKeyOf(block)) > 0)) {
     output.set(blockKeyOf(block), SOURCES.steam_boiler.output);

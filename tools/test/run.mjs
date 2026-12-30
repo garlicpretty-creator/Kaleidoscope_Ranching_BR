@@ -802,10 +802,11 @@ test("1.1 actions: petting and brushing play the petted animation, which ends by
   __advance(60);
   equal(cow.getProperty(ACTION), "none", "back to rest after 2.5 s");
   player.isSneaking = false;
+  const calf = ranch("cow", 2, "female");
   hold(player, `${NS}:brush`);
-  __interact(player, cow);
+  __interact(player, calf);
   __advance(1);
-  equal(cow.getProperty(ACTION), "petted", "brushing too, even when already groomed today");
+  equal(calf.getProperty(ACTION), "petted", "brushing too");
 });
 
 test("1.1 actions: animals standing at a trough with their feed eat, others do not", () => {
@@ -1647,6 +1648,23 @@ test("the incubator hatches only while heated; the countdown pauses when cold", 
   equal(overworld.getEntities({ type: "kaleidoscope_ranching:chicken" }).filter(isBaby).length, 1, "hatched after two heated days");
 });
 
+test("1.2.1: a chick is heard cracking its shell and peeping, with a heart over it", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const nest = nestAt();
+  NEST.onPlace({ block: nest, dimension: overworld });
+  ranch("chicken", 1, "female");
+  hold(player, `${NS}:fertilized_chicken_egg`, 1);
+  use(NEST, nest, player);
+  overworld.sounds = [];
+  overworld.particles = [];
+  __advance(24000 * 2 + 1200);
+  equal(overworld.getEntities({ type: `${NS}:chicken` }).filter(isBaby).length, 1, "hatched");
+  equal(overworld.sounds.filter((s) => s.id === "block.turtle_egg.crack").length, 1, "the shell cracks");
+  assert(overworld.sounds.some((s) => s.id === "mob.chicken.say" && s.pitch > 1.5), "a high peep");
+  assert(overworld.particles.some((p) => p.id === "minecraft:heart_particle"), "a heart");
+});
+
 // --- M3: processing stations ----------------------------------------------
 
 const stationAt = (id, x = 0) => __place(overworld, { x, y: 64, z: 0 }, `kaleidoscope_ranching:${id}`, { "kaleidoscope_ranching:busy": false });
@@ -1704,6 +1722,52 @@ test("1.1 additions: a dish set down steams while a player is near, and only for
   __advance(fx.STEAM_SECONDS * 20 + 1);
   fx.runBlockFx();
   assert(!fx.fxEntries().some((e) => e.location.x === 0 && e.location.y === 64 && e.location.z === 0), "gone after five minutes");
+});
+
+test("1.2.1: cold dishes and drinks do not steam", () => {
+  const steams = (block, n) => {
+    clearWorld();
+    COMPONENTS[`${NS}:placed_food`].onPlace({ block: __place(overworld, { x: n, y: 90, z: 0 }, `${NS}:${block}`, { [`${NS}:cut`]: 0 }) });
+    return fx.fxEntries().some((e) => e.location.x === n && e.location.y === 90);
+  };
+  const cold = ["placed_yogurt", "placed_yogurt_berry_drink", "placed_cheesecake", "placed_milk_wine", "placed_yak_milk_wine"];
+  for (const [n, block] of cold.entries()) assert(!steams(block, n), `${block} is cold`);
+  for (const [n, block] of ["placed_yak_stew", "placed_hot_cocoa"].entries()) assert(steams(block, 10 + n), `${block} is hot`);
+});
+
+test("1.2.1: loading a hand station sounds like what goes in; only milk pours", () => {
+  const load = (station, item, count) => {
+    clearWorld();
+    const player = __newPlayer(at(0));
+    hold(player, item, count);
+    const block = __place(overworld, { x: 0, y: 64, z: 0 }, `${NS}:${station}`, { [`${NS}:busy`]: false, [`${NS}:stage`]: 1, [`${NS}:frame`]: 0 });
+    use(STATION, block, player);
+    assert(block.permutation.getState(`${NS}:busy`), `${station} started`);
+    return overworld.sounds.at(-1).id;
+  };
+  equal(load("spinning_wheel", "minecraft:white_wool", 4), "dig.cloth", "wool");
+  equal(load("tanning_rack", `${NS}:raw_hide`, 4), "armor.equip_leather", "a hide");
+  equal(load("aging_rack", `${NS}:fresh_cheese`, 8), "block.itemframe.add_item", "a cheese");
+  equal(load("butter_churn", `${NS}:cow_milk`, 4), "bucket.fill_water", "milk");
+});
+
+test("1.2.1: a rack smokes when the fire under it is lit after the cheese went in, without a click", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const rack = place("aging_rack", at(0), { busy: false, stage: 1 });
+  hold(player, `${NS}:fresh_cheese`, 8);
+  use(STATION, rack, player);
+  const smoke = () => {
+    overworld.particles = [];
+    fx.runBlockFx();
+    return overworld.particles.filter((p) => p.id === "minecraft:campfire_smoke_particle").length;
+  };
+  equal(smoke(), 0, "no fire yet");
+  __place(overworld, { x: 0, y: 63, z: 0 }, "minecraft:campfire", { extinguished: false });
+  runBlockClock();
+  equal(smoke(), 1, "smoke after the next pass");
+  __place(overworld, { x: 0, y: 63, z: 0 }, "minecraft:campfire", { extinguished: true });
+  equal(smoke(), 0, "put out: none");
 });
 
 test("1.1 station frames: the churn's dasher plunges when a batch goes in; a press has no frames", () => {
@@ -2108,17 +2172,58 @@ test("no text: a refusal is a low note for that player, at most one per half sec
   assert(overworld.particles.some((p) => p.id === "minecraft:heart_particle"), "brushed: hearts");
   equal(player.sounds.filter((id) => id === "note.bass").length, 0, "no refusal yet");
   for (let i = 0; i < 3; i++) {
-    hold(player, `${NS}:brush`);
+    hold(player, `${NS}:grain_cake`);
     __interact(player, cow);
   }
-  noText(player, "already groomed today");
+  noText(player, "another animal's treat");
   equal(player.sounds.filter((id) => id === "note.bass").length, 1, "three refusals in a row: one note");
   assert(overworld.particles.some((p) => p.id === "minecraft:villager_angry"), "the cow grumbles: an angry puff");
   assert(overworld.sounds.some((s) => s.id === "mob.cow.say"), "and moos");
   __advance(20);
-  hold(player, `${NS}:brush`);
+  hold(player, `${NS}:grain_cake`);
   __interact(player, cow);
   equal(player.sounds.filter((id) => id === "note.bass").length, 2, "heard again after half a second");
+});
+
+test("1.2.1: an animal groomed today is not cross about another pat, and a second brushing costs no brush", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const cow = ranch("cow", 1, "female");
+  care.mark(cow, "groom"); // a scratching post did it
+  const angry = () => overworld.particles.some((p) => p.id === "minecraft:villager_angry");
+  player.isSneaking = true;
+  __interact(player, cow);
+  player.isSneaking = false;
+  assert(overworld.sounds.some((s) => s.id === "mob.cow.say"), "it answers");
+  equal(player.sounds.length, 0, "no refusal");
+  assert(!angry(), "no angry puff");
+  overworld.sounds = [];
+  hold(player, `${NS}:brush`);
+  __interact(player, cow);
+  equal(player.sounds.join(), "note.bass", "the brush: not today");
+  equal(player.inventory.getItem(player.selectedSlotIndex).durability.damage, 0, "and it does not wear");
+  assert(!angry() && !overworld.sounds.some((s) => s.id === "mob.cow.say"), "nor does the cow mind");
+});
+
+test("1.2.1: each animal speaks at its own pitch, and a sparkle shows over its back", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const expected = { turkey: 0.5, quail: 1.5, cow: 1 };
+  for (const [type, pitch] of Object.entries(expected)) {
+    const animal = ranch(type, 1, "female");
+    overworld.sounds = [];
+    player.isSneaking = true;
+    __interact(player, animal);
+    player.isSneaking = false;
+    assert(Math.abs(overworld.sounds.at(-1).pitch - 1.2 * pitch) < 1e-9, `${type} petted: ${overworld.sounds.at(-1).pitch}`);
+    overworld.particles = [];
+    hold(player, `${NS}:ear_tag`);
+    __interact(player, animal);
+    player.inventory.setItem(player.selectedSlotIndex, undefined);
+    const up = overworld.particles.find((p) => p.id === "minecraft:villager_happy").location.y - animal.location.y;
+    assert(type === "quail" ? up < 0.8 : up > 1.25, `${type}: the sparkle at ${up}`);
+    animal.remove();
+  }
 });
 
 test("no text: filling a trough sounds higher the fuller it gets; a full trough or another feed says no", () => {
@@ -2136,6 +2241,24 @@ test("no text: filling a trough sounds higher the fuller it gets; a full trough 
   troughComponent.onPlayerInteract({ block: trough, player });
   equal(player.inventory.count("minecraft:wheat"), 1, "other feed kept");
   refused(player, "the trough holds another feed");
+});
+
+test("1.2.1: a water trough splashes on its water, and a full one refuses a water bucket", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const trough = place("water_trough", at(3), { water: 0 });
+  hold(player, "minecraft:water_bucket", 1);
+  waterTroughComponent.onPlayerInteract({ block: trough, player });
+  equal(state(trough, "water"), 3, "filled");
+  equal(player.inventory.count("minecraft:bucket"), 1, "bucket back");
+  __advance(5);
+  const drops = overworld.particles.filter((p) => p.id === "minecraft:rain_splash_particle");
+  equal(drops.length, 6, "six drops");
+  assert(drops.every((p) => p.location.y > 64.3 && p.location.y < 64.5), "at the water, not above it");
+  hold(player, "minecraft:water_bucket", 1);
+  waterTroughComponent.onPlayerInteract({ block: trough, player });
+  equal(player.inventory.count("minecraft:water_bucket"), 1, "the water is not wasted");
+  refused(player, "already full");
 });
 
 const { bagToTrough, feedBagComponent, gatherIntoBag, readBag } = await import("../../packs/BP/scripts/events/feed_bag.js");
@@ -2695,6 +2818,23 @@ test("the cowbell calls only animals with three hearts or more", () => {
   assert(friend.hasComponent("minecraft:timer"), "friend follows the bell");
   assert(!stranger.hasComponent("minecraft:timer"), "stranger ignores it");
   assert(friend.getComponent("minecraft:behavior.tempt").items.includes("kaleidoscope_ranching:cowbell"), "tempted by the bell");
+});
+
+test("1.2.1: a big herd answers the cowbell one after another: the nearest eight, if they are still there", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const herd = Array.from({ length: 20 }, (_, i) => ranch("turkey", 20 - i, "female"));
+  for (const bird of herd) care.setAffection(bird, 100);
+  overworld.sounds = [];
+  COWBELL.onUse({ source: player });
+  __advance(1);
+  const calls = () => overworld.sounds.filter((s) => s.id === "mob.chicken.say");
+  assert(overworld.sounds.some((s) => s.id === "block.bell.hit"), "the bell at once");
+  equal(calls().length, 0, "no answer in the same tick");
+  herd.at(-1).remove(); // the nearest one is gone before it could answer
+  __advance(40);
+  equal(calls().length, 7, "eight answers, less the one that is gone");
+  assert(calls().every((s) => s.pitch === 0.5 && s.location.x <= 8), "the nearest, in a turkey's voice");
 });
 
 // --- M5: Cookery dishes and guidebook ---------------------------------------------
@@ -4489,6 +4629,27 @@ test("M10: a sheepdog drives the animals to the rally point when the horn is blo
   assert(!player.actionBar.some((m) => m?.translate?.endsWith("horn.done")), "no herd read-out (core/feedback.js)");
 });
 
+test("1.2.1: the sheepdog barks when the herd is in; out of time with a stray outside, the horn's owner hears a no", () => {
+  clearWorld();
+  toTimeOfDay(6000);
+  const player = __newPlayer(at(0, -6));
+  const wolf = overworld.spawnEntity("minecraft:wolf", at(8));
+  wolf.setDynamicProperty(work.SHEEPDOG_OF, player.id);
+  work.setRally(player, place("hitching_post", at(0), {}));
+  const barks = () => overworld.sounds.filter((s) => s.id === "mob.wolf.bark").length;
+  const sheep = ranch("sheep", 12, "female");
+  work.blowHorn(player);
+  sheep.applyImpulse = () => {}; // stuck behind a fence
+  __advance(work.HERD_TICKS + 20);
+  equal(barks(), 0, "no happy bark");
+  equal(player.sounds.filter((id) => id === "note.bass").length, 1, "a no instead");
+  equal(work.herdStep(player), -1, "and the drive is over");
+  sheep.location = at(1);
+  work.blowHorn(player);
+  __advance(20);
+  equal(barks(), 1, "herd in: the bark");
+});
+
 test("M10: the pen gate opens for a player close by and shuts behind them", () => {
   clearWorld();
   const gate = __place(overworld, { x: 0, y: 64, z: 0 }, "kaleidoscope_ranching:pen_gate", { "kaleidoscope_ranching:open": false });
@@ -4508,6 +4669,61 @@ test("M10: the pen gate opens for a player close by and shuts behind them", () =
   PEN_GATE_TOP.onPlayerBreak({ block: overworld.getBlock({ x: 0, y: 65, z: 0 }) });
   equal(overworld.getBlock({ x: 0, y: 64, z: 0 }).typeId, "minecraft:air", "breaking the top takes the gate");
   equal(dropsOf("kaleidoscope_ranching:pen_gate").length, 1, "and drops it once");
+});
+
+test("1.2.1: the pen gate is heard opening and shutting, once each", () => {
+  clearWorld();
+  work.tendGates(); // shuts what the test before left open
+  const gate = __place(overworld, { x: 0, y: 64, z: 0 }, "kaleidoscope_ranching:pen_gate", { "kaleidoscope_ranching:open": false });
+  PEN_GATE.onPlace({ block: gate });
+  const player = __newPlayer({ x: 1.5, y: 64, z: 0.5 });
+  const heard = () => overworld.sounds.map((s) => s.id).join();
+  overworld.sounds = [];
+  for (let i = 0; i < 3; i++) work.tendGates();
+  equal(heard(), "open.fence_gate", "opens");
+  overworld.sounds = [];
+  player.location = { x: 9, y: 64, z: 0 };
+  for (let i = 0; i < 3; i++) work.tendGates();
+  equal(heard(), "close.fence_gate", "shuts");
+});
+
+test("1.2.1: no half of a pen gate is left over, blown up or broken; the gate drops once, in creative never", () => {
+  const AIR = "minecraft:air";
+  const lower = () => overworld.getBlock({ x: 0, y: 64, z: 0 });
+  const upper = () => overworld.getBlock({ x: 0, y: 65, z: 0 });
+  const build = () => {
+    clearWorld();
+    const gate = __place(overworld, { x: 0, y: 64, z: 0 }, "kaleidoscope_ranching:pen_gate", { "kaleidoscope_ranching:open": false });
+    PEN_GATE.onPlace({ block: gate });
+  };
+  const gone = (drops, why) => {
+    __advance(2);
+    equal(`${lower().typeId},${upper().typeId}`, `${AIR},${AIR}`, `${why}: nothing left`);
+    equal(dropsOf("kaleidoscope_ranching:pen_gate").length, drops, `${why}: gates dropped here`);
+  };
+  build();
+  PEN_GATE.onBreak({ block: lower() });
+  PEN_GATE_TOP.onBreak({ block: upper() });
+  __advance(2);
+  equal(upper().typeId, "kaleidoscope_ranching:pen_gate_top", "a state step is no break");
+  lower().setType(AIR);
+  PEN_GATE.onBreak({ block: lower() });
+  PEN_GATE_TOP.onBreak({ block: upper() }); // the game reports the upper half removed as well
+  gone(0, "lower half blown up (it drops itself)");
+  build();
+  upper().setType(AIR);
+  PEN_GATE_TOP.onBreak({ block: upper() });
+  gone(1, "upper half blown up");
+  for (const [mode, drops] of [["Survival", 1], ["Creative", 0]]) {
+    for (const order of [["onPlayerBreak", "onBreak"], ["onBreak", "onPlayerBreak"]]) {
+      build();
+      const player = __newPlayer(at(9));
+      player.gameMode = mc.GameMode[mode];
+      upper().setType(AIR);
+      for (const event of order) PEN_GATE_TOP[event]({ block: upper(), player });
+      gone(drops, `${mode}, ${order[0]} first`);
+    }
+  }
 });
 
 test("M10: the pen gate's upper half faces as the gate does, and opening does not put it back", () => {
@@ -4591,6 +4807,50 @@ test("M11: two days without water can make an animal sick: no milk, no breeding,
   assert(!disease.isSick(cow), "medicine cures it");
   assert(overworld.sounds.some((s) => s.id === "mob.cow.say") && overworld.particles.some((p) => p.id === "minecraft:villager_happy"), "and she lets it be known");
   equal(player.inventory.count("kaleidoscope_ranching:vet_medicine"), 0, "one used");
+});
+
+test("1.2.1: a sick animal near a player shows it: a low call and dark puffs, a few animals at a time", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  __newPlayer(at(0));
+  const calls = () => overworld.sounds.filter((s) => s.id === "mob.cow.say");
+  const puffs = () => overworld.particles.filter((p) => p.id === "minecraft:basic_smoke_particle");
+  const fresh = () => {
+    __advance(750 - (system.currentTick % 600)); // past the ranch clock's own pass and what it started
+    overworld.sounds = [];
+    overworld.particles = [];
+  };
+  const pass = () => {
+    fresh();
+    disease.checkHealthNearPlayers();
+    __advance(160);
+  };
+  const cow = ranch("cow", 3, "female");
+  pass();
+  equal(calls().length + puffs().length, 0, "a healthy cow shows nothing");
+  cow.setDynamicProperty(disease.SICK, true);
+  pass();
+  equal(calls().length, 1, "one call");
+  assert(calls()[0].pitch < 0.7, "low");
+  equal(puffs().length, 3, "three puffs");
+  world.setDynamicProperty("kr:cfg:block_fx", false);
+  pass();
+  equal(`${calls().length},${puffs().length}`, "1,0", "particles off in the settings: only the call");
+  world.setDynamicProperty("kr:cfg:block_fx", undefined);
+  cow.location = at(20);
+  pass();
+  equal(calls().length + puffs().length, 0, "too far off to notice");
+  for (let i = 0; i < 30; i++) ranch("cow", 1 + i / 3, "female").setDynamicProperty(disease.SICK, true);
+  fresh();
+  disease.checkHealthNearPlayers();
+  let loudest = 0;
+  for (let tick = 0, heard = 0; tick < 160; tick++) {
+    __advance(1);
+    loudest = Math.max(loudest, calls().length - heard);
+    heard = calls().length;
+  }
+  equal(calls().length, disease.SIGNS, "a sick herd: only the nearest few call");
+  assert(loudest < disease.SIGNS, "and not all at once");
 });
 
 test("M11: soap keeps the dirt away for the day and counts as grooming; switching illness off cures", () => {
@@ -5629,6 +5889,25 @@ test("scratching post: animals in reach are groomed once a day, with fur and a r
   equal(FAC.tickScratchingPost(post), 2, "the next day both in reach rub again");
 });
 
+test("1.2.1: the scratching post's loose fur falls around the post, not inside it, and only when it can be seen", () => {
+  const rub = (away, setting) => {
+    clearWorld();
+    world.setDynamicProperty("kr:cfg:block_fx", setting);
+    __newPlayer(at(0, away));
+    const post = place("scratching_post", at(0));
+    ranch("cow", 2, "female");
+    overworld.particles = [];
+    equal(FAC.tickScratchingPost(post), 1, "one rub");
+    return overworld.particles;
+  };
+  const fur = rub(-8);
+  equal(fur.length, 6, "six tufts");
+  for (const { location: { x, z } } of fur) assert(Math.hypot(x - 0.5, z - 0.5) > 3 / 16, "clear of the brushes (3 px)");
+  equal(rub(-30).length, 0, "nobody near");
+  equal(rub(-8, false).length, 0, "particles off in the settings");
+  world.setDynamicProperty("kr:cfg:block_fx", undefined);
+});
+
 test("scratching post: a fed and watered animal not yet groomed walks to the post until groomed", () => {
   const cow = JSON.parse(readJson("packs/BP/entities/cow.json", "utf8"))["minecraft:entity"];
   const itchy = cow.component_groups[`${NS}:itchy`]?.["minecraft:behavior.move_to_block"];
@@ -6226,6 +6505,20 @@ test("1.2.1: a fuelled boiler with water lights at once, smokes from its chimney
   equal(smoke(), 0, "a cold boiler does not smoke");
 });
 
+test("1.2.1: a boiler without water fizzles when fuelled; the fuel still goes in", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const boiler = power("steam_boiler", P(0, 64, 0), { turn: 0, lit: false, gauge: 0 });
+  hold(player, "minecraft:coal", 2);
+  overworld.sounds = [];
+  equal(POWER.fuelBoiler(boiler, player), 1, "in it goes");
+  equal(overworld.sounds.map((s) => s.id).join(), "random.fizz", "a fizz, not a fire catching");
+  equal(overworld.particles.at(-1).id, "minecraft:basic_smoke_particle", "a wisp of smoke, no flame");
+  __place(overworld, P(1, 64, 0), "minecraft:water");
+  equal(POWER.fuelBoiler(boiler, player), 1, "with water");
+  equal(overworld.sounds.at(-1).id, "fire.ignite", "it catches");
+});
+
 test("1.2.1: a broken boiler gives back what has not burnt, never more fuel than went in", () => {
   // What a charcoal, a coal and a coal block (nine coal) are worth, in coal; the rest only come back as themselves.
   const coal = { "minecraft:coal": 1, "minecraft:charcoal": 1, "minecraft:coal_block": 9 };
@@ -6564,6 +6857,24 @@ test("M17 dairy: the aging cellar ages eight batches with power, keeps vintage w
   world.setDynamicProperty("kr:cfg:maintenance", true);
 });
 
+test("1.2.1: an aging cellar with cheese in it smokes while a campfire beside it is lit", () => {
+  const { machine, above } = plant("aging_cellar", { wheels: 0 });
+  __newPlayer(at(0));
+  const smoke = () => {
+    overworld.particles = [];
+    fx.runBlockFx();
+    return overworld.particles.filter((p) => p.id === "minecraft:campfire_smoke_particle").length;
+  };
+  __place(overworld, P(1, 64, 1), "minecraft:campfire", { extinguished: false });
+  MACH.tickCellar(machine);
+  equal(smoke(), 0, "empty: nothing to smoke");
+  above.addItem(new ItemStack(`${NS}:fresh_cheese`, 8));
+  MACH.tickCellar(machine);
+  equal(smoke(), 1, "smoking");
+  __place(overworld, P(1, 64, 1), "minecraft:campfire", { extinguished: true });
+  equal(smoke(), 0, "the fire out: none");
+});
+
 // --- 1.2 M18 肉品與蛋品廠 (systems/meatPlant.js) ---------------------------------------
 
 const MEAT = await import("../../packs/BP/scripts/systems/meatPlant.js");
@@ -6858,7 +7169,41 @@ test("1.2.1: the digester's working puff is one the game shows outside water", (
   const digester = place("biogas_digester", P(0, 64, 0), { gas: 0 });
   blockStore.setBlockData(digester, { raw: 8, gas: 0, sludge: 0, fertilizer: 0 });
   BIO.tickDigester(digester);
-  equal(overworld.particles.map((p) => p.id).join(), "minecraft:white_smoke_particle", "vapour over the tank");
+  fx.runBlockFx();
+  equal(overworld.particles.length, 0, "nobody near: none sent");
+  __newPlayer(at(3));
+  for (let n = 0; n < 5; n++) fx.runBlockFx();
+  equal([...new Set(overworld.particles.map((p) => p.id))].join(), "minecraft:white_smoke_particle", "vapour over the tank");
+  equal(overworld.particles.length, 5, "steadily, not one puff a pass");
+  overworld.particles = [];
+  hopperAt(P(0, 65, 0));
+  fx.runBlockFx();
+  assert(overworld.particles[0].location.y >= 66, "fed from a container on top: over it, not inside");
+  world.setDynamicProperty("kr:cfg:block_fx", false);
+  equal(fx.runBlockFx(), 0, "off in the settings");
+  world.setDynamicProperty("kr:cfg:block_fx", undefined);
+  blockStore.setBlockData(digester, { raw: 0, gas: 8, sludge: 0, fertilizer: 0 });
+  __advance(601);
+  overworld.particles = [];
+  fx.runBlockFx();
+  equal(overworld.particles.length, 0, "and it ends with the work");
+});
+
+test("1.2.1: the biogas engine smokes while it burns gas", () => {
+  freshPower();
+  __newPlayer(at(0));
+  const digester = place("biogas_digester", P(0, 64, 0), { gas: 0 });
+  const engine = power("biogas_engine", P(1, 64, 0), { turn: 0, lit: false });
+  const smoke = () => {
+    overworld.particles = [];
+    for (let n = 0; n < 5; n++) fx.runBlockFx();
+    return overworld.particles.filter((p) => p.id === "minecraft:basic_smoke_particle").length;
+  };
+  blockStore.setBlockData(digester, { raw: 0, gas: 1, sludge: 0, fertilizer: 0 });
+  POWER.tickSource(engine);
+  equal(smoke(), 5, "burning");
+  POWER.tickSource(engine);
+  equal(smoke(), 0, "no gas left: none");
 });
 
 test("M19 circle: the sprinkler waters once a day: bare dirt to grass, alfalfa a stage", () => {
@@ -6876,6 +7221,29 @@ test("M19 circle: the sprinkler waters once a day: bare dirt to grass, alfalfa a
   __skipTime(DAY);
   __place(overworld, P(2, 63, 3), "minecraft:dirt");
   equal(BIO.tickSprinkler(machine), undefined, "no water: nothing");
+});
+
+test("1.2.1: the sprinkler is seen watering: three seconds of drops over the field, for a player near it", () => {
+  const drops = () => overworld.particles.filter((p) => p.id === "minecraft:water_splash_particle_manual");
+  __advance(61); // the test before's drops
+  const run = (away, midway = () => {}) => {
+    const { machine } = plant("sprinkler");
+    __newPlayer(at(away));
+    __place(overworld, P(1, 64, 1), "minecraft:water");
+    overworld.particles = [];
+    BIO.tickSprinkler(machine);
+    __advance(30);
+    midway(machine);
+    const half = drops().length;
+    __advance(60);
+    return [half, drops().length];
+  };
+  const [half, all] = run(5);
+  assert(half > 0 && half < all && all <= 60, `spread over time, and few: ${half}, ${all}`);
+  assert(drops().every(({ location: { x, y, z } }) => y > 64.5 && y < 65 && Math.hypot(x - 0.5, z - 1.5) <= 3), "round the sprinkler, over the crop");
+  equal(run(40)[1], 0, "nobody near: none");
+  const [before, after] = run(5, (machine) => machine.setType("minecraft:air"));
+  equal(after, before, "broken: it stops");
 });
 
 // --- 1.2 M20 紡織廠 (systems/textileMill.js) ------------------------------------------------
@@ -6958,6 +7326,22 @@ test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and
   BRUSH.onUseOn({ source: player, block: overworld.getBlock(P(0, 64, 0)) });
   refused(player, "the water wheel is no machine");
   noText(player, "upkeep");
+});
+
+test("1.2.1: a dusty machine's smoke needs a player near and follows the particle setting", () => {
+  const { machine } = plant("pasteurizer");
+  for (let n = 0; n < MAINTENANCE.dustPasses; n++) MAINT.noteWork(machine);
+  const puffs = () => {
+    overworld.particles = [];
+    MAINT.noteWork(machine);
+    return overworld.particles.length;
+  };
+  equal(puffs(), 0, "nobody near");
+  __newPlayer(at(3));
+  equal(puffs(), 1, "seen");
+  world.setDynamicProperty("kr:cfg:block_fx", false);
+  equal(puffs(), 0, "off in the settings");
+  world.setDynamicProperty("kr:cfg:block_fx", undefined);
 });
 
 test("audit: an idle scraper or sprinkler turns without wearing", () => {

@@ -891,11 +891,16 @@ for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith
   }
 }
 
-// ## core/feedback.js's AMBIENT table matches the animals' ambient sounds in packs/RP/sounds.json.
+// ## core/feedback.js's AMBIENT and VOICE tables match the animals' ambient sounds and pitches in packs/RP/sounds.json.
 {
   const feedback = readFileSync(join(bp, "scripts", "core", "feedback.js"), "utf8");
   const entities = JSON.parse(readFileSync(join(rp, "sounds.json"), "utf8")).entity_sounds?.entities ?? {};
-  for (const [id, { events }] of Object.entries(entities)) {
+  const table = feedback.split("export const VOICE = {")[1]?.split("};")[0] ?? "";
+  const voices = Object.fromEntries([...table.matchAll(/"([^"]+)": ([\d.]+)/g)].map(([, id, pitch]) => [id, Number(pitch)]));
+  for (const [id, { events, pitch = 1 }] of Object.entries(entities)) {
+    const [low, high = low] = [pitch].flat();
+    const middle = Math.round((low + high) * 500) / 1000;
+    if ((voices[id] ?? 1) !== middle) fail(`core/feedback.js VOICE: ${id} should be ${middle} (packs/RP/sounds.json)`);
     const sound = events?.ambient;
     if (sound && !feedback.includes(`"${id}": "${sound}"`)) fail(`core/feedback.js AMBIENT: ${id} should be "${sound}" (packs/RP/sounds.json)`);
   }

@@ -11,6 +11,7 @@
 //           per portion (the saturation effect gives twice that as saturation)
 // gives:    handed back with the last portion (the dish's bowl)
 // drink:    drunk rather than eaten (the item's drink animation): the drinking sound
+// cold:     served cold: no steam when it is put down (systems/placedFood.js)
 // shape:    which boxes the block uses (tools/gen_blocks.mjs PLACED_SHAPES): wheel, pizza, pot, lugged,
 //           wok, fondue, claypot, dish, cake, cazuela, paella, and the drinks' goblet, beaker, crock, mug, bottle, tumbler, saucer_bowl;
 //           every dish and drink has its own model
@@ -24,8 +25,8 @@ export const PORTIONS = 4;
 const shared = (item, shape) => ({ item, block: `placed_${item}`, shape, portions: PORTIONS, eat: 3, gives: "minecraft:bowl" });
 
 /** A drink in its cup: one serving of `eat` hunger, drunk (or with drink: false, eaten) in one go. */
-const drink = (item, shape, eat, { gives, drink = true } = {}) =>
-  ({ item, block: `placed_${item}`, shape, portions: 1, eat, drink, ...(gives ? { gives } : {}) });
+const drink = (item, shape, eat, { gives, drink = true, cold } = {}) =>
+  ({ item, block: `placed_${item}`, shape, portions: 1, eat, drink, ...(gives ? { gives } : {}), ...(cold ? { cold } : {}) });
 
 export const PLACED_FOODS = [
   { item: "aged_cheese_wheel", block: "cheese_wheel", shape: "wheel", portions: PORTIONS, cut: "cheese_slice" },
@@ -50,16 +51,16 @@ export const PLACED_FOODS = [
   // 1.2 料理擴充: two more stews, and a cheesecake cut into four
   shared("chorizo_potato_stew", "cazuela"),
   shared("paella", "paella"),
-  { item: "cheesecake", block: "placed_cheesecake", shape: "cake", portions: PORTIONS, eat: 3 },
+  { item: "cheesecake", block: "placed_cheesecake", shape: "cake", portions: PORTIONS, eat: 3, cold: true },
   // Drinks put down in their cup, glass or bottle: one serving, drunk in one go for the item's own
   // hunger, and the item's container comes back (tools/test/run.mjs checks both against the item).
-  drink("milk_wine", "goblet", 3, { gives: "kaleidoscope_ranching:horn_cup" }),
-  drink("yak_milk_wine", "beaker", 4, { gives: "kaleidoscope_ranching:horn_cup" }),
+  drink("milk_wine", "goblet", 3, { gives: "kaleidoscope_ranching:horn_cup", cold: true }),
+  drink("yak_milk_wine", "beaker", 4, { gives: "kaleidoscope_ranching:horn_cup", cold: true }),
   drink("cream_cocoa", "mug", 4, { gives: "minecraft:glass_bottle" }),
-  drink("yogurt_berry_drink", "bottle", 4, { gives: "minecraft:glass_bottle" }),
+  drink("yogurt_berry_drink", "bottle", 4, { gives: "minecraft:glass_bottle", cold: true }),
   drink("milk_tea", "tumbler", 4, { gives: "minecraft:glass_bottle" }),
   drink("milk_skin_tea", "saucer_bowl", 6, { gives: "minecraft:glass_bottle" }),
   drink("hot_cocoa", "cocoa_mug", 5, { gives: "minecraft:glass_bottle" }),
   // Yogurt is eaten with a spoon from its crock, as from the hand.
-  drink("yogurt", "crock", 4, { drink: false }),
+  drink("yogurt", "crock", 4, { drink: false, cold: true }),
 ];
