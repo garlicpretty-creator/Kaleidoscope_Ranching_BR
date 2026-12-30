@@ -15,7 +15,8 @@
 // ## kept until the next change. Sources and transmission are clock blocks (core/blockClock.js):
 // ## each pass a source works out its output and each turning part looks up its network's supply.
 // ## Between passes the turning parts step their `turn` state on one interval, and only within
-// ## TURN_RANGE of a player.
+// ## TURN_RANGE of a player and no more than TURN_BELOW under one. A second interval looks at the
+// ## clutches' redstone signals. What each machine asks for is counted once a pass.
 //
 // Machines (M17 onwards) join with registerMachine(typeId, { demand, working }): they connect on
 // every face, and machineSpeed(block) is the share of full speed their network gives them.
@@ -25,20 +26,23 @@
 
 import { system, world } from "@minecraft/server";
 import { blockFxEnabled } from "../core/blockFrames.js";
-import { clockBlockEvents, defineClockBlock, startBlockClock, alsoOnBreak } from "../core/blockClock.js";
+import { clockBlockEvents, clockPass, defineClockBlock, startBlockClock, alsoOnBreak } from "../core/blockClock.js";
+import { CLOCK_INTERVAL } from "../core/clock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { containerOf, takeFrom } from "../core/containers.js";
 import { cue, refuse } from "../core/feedback.js";
+import { burnStock, stockFuel, unburntFuel } from "../core/fuel.js";
 import { isBaby, speciesOf } from "../core/animal.js";
 import { rid, shortId } from "../core/ids.js";
 import { consumeMainHand, dropItems, isCreative, mainHand } from "../core/inventory.js";
 import { needsMetToday } from "../care/state.js";
 import { emitRanchEvent } from "../core/events.js";
+import { addFx } from "./blockFx.js";
 import { clearWear, maintenanceFactor, noteWork, startMaintenance } from "./maintenance.js";
 import {
-  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION, TREADMILL_ANIMALS,
-  TREADMILL_DUSK, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE, WINDMILL_FROM, WINDMILL_MAX,
-  WINDMILL_STEP,
+  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, CLUTCH_TICKS, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION,
+  TREADMILL_ANIMALS, TREADMILL_DUSK, TURN_BELOW, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE,
+  WINDMILL_FROM, WINDMILL_MAX, WINDMILL_STEP,
 } from "../data/power.js";
 import { ensureKnot, findKnot, free, leash, ledBy } from "./hitchingPost.js";
 
@@ -48,6 +52,8 @@ const VERTICAL = rid("vertical");
 const LIT = rid("lit");
 const GAUGE = rid("gauge");
 const CARDINAL = "minecraft:cardinal_direction";
+const CLUTCH = rid("clutch");
+const PASS_SECONDS = CLOCK_INTERVAL / 20;
 
 const MACHINES = new Map(); // typeId → { demand, working(block) }
 // 1.2 M21: blocks of other add-ons that give power (api/ranchingApi.js register_power_source).
@@ -145,15 +151,15 @@ export function networkOf(block) {
     const here = queue.shift();
     const key = blockKeyOf(here);
     net.keys.push(key);
-    if (net.keys.length > NETWORK_LIMIT) {
-      net.overloaded = true;
-      break;
-    }
     const kind = kindOf(here.typeId);
     if (kind === "source") net.sources.push(key);
     else if (kind === "machine") net.machines.push(key);
     else net.turning.push(key);
     if (kind === "source") net.turning.push(key);
+    if (net.keys.length > NETWORK_LIMIT) {
+      net.overloaded = true;
+      break;
+    }
     const next = [];
     for (const face of FACES) {
       if (!joins(here, face)) continue;
@@ -178,8 +184,8 @@ export function networkOf(block) {
       queue.push(other);
     }
   }
-  if (!net.overloaded) for (const key of net.keys) networks.set(key, net);
-  else networks.set(start, net);
+  // ## Too long from here is too long from any block of it: the ones walked need no walk of their own.
+  for (const key of net.keys) networks.set(key, net);
   return net;
 }
 
@@ -199,13 +205,30 @@ export function powerOf(net) {
       if (foreign) supply += foreignOutput(block, foreign);
     }
   }
+  // ## Every part of a line asks this on every pass, and `working` reads saved data: one answer per
+  // ## machine is kept for the pass (machineTurning drops it when the machine has had its turn).
+  const pass = clockPass();
+  if (net.pass !== pass) {
+    net.pass = pass;
+    net.asked = new Map();
+  }
   let demand = 0;
   for (const key of net.machines) {
-    const block = blockAt(key);
-    const machine = block && MACHINES.get(block.typeId);
-    if (machine?.working(block)) demand += machine.demand;
+    let asks = net.asked.get(key);
+    if (asks === undefined) {
+      asks = demandAt(key);
+      if (pass) net.asked.set(key, asks);
+    }
+    demand += asks;
   }
   return { supply, demand };
+}
+
+/** What the machine at `key` asks for now. */
+function demandAt(key) {
+  const block = blockAt(key);
+  const machine = block && MACHINES.get(block.typeId);
+  return machine?.working(block) ? machine.demand : 0;
 }
 
 /** The share of full speed (0..1) a machine's network gives it, less when it wants oil or is dusty. */
@@ -236,13 +259,15 @@ export function turnSpeed(net) {
 
 // --- sources -----------------------------------------------------------------------
 
-const WATER = ["minecraft:flowing_water"];
-const STILL_WATER = ["minecraft:water", "minecraft:flowing_water"];
+// ## A stream that has settled is `water` too, with its depth in liquid_depth; a still source has 0.
+const flows = (block) => block?.typeId === "minecraft:flowing_water" ||
+  (block?.typeId === "minecraft:water" && (stateOf(block, "liquid_depth") ?? 0) > 0);
+const ANY_WATER = ["minecraft:water", "minecraft:flowing_water"];
 
 /** Output of a water wheel now. */
 export function waterWheelOutput(block) {
   for (let n = 1; n <= WATER_REACH; n++) {
-    if (WATER.includes(block.below(n)?.typeId)) return SOURCES.water_wheel.output;
+    if (flows(block.below(n))) return SOURCES.water_wheel.output;
   }
   return 0;
 }
@@ -262,7 +287,7 @@ export function hasWater(block) {
   for (const [dx, dy, dz] of FACES) {
     const other = block.offset({ x: dx, y: dy, z: dz });
     if (!other) continue;
-    if (STILL_WATER.includes(other.typeId)) return true;
+    if (ANY_WATER.includes(other.typeId)) return true;
     if (other.typeId === "minecraft:cauldron" && (stateOf(other, "fill_level") ?? 0) > 0 && stateOf(other, "cauldron_liquid") !== "lava") return true;
     if (other.typeId === rid("water_trough") && (stateOf(other, rid("water")) ?? 0) > 0) return true;
   }
@@ -270,8 +295,10 @@ export function hasWater(block) {
 }
 
 const burnOf = (block) => getBlockData(block, {})?.burn ?? 0;
-function setBurn(block, burn) {
-  setBlockData(block, { ...getBlockData(block, {}), burn });
+const stockOf = (block) => getBlockData(block, {})?.stock ?? [];
+/** `burn` passes of fire left, `stock` the fuel they come from (core/fuel.js). */
+function setBurn(block, burn, stock) {
+  setBlockData(block, { ...getBlockData(block, {}), burn, stock });
 }
 
 /** Adds fuel to the boiler: the held item (sneak: the stack). Returns how many items went in. */
@@ -288,25 +315,35 @@ export function fuelBoiler(block, player) {
     refuse(player);
     return 0;
   }
-  setBurn(block, burnOf(block) + count * passes);
+  setBurn(block, burnOf(block) + count * passes, stockFuel(stockOf(block), stack.typeId, count, passes));
   if (!isCreative(player)) consumeMainHand(player, count);
-  cue(block, "fire.ignite", { particle: "minecraft:basic_flame_particle", y: 0.3 });
+  cue(block, "fire.ignite", { particle: "minecraft:basic_flame_particle", y: 1 });
+  // ## It lights at once; the fuel starts burning on the next clock pass, as always.
+  if (hasWater(block) && !(output.get(blockKeyOf(block)) > 0)) {
+    output.set(blockKeyOf(block), SOURCES.steam_boiler.output);
+    showBoiler(block, SOURCES.steam_boiler.output);
+    refreshAround(block.dimension, block.location);
+  }
   return count;
 }
 
 /** One pass of the boiler: refuel from the container above if out, burn, set fire and gauge. */
 export function boilerOutput(block) {
   let burn = burnOf(block);
+  let stock = stockOf(block);
   if (burn <= 0) {
     const above = containerOf(block.above());
     if (above) {
       const [fuel] = takeFrom(above, Object.keys(BOILER_FUEL), 1);
-      if (fuel) burn = BOILER_FUEL[fuel];
+      if (fuel) {
+        burn = BOILER_FUEL[fuel];
+        stock = stockFuel([], fuel, 1, burn);
+      }
     }
   }
   const running = burn > 0 && hasWater(block);
   if (running) burn--;
-  setBurn(block, burn);
+  setBurn(block, burn, burnStock(stock, burn));
   return running ? SOURCES.steam_boiler.output : 0;
 }
 
@@ -333,12 +370,13 @@ export function tieToTreadmill(block, player) {
     if (!animal) return refuse(player, led[0]);
     leash(animal).leashTo(ensureKnot(block));
     block.dimension.playSound("leashknot.place", block.location);
-    invalidate();
+    startNow(block);
     return;
   }
   if (!tied) return refuse(player);
   leash(tied).leashTo(player);
   cue(block, "leashknot.break");
+  startNow(block);
 }
 
 const OUTPUT = {
@@ -358,15 +396,24 @@ export function tickSource(block) {
   const id = shortId(block.typeId);
   const given = OUTPUT[id]?.(block) ?? 0;
   output.set(blockKeyOf(block), given);
-  if (id === "steam_boiler") {
-    const net = networkOf(block);
-    const { supply, demand } = powerOf(net);
-    const gauge = given <= 0 ? 0 : Math.max(1, Math.min(GAUGE_STEPS, Math.ceil((demand / Math.max(supply, 1)) * GAUGE_STEPS)));
-    setStates(block, { [LIT]: given > 0, [GAUGE]: gauge });
-    if (given > 0) cue(block, undefined, { particle: "minecraft:campfire_smoke_particle", y: 1.1 });
-  }
+  if (id === "steam_boiler") showBoiler(block, given);
   noteTurning(block);
   return given;
+}
+
+/** The boiler's fire, gauge and smoke for an output of `given`. */
+function showBoiler(block, given) {
+  const { supply, demand } = powerOf(networkOf(block));
+  const gauge = given <= 0 ? 0 : Math.max(1, Math.min(GAUGE_STEPS, Math.ceil((demand / Math.max(supply, 1)) * GAUGE_STEPS)));
+  setStates(block, { [LIT]: given > 0, [GAUGE]: gauge });
+  if (given > 0) addFx(block, "chimney", { seconds: PASS_SECONDS, keep: (boiler) => stateOf(boiler, LIT) === true });
+}
+
+/** Works a source out between passes, so what the player just did shows at once. Not for the boiler or the
+ *  biogas engine: a pass burns their fuel. */
+function startNow(block) {
+  tickSource(block);
+  refreshAround(block.dimension, block.location);
 }
 
 /** One clock pass of a transmission block: whether (and how fast) it turns. */
@@ -386,8 +433,13 @@ function setStates(block, states) {
 
 // --- turning parts -----------------------------------------------------------------
 
-const turning = new Map(); // key → speed (1 or 2) of the blocks that turn
+const turning = new Map(); // key → speed (1 or 2) of the blocks that turn; 0: a machine held until its power is back
+const workedLast = new Set(); // keys of the machines that did real work on their last pass
 let step = 0;
+
+/** `working` for helpers that never know beforehand (a scraper, a conveyor): they ask for power while there is
+ *  work, going by their last pass. ## An idle one still starts: its speed depends on the supply alone. */
+export const workedLastPass = (block) => workedLast.has(blockKeyOf(block));
 
 function noteTurning(block) {
   const key = blockKeyOf(block);
@@ -400,8 +452,12 @@ function noteTurning(block) {
 // ## `worked`: whether this pass did real work, which is what wears the machine (default: `working`).
 // ## A belt or sprinkler may turn while it has nothing to do; that costs no oil.
 export function machineTurning(block, working, worked = working) {
-  if (working && worked) noteWork(block);
   const key = blockKeyOf(block);
+  if (working && worked) {
+    noteWork(block);
+    workedLast.add(key);
+  } else workedLast.delete(key);
+  networks.get(key)?.asked?.delete(key); // it may have started or finished something: ask it again
   const speed = working ? turnSpeed(networkOf(block)) : 0;
   if (speed > 0) turning.set(key, speed);
   else turning.delete(key);
@@ -422,11 +478,18 @@ export function refreshAround(dimension, location) {
     if (done.has(net)) continue;
     done.add(net);
     const speed = turnSpeed(net);
-    for (const key of net.overloaded ? [blockKeyOf(block)] : net.turning) {
+    for (const key of net.turning) {
       if (speed > 0) turning.set(key, speed);
       else turning.delete(key);
     }
+    // ## A machine turns or not by its own pass; here it only stops with the line and goes on with it.
+    for (const key of net.machines) if (turning.has(key)) turning.set(key, speed);
   }
+}
+
+/** The low note of a full clock, and a puff, when `block` has made its network too long to turn. */
+function warnTooLong(block) {
+  if (networkOf(block)?.overloaded) cue(block, "note.bass", { pitch: 0.7, volume: 0.6, particle: "minecraft:basic_smoke_particle" });
 }
 
 /** Moves every turning part near a player one frame on (fast ones every step, slow every other). */
@@ -435,14 +498,15 @@ export function stepTurning() {
   if (!turning.size || !blockFxEnabled()) return;
   const players = world.getAllPlayers();
   for (const [key, speed] of turning) {
-    if (speed === 1 && step % 2) continue;
+    if (!speed || (speed === 1 && step % 2)) continue;
     const block = blockAt(key);
     if (!block || !isPowerBlock(block)) {
       turning.delete(key);
       continue;
     }
     const near = players.some((p) => p.dimension.id === block.dimension.id &&
-      Math.abs(p.location.x - block.location.x) <= TURN_RANGE && Math.abs(p.location.z - block.location.z) <= TURN_RANGE);
+      Math.abs(p.location.x - block.location.x) <= TURN_RANGE && Math.abs(p.location.z - block.location.z) <= TURN_RANGE &&
+      p.location.y - block.location.y <= TURN_BELOW);
     if (!near) continue;
     const frame = stateOf(block, TURN);
     if (frame === undefined) continue;
@@ -471,6 +535,8 @@ export function fitBelt(block, player) {
   const far = Math.max(Math.abs(ax - x), Math.abs(ay - y), Math.abs(az - z));
   if (other?.typeId !== block.typeId || from.split("|")[0] !== block.dimension.id || far > BELT_REACH || linkOf(other) || linkOf(block)) {
     refuse(player);
+    // ## The first pulley may be long gone or far away: this one is the new start, not the end of nothing.
+    if (!linkOf(block)) player.setDynamicProperty(PENDING_BELT, here);
     return false;
   }
   setBlockData(other, { ...getBlockData(other, {}), belt: here });
@@ -478,6 +544,8 @@ export function fitBelt(block, player) {
   if (!isCreative(player)) consumeMainHand(player, 1);
   cue(block, "armor.equip_leather");
   invalidate();
+  refreshAround(block.dimension, block.location);
+  warnTooLong(block);
   return true;
 }
 
@@ -490,6 +558,7 @@ function unlinkBelt(dimension, location, typeId) {
     const rest = { ...getBlockData(other, {}) };
     delete rest.belt;
     setBlockData(other, rest);
+    system.run(() => refreshAround(other.dimension, other.location)); // the far line stops too
   }
   const { x, y, z } = location;
   dropItems(dimension, DRIVE_BELT, 1, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
@@ -499,6 +568,9 @@ function unlinkBelt(dimension, location, typeId) {
 
 const brokenType = (event) => event.brokenBlockPermutation?.type?.id ?? event.block.typeId;
 const dimensionOf = (event) => event.dimension ?? event.block.dimension;
+
+/** Sources whose output is only looked up, so it can be worked out as soon as they stand. */
+const READY_SOURCES = [rid("water_wheel"), rid("windmill")];
 
 /** Events every power block shares: track it, and forget the networks when one comes or goes. */
 export function powerBlockEvents(extra = {}) {
@@ -511,7 +583,12 @@ export function powerBlockEvents(extra = {}) {
       networkChanged(event.block.dimension, event.block.location);
       extra.onPlace?.(event);
       const { block } = event;
-      system.run(() => refreshAround(block.dimension, block.location));
+      system.run(() => {
+        if (READY_SOURCES.includes(block.typeId)) tickSource(block);
+        if (block.typeId === CLUTCH) tickClutch(block); // the watch only knows clutches seen once
+        refreshAround(block.dimension, block.location);
+        warnTooLong(block);
+      });
     },
     onPlayerBreak(event) {
       powerBlockGone(dimensionOf(event), { ...event.block.location });
@@ -531,6 +608,7 @@ function powerBlockGone(dimension, location) {
   const key = keyOf(dimension.id, location);
   output.delete(key);
   turning.delete(key);
+  workedLast.delete(key);
   clearWear(dimension, location);
   networkChanged(dimension, location);
   system.run(() => refreshAround(dimension, location));
@@ -574,11 +652,20 @@ export const beltPulleyComponent = breakAlso(powerBlockEvents({
 export const waterWheelComponent = powerBlockEvents();
 export const windmillComponent = powerBlockEvents();
 
-export const boilerComponent = powerBlockEvents({
+function spillFuel(dimension, location, typeId) {
+  const data = takeBlockData(dimension, location, null, typeId);
+  const { x, y, z } = location;
+  for (const { item, count } of unburntFuel(data?.stock, data?.burn)) dropItems(dimension, item, count, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+}
+
+export const boilerComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
     if (player) system.run(() => fuelBoiler(block, player));
   },
-});
+  onPlayerBreak(event) {
+    spillFuel(dimensionOf(event), event.block.location, brokenType(event));
+  },
+}), (event) => spillFuel(dimensionOf(event), event.block.location, brokenType(event)));
 
 export const treadmillComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
@@ -612,11 +699,27 @@ export function tickClutch(block) {
   noteTurning(block);
 }
 
+/** Between passes: a clutch whose signal changed cuts or joins its line at once, as a lever or button should. */
+export function watchClutches() {
+  for (const [key, was] of clutchSeen) {
+    const block = blockAt(key);
+    if (!block) continue; // unloaded
+    if (block.typeId !== CLUTCH) {
+      clutchSeen.delete(key);
+      continue;
+    }
+    if (clutchCut(block) === was) continue;
+    tickClutch(block);
+    refreshAround(block.dimension, block.location);
+  }
+}
+
 /** Forgets everything the power system keeps in memory (tests; a world loads with it empty). */
 export function resetPower() {
   invalidate();
   output.clear();
   turning.clear();
+  workedLast.clear();
   clutchSeen.clear();
 }
 
@@ -633,6 +736,7 @@ export function startPower() {
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);
+  system.runInterval(watchClutches, CLUTCH_TICKS);
   startMaintenance(isMachine);
   // 1.2 M21: other add-ons' power blocks have no Ranching component; watch them come and go.
   const foreignChanged = (typeId, dimension, location) => {
@@ -641,7 +745,11 @@ export function startPower() {
     networkChanged(dimension, location);
     system.run(() => refreshAround(dimension, location));
   };
-  world.afterEvents.playerPlaceBlock?.subscribe(({ block }) => foreignChanged(block.typeId, block.dimension, { ...block.location }));
+  world.afterEvents.playerPlaceBlock?.subscribe(({ block }) => {
+    if (!isForeignPowerBlock(block.typeId)) return;
+    foreignChanged(block.typeId, block.dimension, { ...block.location });
+    system.run(() => warnTooLong(block));
+  });
   world.afterEvents.playerBreakBlock?.subscribe(({ block, brokenBlockPermutation }) =>
     foreignChanged(brokenBlockPermutation?.type?.id, block.dimension, { ...block.location }));
 }

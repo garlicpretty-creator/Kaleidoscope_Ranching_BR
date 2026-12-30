@@ -2,11 +2,12 @@
 // working where a player can see them.
 //
 // - smoke  an aging rack smoking cheese over a lit campfire: smoke rises through it.
+// - chimney  a steam boiler or smokehouse with its fire lit: smoke from the chimney (1.2.1).
 // - steam  a pot, gratin or roast set down to share steams for five minutes.
 //
 // ## A 40-tick timer walks a short list of blocks a player recently started or
 // ## set down (at most LIMIT; the oldest drop off). A block leaves the list when
-// ## its time is up, it changed, or (smoke) its batch or fire is gone. Particles
+// ## its time is up, it changed, or (smoke, chimney) its batch or fire is gone. Particles
 // ## are sent only while a player is within RANGE blocks, and never when block
 // ## animations are turned off in the settings. Nothing scans the world.
 
@@ -17,6 +18,7 @@ const CHAFF_CUTTER = "kaleidoscope_ranching:chaff_cutter";
 
 export const FX = {
   smoke: { particle: "minecraft:campfire_smoke_particle", y: 1.1 },
+  chimney: { particle: "minecraft:campfire_smoke_particle", y: 1.5 },
   steam: { particle: "minecraft:white_smoke_particle", y: 0.6 },
 };
 /** Seconds a set-down dish steams. */

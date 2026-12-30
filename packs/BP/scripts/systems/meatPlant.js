@@ -25,6 +25,7 @@ import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js
 import { containerOf, putInto } from "../core/containers.js";
 import { emitRanchEvent } from "../core/events.js";
 import { cue, refuse } from "../core/feedback.js";
+import { burnStock, stockFuel, unburntFuel } from "../core/fuel.js";
 import { rid, shortId } from "../core/ids.js";
 import { consumeMainHand, dropItems, give, isCreative, mainHand } from "../core/inventory.js";
 import { ITEMS } from "../data/items.js";
@@ -35,10 +36,11 @@ import {
 import { DRYING, DRYING_TICKS, SMOKING } from "../data/processing.js";
 import { carcassData, carcassStack, cutsOf, isUncut, nextCut, rollCut } from "./butcherRack.js";
 import { butcherEntry } from "../core/content.js";
+import { addFx } from "./blockFx.js";
 import { HOOK_RACK, takeHook } from "./facilities.js";
 import { takeStoredEggs } from "./nest.js";
 import { machineEvent } from "./machines.js";
-import { machineSpeed, machineTurning, powerBlockEvents, registerMachine } from "./power.js";
+import { machineSpeed, machineTurning, powerBlockEvents, registerMachine, workedLastPass } from "./power.js";
 
 const BUSY = rid("busy");
 const LIT = rid("lit");
@@ -62,6 +64,12 @@ const side = (block, [x, z]) => {
     return undefined;
   }
 };
+/** Puts items into the first of the containers that has room, then the next; returns how many did not fit. */
+function putAmong(containers, typeId, count) {
+  let left = count;
+  for (const container of containers) if (left) left = putInto(container, typeId, left);
+  return left;
+}
 /** Puts { item, count } outputs into a container; returns what did not fit. */
 function putAll(container, outputs) {
   const left = [];
@@ -165,7 +173,7 @@ export function conveyorLine(block) {
   return [...seen.values()];
 }
 
-/** One clock pass of a belt: the nest box above it hands over its eggs, which go to the line's container. */
+/** One clock pass of a belt: the nest box above it hands over its eggs, which go to the line's containers. */
 export function tickConveyor(block) {
   const data = getBlockData(block, {}) ?? {};
   const carried = { ...(data.carried ?? {}) };
@@ -176,11 +184,11 @@ export function tickConveyor(block) {
     if (above?.typeId === NEST) {
       for (const [egg, count] of Object.entries(takeStoredEggs(above))) carried[egg] = (carried[egg] ?? 0) + count;
     }
-    const container = conveyorLine(block).map((belt) => containerOf(belt.below())).find(Boolean);
-    if (container) {
+    const containers = conveyorLine(block).map((belt) => containerOf(belt.below())).filter(Boolean);
+    if (containers.length) {
       const moved = {};
       for (const [egg, count] of Object.entries(carried)) {
-        const left = putInto(container, egg, count);
+        const left = putAmong(containers, egg, count);
         if (left) carried[egg] = left;
         else delete carried[egg];
         if (count - left > 0) moved[egg] = count - left;
@@ -191,7 +199,8 @@ export function tickConveyor(block) {
       }
     }
   }
-  const busy = Object.keys(carried).length > 0;
+  // ## Eggs show on the belt that waits with them, and on one that moved some this pass.
+  const busy = worked || Object.keys(carried).length > 0;
   setBlockData(block, { ...data, carried });
   setStates(block, { [BUSY]: busy });
   machineTurning(block, speed > 0, worked);
@@ -209,16 +218,16 @@ export function tickSorter(block) {
   const above = containerOf(block.above());
   let moved = 0;
   if (speed > 0 && above) {
-    const below = containerOf(block.below());
-    const beside = SIDES.map((offset) => containerOf(side(block, offset))).find(Boolean);
+    const below = [containerOf(block.below())].filter(Boolean);
+    const beside = SIDES.map((offset) => containerOf(side(block, offset))).filter(Boolean);
     const budget = Math.max(1, Math.round(EGG_SORTER.perPass * speed));
     for (let i = 0; i < above.size && moved < budget; i++) {
       const stack = above.getItem(i);
       if (!stack) continue;
-      const to = FERTILIZED.has(stack.typeId) ? below : PLAIN_EGGS.has(stack.typeId) ? beside : undefined;
-      if (!to) continue;
+      const to = FERTILIZED.has(stack.typeId) ? below : PLAIN_EGGS.has(stack.typeId) ? beside : [];
+      if (!to.length) continue;
       const n = Math.min(stack.amount, budget - moved);
-      const left = putInto(to, stack.typeId, n);
+      const left = putAmong(to, stack.typeId, n);
       const done = n - left;
       if (!done) continue;
       moved += done;
@@ -257,7 +266,9 @@ export function fuelOf(stack) {
 const smokehouseData = (block) => ({ pieces: [], fuel: 0, ...(getBlockData(block, {}) ?? {}) });
 
 function showSmokehouse(block, data) {
-  setStates(block, { [LIT]: data.fuel > 0 && data.pieces.some((p) => p.age < p.ticks), [PIECES]: Math.min(SMOKEHOUSE_SLOTS, data.pieces.length) });
+  const lit = data.fuel > 0 && data.pieces.some((p) => p.age < p.ticks);
+  setStates(block, { [LIT]: lit, [PIECES]: Math.min(SMOKEHOUSE_SLOTS, data.pieces.length) });
+  if (lit) addFx(block, "chimney", { seconds: PASS_TICKS / 20, keep: (house) => house.permutation.getState(LIT) === true });
 }
 
 /** One clock pass: pieces smoke while fuel burns, done ones go below, new ones and fuel come from above. */
@@ -277,6 +288,7 @@ export function tickSmokehouse(block) {
       } else if (fuel && data.fuel + fuel <= SMOKEHOUSE_CAPACITY) {
         take = Math.min(stack.amount, Math.floor((SMOKEHOUSE_CAPACITY - data.fuel) / fuel));
         data.fuel += take * fuel;
+        data.stock = stockFuel(data.stock, stack.typeId, take, fuel);
       }
       if (!take) continue;
       if (stack.amount > take) {
@@ -288,8 +300,8 @@ export function tickSmokehouse(block) {
   const smoking = data.pieces.some((p) => p.age < p.ticks);
   if (smoking && data.fuel > 0) {
     data.fuel--;
+    data.stock = burnStock(data.stock, data.fuel);
     for (const piece of data.pieces) piece.age += PASS_TICKS;
-    cue(block, undefined, { particle: "minecraft:campfire_smoke_particle", y: 0.9 });
   }
   const below = containerOf(block.below());
   if (below) {
@@ -322,6 +334,7 @@ export function useSmokehouse(block, player) {
     const n = Math.min(player.isSneaking ? stack.amount : 1, Math.floor((SMOKEHOUSE_CAPACITY - data.fuel) / each));
     if (n <= 0) return refuse(player);
     data.fuel += n * each;
+    data.stock = stockFuel(data.stock, stack.typeId, n, each);
     if (!isCreative(player)) consumeMainHand(player, n);
     cue(block, "fire.ignite", { particle: "minecraft:basic_flame_particle", y: 0.2 });
   } else return refuse(player);
@@ -332,6 +345,7 @@ export function useSmokehouse(block, player) {
 function spillSmokehouse(dimension, location, typeId) {
   const data = takeBlockData(dimension, location, null, typeId);
   dropAll(dimension, location, (data?.pieces ?? []).map((piece) => ({ item: piece.age >= piece.ticks ? piece.out : piece.item, count: 1 })));
+  dropAll(dimension, location, unburntFuel(data?.stock, data?.fuel));
 }
 
 // --- components --------------------------------------------------------------------
@@ -386,8 +400,8 @@ export function startMeatPlant() {
       return !!batch && batch.progress < batch.passes;
     },
   });
-  registerMachine(rid("egg_conveyor"), { demand: EGG_CONVEYOR.demand });
-  registerMachine(rid("egg_sorter"), { demand: EGG_SORTER.demand });
+  registerMachine(rid("egg_conveyor"), { demand: EGG_CONVEYOR.demand, working: workedLastPass });
+  registerMachine(rid("egg_sorter"), { demand: EGG_SORTER.demand, working: workedLastPass });
   system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     blockComponentRegistry.registerCustomComponent(rid("carcass_cutter"), cutterComponent);
     blockComponentRegistry.registerCustomComponent(rid("egg_conveyor"), conveyorComponent);

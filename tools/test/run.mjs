@@ -5783,6 +5783,29 @@ function freshPower() {
   POWER.resetPower();
   millWorking = true;
 }
+/** Places a power block as a player does: with its onPlace, and a tick for what follows it. */
+function build(id, location, states, facing) {
+  const block = power(id, location, states, facing);
+  COMPONENTS[`${NS}:${id}`].onPlace({ block, previousBlock: { type: { id: "minecraft:air" } } });
+  __advance(1);
+  return block;
+}
+/** Breaks a block as a player does: both break events, then air. */
+function breakIt(id, block) {
+  const event = { block, dimension: overworld, brokenBlockPermutation: block.permutation };
+  overworld.setBlockType(block.location, "minecraft:air");
+  COMPONENTS[`${NS}:${id}`].onPlayerBreak(event);
+  COMPONENTS[`${NS}:${id}`].onBreak(event);
+  __advance(1);
+}
+const dropped = (typeId) => overworld.items.reduce((sum, { item }) => sum + (item.typeId === typeId ? item.amount : 0), 0);
+/** Whether the block's moving part moves now (a player must be near). */
+function turns(block) {
+  const from = state(block, "turn");
+  POWER.stepTurning();
+  POWER.stepTurning();
+  return state(block, "turn") !== from;
+}
 /** A water wheel at (0, 64, 0) over flowing water, shafts along z to `length`, then `end`. */
 function wheelLine(length, end = TEST_MILL) {
   __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
@@ -5817,6 +5840,30 @@ test("M16 power: a water wheel over flowing water drives a machine down a shaft;
   equal(POWER.machineSpeed(machine), 0, "no power, the mill stands");
   __place(overworld, P(0, 62, 0), "minecraft:flowing_water");
   equal(POWER.tickSource(wheel), 4, "flowing water two blocks down still counts");
+});
+
+test("1.2.1: a stream that has settled (water with a depth) still turns the wheel", () => {
+  freshPower();
+  const { wheel } = wheelLine(1);
+  for (const depth of [3, 8]) {
+    __place(overworld, P(0, 63, 0), "minecraft:water", { liquid_depth: depth });
+    equal(POWER.tickSource(wheel), 4, `depth ${depth} runs`);
+  }
+  __place(overworld, P(0, 63, 0), "minecraft:water", { liquid_depth: 0 });
+  equal(POWER.tickSource(wheel), 0, "a still source does not");
+});
+
+test("1.2.1: a wheel or windmill built beside a shaft turns it at once", () => {
+  freshPower();
+  __newPlayer(at(0));
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const shaft = build("shaft", P(0, 64, 1), { turn: 0, vertical: false });
+  assert(!turns(shaft), "no source yet");
+  const wheel = build("water_wheel", P(0, 64, 0), { turn: 0 });
+  assert(turns(shaft) && turns(wheel), "the wheel turns the shaft without waiting for the clock");
+  const high = build("shaft", P(20, 64, 1), { turn: 0, vertical: false });
+  build("windmill", P(20, 64, 0), { turn: 0 });
+  assert(turns(high), "the windmill too");
 });
 
 test("M16 power: a shaft joins only along its axis; a gearbox turns the corner", () => {
@@ -5861,6 +5908,33 @@ test("M16 power: a network of more than 64 blocks does not turn at all", () => {
   POWER.tickSource(fits.wheel);
   equal(POWER.networkOf(fits.machine).keys.length, POWER_DATA.NETWORK_LIMIT, "exactly 64 blocks");
   equal(POWER.machineSpeed(fits.machine), 1, "64 still turns");
+});
+
+test("1.2.1: the block that makes a network too long stops the line at once, with a low note and a puff", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const { wheel } = wheelLine(POWER_DATA.NETWORK_LIMIT - 2, "shaft");
+  POWER.tickSource(wheel);
+  const shaft = overworld.getBlock(P(0, 64, 5));
+  POWER.refreshAround(overworld, shaft.location);
+  assert(turns(shaft), "64 turn");
+  overworld.sounds = [];
+  overworld.particles = [];
+  const last = build("shaft", P(0, 64, POWER_DATA.NETWORK_LIMIT), { turn: 0, vertical: false });
+  assert(!turns(shaft) && !turns(wheel), "the 65th stops the line at once");
+  equal(overworld.sounds.filter((s) => s.id === "note.bass").length, 1, "the low note");
+  equal(overworld.particles.length, 1, "and a puff at the block");
+  breakIt("shaft", last);
+  assert(turns(shaft), "taken away: it turns again");
+  noText(player, "too long");
+});
+
+test("1.2.1: a network that is too long is walked once, not once for every block of it", () => {
+  freshPower();
+  for (let z = 0; z <= POWER_DATA.NETWORK_LIMIT; z++) power("gearbox", P(0, 64, z), { turn: 0 });
+  const net = POWER.networkOf(overworld.getBlock(P(0, 64, 0)));
+  assert(net.overloaded, "too long");
+  assert(POWER.networkOf(overworld.getBlock(P(0, 64, 9))) === net, "the same answer for another block of it");
 });
 
 test("M16 power: a redstone signal on the clutch cuts the line; the lever shows it", () => {
@@ -5915,6 +5989,26 @@ test("audit: a clutch whose signal was on before its first tick cuts the line at
   overworld.redstone.delete("0,64,1");
 });
 
+test("1.2.1: a lever or button on the clutch is answered within half a second, both ways", () => {
+  freshPower();
+  __newPlayer(at(0));
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  build("water_wheel", P(0, 64, 0), { turn: 0 });
+  const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
+  const shaft = build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
+  const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  POWER.machineTurning(mill, true);
+  assert(turns(shaft) && turns(mill), "running");
+  overworld.redstone.set("0,64,1", 15);
+  __advance(POWER_DATA.CLUTCH_TICKS);
+  equal(state(clutch, "engaged"), false, "cut");
+  assert(!turns(shaft) && !turns(mill), "the shaft and the machine behind it stand");
+  overworld.redstone.delete("0,64,1");
+  __advance(POWER_DATA.CLUTCH_TICKS);
+  equal(state(clutch, "engaged"), true, "the button is out again");
+  assert(turns(shaft) && turns(mill), "both go on");
+});
+
 test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drops the belt", () => {
   freshPower();
   const player = __newPlayer(at(0));
@@ -5946,6 +6040,39 @@ test("M16 power: a drive belt links two pulleys up to 8 apart; breaking one drop
   assert(overworld.items.some((i) => i.item.typeId === `${NS}:drive_belt`), "the belt drops");
   equal(POWER.machineSpeed(mill), 0, "unlinked");
   noText(player, "belt");
+});
+
+test("1.2.1: a fitted belt turns the far line at once, and a broken pulley stops it at once", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  build("water_wheel", P(0, 64, 0), { turn: 0 });
+  const a = build("belt_pulley", P(0, 64, 1), { turn: 0 });
+  const b = build("belt_pulley", P(6, 64, 1), { turn: 0 });
+  const shaft = build("shaft", P(6, 64, 2), { turn: 0, vertical: false });
+  hold(player, `${NS}:drive_belt`, 1);
+  POWER.fitBelt(a, player);
+  POWER.fitBelt(b, player);
+  assert(turns(shaft), "the far shaft turns");
+  breakIt("belt_pulley", a);
+  assert(!turns(shaft), "and stands with the belt gone");
+  equal(dropped(`${NS}:drive_belt`), 1, "one belt back");
+});
+
+test("1.2.1: a belt begun at a far pulley and forgotten does not spoil the next one", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const old = power("belt_pulley", P(100, 64, 0), { turn: 0 });
+  const a = power("belt_pulley", P(0, 64, 0), { turn: 0 });
+  const b = power("belt_pulley", P(4, 64, 0), { turn: 0 });
+  hold(player, `${NS}:drive_belt`, 1);
+  POWER.fitBelt(old, player);
+  equal(POWER.fitBelt(a, player), false, "too far from the forgotten one");
+  refused(player, "too far");
+  equal(POWER.fitBelt(b, player), true, "but it is the new start: the next click links");
+  POWER.fitBelt(old, player);
+  equal(POWER.fitBelt(a, player), false, "a pulley that has its belt");
+  equal(player.getDynamicProperty("kr:belt_from"), undefined, "is no new start");
 });
 
 test("M16 power: a windmill gives more the higher it stands, nothing under a roof", () => {
@@ -5993,6 +6120,56 @@ test("M16 power: the steam boiler burns fuel beside water, by hand or from a con
   noText(player, "boiler");
 });
 
+test("1.2.1: a fuelled boiler with water lights at once, smokes from its chimney, and burns no more for it", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const boiler = power("steam_boiler", P(0, 64, 0), { turn: 0, lit: false, gauge: 0 });
+  const shaft = power("shaft", P(0, 64, 1), { turn: 0, vertical: false });
+  hold(player, "minecraft:coal", 1);
+  __place(overworld, P(1, 64, 0), "minecraft:water");
+  equal(POWER.fuelBoiler(boiler, player), 1, "one coal in");
+  equal(state(boiler, "lit"), true, "lit at once");
+  assert(turns(shaft), "the shaft turns");
+  equal(blockData(boiler).burn, POWER_DATA.BOILER_FUEL["minecraft:coal"], "nothing burnt yet");
+  const smoke = () => overworld.particles.filter((p) => p.id === "minecraft:campfire_smoke_particle").length;
+  overworld.particles = [];
+  for (let n = 0; n < 5; n++) fx.runBlockFx();
+  equal(smoke(), 5, "smoke at every step of the block particles, not once a pass");
+  for (let n = 0; n < 16; n++) equal(POWER.tickSource(boiler), 8, `pass ${n + 1} of 16`);
+  equal(POWER.tickSource(boiler), 0, "burnt out");
+  overworld.particles = [];
+  fx.runBlockFx();
+  equal(smoke(), 0, "a cold boiler does not smoke");
+});
+
+test("1.2.1: a broken boiler gives back what has not burnt, never more fuel than went in", () => {
+  // What a charcoal, a coal and a coal block (nine coal) are worth, in coal; the rest only come back as themselves.
+  const coal = { "minecraft:coal": 1, "minecraft:charcoal": 1, "minecraft:coal_block": 9 };
+  for (const [fuel, passes] of Object.entries(POWER_DATA.BOILER_FUEL)) {
+    for (const burnt of [0, 1, passes - 1, passes, passes + 1]) {
+      freshPower();
+      const player = __newPlayer(at(0, 5));
+      const boiler = power("steam_boiler", P(0, 64, 0), { turn: 0, lit: false, gauge: 0 });
+      __place(overworld, P(1, 64, 0), "minecraft:water");
+      hold(player, fuel, 3);
+      player.isSneaking = true;
+      equal(POWER.fuelBoiler(boiler, player), 3, `three ${fuel}`);
+      for (let n = 0; n < burnt; n++) equal(POWER.tickSource(boiler), 8, "burning");
+      breakIt("steam_boiler", boiler);
+      equal(dropped(fuel), 3 - Math.ceil(burnt / passes), `${fuel}: the whole ones after ${burnt} passes`);
+      const back = overworld.items.reduce((sum, { item }) => sum + item.amount * POWER_DATA.BOILER_FUEL[item.typeId], 0);
+      assert(back <= 3 * passes - burnt, `${fuel}: ${back} passes back of ${3 * passes - burnt}`);
+      if (coal[fuel]) assert(overworld.items.reduce((sum, { item }) => sum + item.amount * coal[item.typeId], 0) <= 3 * coal[fuel], `${fuel}: no more coal than went in`);
+    }
+  }
+  // Saved by 1.2.0: only the passes are known.
+  freshPower();
+  const boiler = power("steam_boiler", P(0, 64, 0), { turn: 0, lit: false, gauge: 0 });
+  blockStore.setBlockData(boiler, { burn: 160 });
+  breakIt("steam_boiler", boiler);
+  equal(dropped("minecraft:charcoal"), 8, "a coal block's worth: eight charcoal, not nine");
+});
+
 test("M16 power: a treadmill walks a cared-for adult tied to it, until dusk", () => {
   freshPower();
   const player = __newPlayer(at(0));
@@ -6021,6 +6198,21 @@ test("M16 power: a treadmill walks a cared-for adult tied to it, until dusk", ()
   noText(player, "treadmill");
 });
 
+test("1.2.1: a treadmill starts when its animal is tied and stops when it is led off", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const mill = build("treadmill", P(0, 64, 0), { turn: 0 });
+  const shaft = build("shaft", P(0, 64, 1), { turn: 0, vertical: false });
+  const cow = ranch("cow", 1, "female");
+  timeOfDay(1000);
+  careFor(cow);
+  cow.getComponent("minecraft:leashable").leashTo(player);
+  POWER.tieToTreadmill(mill, player);
+  assert(turns(shaft), "walking");
+  POWER.tieToTreadmill(mill, player);
+  assert(!turns(shaft), "led off");
+});
+
 test("M16 power: turning parts step near a player, slowly when short of power, not when still", () => {
   freshPower();
   __newPlayer(at(0));
@@ -6046,6 +6238,22 @@ test("M16 power: turning parts step near a player, slowly when short of power, n
   POWER.stepTurning();
   POWER.stepTurning();
   equal(state(shaft, "turn"), still, "no power: still");
+});
+
+test("1.2.1: turning parts more than 16 blocks below every player stand still; those above still turn", () => {
+  freshPower();
+  const player = __newPlayer(at(0));
+  const { wheel } = wheelLine(1);
+  const shaft = overworld.getBlock(P(0, 64, 1));
+  POWER.tickSource(wheel);
+  POWER.tickTransmission(shaft);
+  player.location = P(0, 64 + POWER_DATA.TURN_BELOW, 0);
+  assert(turns(shaft), "16 below: seen");
+  player.location = P(0, 65 + POWER_DATA.TURN_BELOW, 0);
+  assert(!turns(shaft), "17 below: not");
+  equal(POWER.machineSpeed(overworld.getBlock(P(0, 64, 2))), 1, "the power is the same");
+  player.location = P(0, 24, 0);
+  assert(turns(shaft), "a windmill high above still turns");
 });
 
 test("M16 power: a shaft placed against a top or bottom face stands upright", () => {
@@ -6119,6 +6327,47 @@ test("M17 dairy: without power a machine starts nothing; short of power every ma
   MACH.tickMachine(machine);
   const batch = blockData(machine).batch;
   assert(Math.abs(batch.progress - 4 / 7) < 1e-9, "a pass moves it 4/7 of the way");
+});
+
+test("1.2.1: helper machines with nothing to do leave their power to the others", () => {
+  freshPower();
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  const wheel = power("water_wheel", P(0, 64, 0), { turn: 0 });
+  for (let z = 1; z <= 6; z++) power("gearbox", P(0, 64, z), { turn: 0 });
+  const churn = power("powered_churn", P(1, 64, 1), { turn: 0, busy: false });
+  const milk = hopperItems(hopperAt(P(1, 65, 1)));
+  for (let i = 0; i < milk.size; i++) milk.setItem(i, new ItemStack(`${NS}:cow_milk`, 16));
+  __place(overworld, P(1, 63, 1), "minecraft:chest");
+  const helpers = ["manure_scraper", "sprinkler", "shearing_station", "egg_conveyor", "egg_sorter"].map((id, n) => power(id, P(1, 64, n + 2), { turn: 0, busy: false }));
+  __place(overworld, P(2, 64, 3), "minecraft:water"); // the sprinkler's
+  POWER.tickSource(wheel);
+  runBlockClock();
+  equal(POWER.powerOf(POWER.networkOf(churn)).demand, 3, "the churn, and the sprinkler that has just watered");
+  runBlockClock();
+  equal(POWER.powerOf(POWER.networkOf(churn)).demand, 2, "watered for today: only the churn asks");
+  equal(POWER.machineSpeed(churn), 1, "at full speed");
+  hopperItems(hopperAt(P(1, 65, 6))).addItem(new ItemStack("minecraft:egg", 32));
+  const beside = hopperItems(hopperAt(P(2, 64, 6)));
+  runBlockClock();
+  equal(beside.count("minecraft:egg"), 16, "an idle sorter starts by itself when eggs come");
+  assert(POWER.workedLastPass(helpers[4]), "and asks for power while there are some");
+  equal(POWER.powerOf(POWER.networkOf(churn)).demand, 3, "the churn and the sorter");
+});
+
+test("1.2.1: on a clock pass each machine is asked for its demand once or twice, not once for every shaft", () => {
+  freshPower();
+  let asked = 0;
+  POWER.registerMachine(`${NS}:counted_mill`, { demand: 1, working: () => !!++asked });
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  power("water_wheel", P(0, 64, 0), { turn: 0 });
+  for (let z = 1; z <= 20; z++) power("gearbox", P(0, 64, z), { turn: 0 });
+  const mill = power("counted_mill", P(1, 64, 1));
+  runBlockClock();
+  assert(asked > 0 && asked <= 2, `asked ${asked} times`);
+  asked = 0;
+  POWER.machineSpeed(mill);
+  POWER.machineSpeed(mill);
+  equal(asked, 2, "between passes nothing is kept");
 });
 
 test("M17 dairy: the powered churn makes four butters at once, twice as fast as by hand", () => {
@@ -6291,6 +6540,30 @@ test("M18 meat plant: the smokehouse smokes in half the drying time while wood b
   noText(player, "smokehouse");
 });
 
+test("1.2.1: the smokehouse smokes from its chimney while lit, and broken gives back its unburnt wood", () => {
+  for (const [fuel, passes] of [["minecraft:charcoal", 16], ["minecraft:oak_log", 12]]) {
+    for (const burnt of [0, 1, passes, passes + 1]) {
+      clearWorld();
+      const player = __newPlayer(at(0));
+      const house = place("smokehouse", P(0, 64, 1), { lit: false, pieces: 0 });
+      hold(player, `${NS}:raw_sausage`, 1);
+      MEAT.useSmokehouse(house, player);
+      player.isSneaking = true;
+      hold(player, fuel, 3);
+      MEAT.useSmokehouse(house, player);
+      for (let n = 0; n < burnt; n++) MEAT.tickSmokehouse(house);
+      equal(blockData(house).fuel, 3 * passes - burnt, "a pass of fuel a pass");
+      overworld.particles = [];
+      fx.runBlockFx();
+      equal(overworld.particles.length, 1, "smoke from the chimney");
+      breakIt("smokehouse", house);
+      equal(dropped(fuel), 3 - Math.ceil(burnt / passes), `${fuel}: the whole ones after ${burnt} passes`);
+      equal(overworld.items.length, 2, "that and the sausage, nothing else");
+      equal(dropped(`${NS}:raw_sausage`), 1, "the sausage back");
+    }
+  }
+});
+
 test("M18 egg plant: a line of conveyors carries every nest box's eggs to one container", () => {
   const player = __newPlayer(at(0, 5));
   const { machine: first } = plant("egg_conveyor");
@@ -6311,6 +6584,21 @@ test("M18 egg plant: a line of conveyors carries every nest box's eggs to one co
   noText(player, "conveyor");
 });
 
+test("1.2.1: a full container under a belt sends the eggs on to the next one; a belt that carried shows eggs", () => {
+  const { machine: first, below: full } = plant("egg_conveyor");
+  power("egg_conveyor", P(1, 64, 1), { turn: 0, busy: false });
+  for (let i = 0; i < full.size; i++) full.setItem(i, new ItemStack("minecraft:stone", 64));
+  const chest = hopperItems(__place(overworld, P(1, 63, 1), "minecraft:chest"));
+  const nest = __place(overworld, P(0, 65, 1), `${NS}:nest_box`, { [`${NS}:eggs`]: 0 });
+  blockStore.setBlockData(nest, { eggs: { "minecraft:egg": 6 }, hatching: [] });
+  POWER.invalidate();
+  MEAT.tickConveyor(first);
+  equal(chest.count("minecraft:egg"), 6, "into the second container");
+  equal(state(first, "busy"), true, "eggs on the belt for the pass that carried them");
+  MEAT.tickConveyor(first);
+  equal(state(first, "busy"), false, "then it is empty");
+});
+
 test("M18 egg plant: the egg sorter sends fertilized eggs below and the rest beside it", () => {
   const { machine, above, below } = plant("egg_sorter");
   const beside = hopperItems(hopperAt(P(1, 64, 1)));
@@ -6322,6 +6610,16 @@ test("M18 egg plant: the egg sorter sends fertilized eggs below and the rest bes
   equal(below.count(`${NS}:fertilized_duck_egg`), 3, "fertilized below");
   equal(beside.count("minecraft:egg") + beside.count(`${NS}:duck_egg`), 7, "plain eggs beside");
   equal(above.count("minecraft:wheat"), 1, "the rest stays");
+});
+
+test("1.2.1: the egg sorter goes on to the next container beside it when the first is full", () => {
+  const { machine, above } = plant("egg_sorter");
+  const full = hopperItems(hopperAt(P(1, 64, 1)));
+  for (let i = 0; i < full.size; i++) full.setItem(i, new ItemStack("minecraft:stone", 64));
+  const other = hopperItems(hopperAt(P(-1, 64, 1)));
+  above.addItem(new ItemStack("minecraft:egg", 5));
+  MEAT.tickSorter(machine);
+  equal(other.count("minecraft:egg"), 5, "the second takes them");
 });
 
 // --- 1.2 M19 飼料廠、循環與能源 (systems/biogas.js, systems/feedPipe.js) ---------------------
@@ -6428,6 +6726,14 @@ test("M19 circle: manure in the digester turns to gas for the engine's power, an
   __advance(1);
   refused(player, "wheat does not go in");
   noText(player, "digester");
+});
+
+test("1.2.1: the digester's working puff is one the game shows outside water", () => {
+  clearWorld();
+  const digester = place("biogas_digester", P(0, 64, 0), { gas: 0 });
+  blockStore.setBlockData(digester, { raw: 8, gas: 0, sludge: 0, fertilizer: 0 });
+  BIO.tickDigester(digester);
+  equal(overworld.particles.map((p) => p.id).join(), "minecraft:white_smoke_particle", "vapour over the tank");
 });
 
 test("M19 circle: the sprinkler waters once a day: bare dirt to grass, alfalfa a stage", () => {

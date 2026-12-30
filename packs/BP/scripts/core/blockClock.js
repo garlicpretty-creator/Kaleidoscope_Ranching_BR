@@ -38,8 +38,22 @@ export function untrackBlock(typeId, dimension, location) {
   TYPES.get(typeId)?.registry.remove(encode(dimension.id, location));
 }
 
+let passes = 0;
+let pass = 0;
+/** The number of the clock pass running now, 0 between passes: what is counted in one can be kept for the rest of it. */
+export const clockPass = () => pass;
+
 /** Runs one clock pass now (the clock calls this; tests may too). */
 export function runBlockClock() {
+  pass = ++passes;
+  try {
+    visitBlocks();
+  } finally {
+    pass = 0;
+  }
+}
+
+function visitBlocks() {
   for (const [typeId, { registry, tick }] of TYPES) {
     for (const key of registry.all()) {
       const { dimensionId, location } = decode(key);

@@ -27,7 +27,7 @@ import { today } from "../core/time.js";
 import { BIOGAS, MANURE_SCRAPER, SPRINKLER } from "../data/machines.js";
 import { BIOGAS_ENGINE_GAS, SOURCES } from "../data/power.js";
 import { DRIED_YAK_DUNG, MANURE_BLOCK, MANURE_ITEM } from "../custom_components/manure.js";
-import { hasWater, machineSpeed, machineTurning, powerBlockEvents, registerMachine, registerSourceOutput } from "./power.js";
+import { hasWater, machineSpeed, machineTurning, powerBlockEvents, registerMachine, registerSourceOutput, workedLastPass } from "./power.js";
 
 const LIT = rid("lit");
 const GAS = rid("gas");
@@ -145,7 +145,8 @@ export function tickDigester(block) {
   if (digest > 0) {
     tank.raw -= digest;
     tank.gas += digest;
-    cue(block, undefined, { particle: "minecraft:bubble_column_up_particle", y: 1 });
+    // ## Vapour, not bubbles: the game drops a bubble particle that is not in water.
+    cue(block, undefined, { particle: "minecraft:white_smoke_particle", y: 1 });
   }
   while (tank.sludge >= BIOGAS.sludgePerFertilizer) {
     tank.sludge -= BIOGAS.sludgePerFertilizer;
@@ -179,7 +180,7 @@ export function useDigester(block, player) {
       const returns = BIOGAS.inputs[stack.typeId].returns;
       if (returns) give(player, returns, n);
     }
-    cue(block, "bucket.empty_water", { particle: "minecraft:bubble_column_up_particle", y: 1 });
+    cue(block, "bucket.empty_water", { particle: "minecraft:white_smoke_particle", y: 1 });
   }
   setBlockData(block, tank);
   showTank(block, tank);
@@ -287,8 +288,8 @@ export function startBiogas() {
   if (started) return;
   started = true;
   registerSourceOutput("biogas_engine", engineOutput);
-  registerMachine(rid("manure_scraper"), { demand: MANURE_SCRAPER.demand });
-  registerMachine(rid("sprinkler"), { demand: SPRINKLER.demand });
+  registerMachine(rid("manure_scraper"), { demand: MANURE_SCRAPER.demand, working: workedLastPass });
+  registerMachine(rid("sprinkler"), { demand: SPRINKLER.demand, working: workedLastPass });
   system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     blockComponentRegistry.registerCustomComponent(rid("manure_scraper"), scraperComponent);
     blockComponentRegistry.registerCustomComponent(rid("sprinkler"), sprinklerComponent);
