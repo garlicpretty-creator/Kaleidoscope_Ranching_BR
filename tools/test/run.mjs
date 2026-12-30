@@ -7836,10 +7836,7 @@ test("1.2.1: a click still puts a block the clock has lost back on it, one try a
 test("1.2.1: oil and the brush work on every machine, those that answer clicks themselves too", () => {
   freshPower();
   const player = __newPlayer(at(0, 3));
-  let opened = 0;
-  mc.__foreignBlock("other:press", { onPlayerInteract: () => opened++ });
-  POWER.registerMachine("other:press", { demand: 1, foreign: true });
-  for (const id of [...MACH_DATA.MACHINE_IDS.map((id) => `${NS}:${id}`), "other:press"]) {
+  for (const id of MACH_DATA.MACHINE_IDS.map((name) => `${NS}:${name}`)) {
     const machine = __place(overworld, P(0, 64, 0), id);
     MAINT.noteWork(machine);
     hold(player, `${NS}:machine_oil`, 2);
@@ -7856,11 +7853,13 @@ test("1.2.1: oil and the brush work on every machine, those that answer clicks t
     equal(MAINT.wearOf(machine).dust, 0, `${id} brushed`);
     for (let i = 0; i < player.inventory.size; i++) player.inventory.setItem(i, undefined);
   }
-  equal(opened, 0, "the press was not opened by it");
-  hold(player, "minecraft:stick");
-  __click(player, overworld.getBlock(P(0, 64, 0)));
-  equal(opened, 1, "anything else still reaches the press");
+  // Another add-on's machine never wears: a click on it stays its own.
+  let opened = 0;
+  mc.__foreignBlock("other:press", { onPlayerInteract: () => opened++ });
+  POWER.registerMachine("other:press", { demand: 1, foreign: true });
   hold(player, `${NS}:machine_oil`);
+  __click(player, __place(overworld, P(0, 64, 0), "other:press"));
+  equal(opened, 1, "the press is opened");
   __click(player, __place(overworld, P(0, 64, 0), "minecraft:stone"));
   refused(player, "stone is no machine");
 });

@@ -103,7 +103,7 @@ export function startMaintenance(isMachine) {
   started = true;
   const tools = { [MACHINE_OIL]: oilMachine, [MACHINE_BRUSH]: brushMachine };
   // ## On a machine the click is taken before the block sees it: one that answers clicks itself (the
-  // ## aging cellar, another add-on's machine) would keep it. onUseOn is left with the other blocks.
+  // ## aging cellar) would keep it. onUseOn is left with the other blocks.
   registerBlockInteraction({
     id: "maintenance",
     match: ({ block, item }) => !!tools[item?.typeId] && isMachine(block),

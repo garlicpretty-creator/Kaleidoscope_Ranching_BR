@@ -742,7 +742,7 @@ export function startPower() {
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);
-  startMaintenance(isMachine);
+  startMaintenance((block) => isMachine(block) && !isForeignPowerBlock(block.typeId)); // ## other add-ons' machines do not wear
   // 1.2 M21: other add-ons' power blocks have no Ranching component; watch them come and go.
   const foreignChanged = (typeId, dimension, location) => {
     if (!isForeignPowerBlock(typeId)) return;
