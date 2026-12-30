@@ -60,6 +60,7 @@ export function __defineState(name, values) {
 // --- Items ----------------------------------------------------------------
 
 const MAX_STACK = new Map();
+const CONVERTS_TO = new Map(); // food → the container left when it is eaten
 const DURABLE = new Map([
   ["minecraft:shears", 238], ["minecraft:iron_sword", 250], ["minecraft:iron_axe", 250],
   ["kaleidoscope_cookery:iron_kitchen_knife", 250],
@@ -79,6 +80,7 @@ for (const file of readdirSync(join(root, "packs/BP/items"))) {
   const c = item.components ?? {};
   if (c["minecraft:max_stack_size"] !== undefined) MAX_STACK.set(id, c["minecraft:max_stack_size"]);
   if (c["minecraft:durability"]) DURABLE.set(id, c["minecraft:durability"].max_durability);
+  if (c["minecraft:food"]?.using_converts_to) CONVERTS_TO.set(id, c["minecraft:food"].using_converts_to);
   if (c["minecraft:tags"]) TAGS.set(id, c["minecraft:tags"].tags);
 }
 
@@ -104,7 +106,7 @@ export class ItemStack {
     if (id === "minecraft:durability") return this.durability;
     // Potions: tests set `potion` to { potionEffectType: { id } } (a water bottle is "minecraft:water").
     if (id === "minecraft:potion") return this.potion;
-    if (id === "minecraft:food") return this.hasTag("minecraft:is_food") ? { canAlwaysEat: false } : undefined;
+    if (id === "minecraft:food") return this.hasTag("minecraft:is_food") ? { canAlwaysEat: false, usingConvertsTo: CONVERTS_TO.get(this.typeId) ?? "" } : undefined;
     return undefined;
   }
   hasTag(tag) {

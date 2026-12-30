@@ -3,13 +3,13 @@
 // Use the bin holding any food to scrape one into it (sneak to tip in the whole
 // stack). Each food becomes one portion of 廚餘 (food_waste), a vegetable-kind
 // feed (data/feeds.js). Use it with anything else, or an empty hand, to take
-// all the scraps out. Breaking the bin drops what is inside. The bin holds 32
+// all the scraps out. A bowl, bottle or cup the food came in is handed back. Breaking the bin drops what is inside. The bin holds 32
 // portions; its `fill` state (0..4) shows how full it is.
 
 import { ItemStack } from "@minecraft/server";
 import { clearBlockData, getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { rid } from "../core/ids.js";
-import { consumeMainHand, give, mainHand } from "../core/inventory.js";
+import { consumeMainHand, give, isCreative, mainHand } from "../core/inventory.js";
 import { levelPitch, refuse } from "../core/feedback.js";
 
 export const CAPACITY = 32;
@@ -21,6 +21,15 @@ export const FOOD_WASTE = rid("food_waste");
 export function isScrapable(item) {
   if (!item || item.typeId === FOOD_WASTE) return false;
   return Boolean(item.getComponent("minecraft:food")) || item.hasTag("minecraft:is_food");
+}
+
+/** The bowl, bottle or cup left when the food is eaten, if any. */
+function containerLeft(item) {
+  try {
+    return item.getComponent("minecraft:food")?.usingConvertsTo || undefined;
+  } catch {
+    return undefined; // ## the game may refuse to read it on a food without one
+  }
 }
 
 /** 0..4 by how full the bin is; any scraps at all show at least the first level. */
@@ -44,7 +53,9 @@ export const foodWasteBinComponent = {
     if (isScrapable(item)) {
       if (count >= CAPACITY) return refuse(player); // full
       const amount = Math.min(player.isSneaking ? item.amount : 1, CAPACITY - count);
+      const container = containerLeft(item);
       consumeMainHand(player, amount);
+      if (container && !isCreative(player)) give(player, container, amount);
       store(block, count + amount);
       // The fill shows in the bin (fill state); the sound rises as it fills.
       block.dimension.playSound("block.composter.fill", block.location, { pitch: levelPitch(count + amount, CAPACITY) });

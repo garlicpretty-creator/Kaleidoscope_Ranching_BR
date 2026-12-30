@@ -10,6 +10,7 @@ import { rid } from "../core/ids.js";
 import { damageMainHand, give, mainHand } from "../core/inventory.js";
 import { isBlade } from "./butcherRack.js";
 import { refuse } from "../core/feedback.js";
+import { takeAway, wasTaken } from "../core/takeAway.js";
 import { PLACED_FOODS, PORTIONS } from "../data/placedFoods.js";
 
 export const STATE_CUT = rid("cut");
@@ -38,12 +39,14 @@ export const cheeseWheelComponent = {
     give(player, (WHEELS[block.typeId] ?? WHEELS[AGED]).slice, 1);
     damageMainHand(player, 1);
     block.dimension.playSound("dig.cloth", block.location);
-    if (cut >= SLICES) block.setType("minecraft:air");
+    if (cut >= SLICES) takeAway(block);
     else block.setPermutation(block.permutation.withState(STATE_CUT, cut));
   },
 
-  // onBreak fires for every way the block goes (player, explosion), so this drops exactly once.
+  // onBreak fires for every way the block goes (player, explosion), so this drops exactly once;
+  // the last slice was already handed over (core/takeAway.js).
   onBreak({ block, dimension, brokenBlockPermutation }) {
+    if (wasTaken({ block, dimension })) return;
     const { typeId, amount } = leftovers(cutOf(brokenBlockPermutation), brokenBlockPermutation?.type?.id);
     if (amount <= 0) return;
     const at = { x: block.location.x + 0.5, y: block.location.y + 0.3, z: block.location.z + 0.5 };

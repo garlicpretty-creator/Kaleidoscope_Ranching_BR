@@ -12,7 +12,7 @@ import {
 import { autoFeederComponent, tickAutoFeeder } from "./custom_components/auto_feeder.js";
 import { saltLickComponent, tickSaltLick } from "./custom_components/salt_lick.js";
 import { defineClockBlock, startBlockClock } from "./core/blockClock.js";
-import { compostBinComponent } from "./custom_components/compost_bin.js";
+import { compostBinComponent, tickCompostBin } from "./custom_components/compost_bin.js";
 import { alfalfaCropComponent } from "./custom_components/alfalfa_crop.js";
 import { feedBagComponent } from "./events/feed_bag.js";
 import { fertilizerComponent, manureForkComponent } from "./events/tools.js";
@@ -42,6 +42,7 @@ defineClockBlock(`${NS}:trough`, "m2_troughs", tickTrough);
 defineClockBlock(`${NS}:water_trough`, "m2_water_troughs", tickWaterTrough);
 defineClockBlock(`${NS}:auto_waterer`, "m2_auto_waterers", tickAutoWaterer);
 defineClockBlock(`${NS}:salt_lick`, "m2_salt_licks", tickSaltLick);
+defineClockBlock(`${NS}:compost_bin`, "m2_compost_bins", tickCompostBin);
 startBlockClock();
 
 registerCareInteractions();

@@ -1,6 +1,7 @@
 // Care state on the entity, plus the public functions M1/M3 call.
 //
 //   ensureSettled(e)        run the lazy daily settlement if a day has passed
+//   settleIfDue(e, day)     the same without the record: cheap when today is already settled
 //   mark(e, need, extra)    record a need as met today ("fed"|"water"|"groom"|"clean"|"salt")
 //   getHearts(e)            0–5
 //   getAffection / setAffection (points 0–100; M1 uses it for inheritance)
@@ -61,6 +62,15 @@ export function ensureSettled(e, day = today()) {
   }
   if (manure) placeManureNear(e);
   return rec;
+}
+
+/**
+ * Settles an animal only when its day has changed.
+ * ## Every trough, rack and post visits every animal near it 40 times a day; reading the one
+ * ## day stamp first saves reading the whole record each time.
+ */
+export function settleIfDue(e, day = today()) {
+  if (e.getDynamicProperty("kr:care_day") !== day) ensureSettled(e, day);
 }
 
 /** Mark a need as satisfied today. Returns false if it already was. */

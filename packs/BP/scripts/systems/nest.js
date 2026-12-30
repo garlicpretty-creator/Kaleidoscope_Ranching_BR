@@ -414,13 +414,18 @@ export const incubatorComponent = {
       // ## Cold (no heat source below): a fizz and a wisp of smoke instead of the warm glow.
       if (!isHeated(block)) cue(block, "random.fizz", { volume: 0.4, particle: "minecraft:basic_smoke_particle" });
     } else {
-      if (!data.eggs.length && !data.shells) return refuse(player); // nothing to take
-      for (const egg of data.eggs) give(player, egg.egg, 1);
-      if (data.shells) give(player, EGGSHELL, data.shells);
+      // ## Shells first and alone, whatever is in hand; the eggs still warming come out only to an
+      // ## empty hand, as an egg taken out starts over when it goes back in.
+      if (data.shells) {
+        give(player, EGGSHELL, data.shells);
+        data.shells = undefined;
+      } else {
+        if (!data.eggs.length || item) return refuse(player); // nothing to take, or the hand is full
+        for (const egg of data.eggs) give(player, egg.egg, 1);
+        data.eggs = [];
+        forgetStaleGlow(data, data.eggs, nowTick());
+      }
       cue(block, "random.pop");
-      data.eggs = [];
-      data.shells = undefined;
-      forgetStaleGlow(data, data.eggs, nowTick());
     }
     setBlockData(block, data);
     showIncubator(block, data, isHeated(block));

@@ -2,7 +2,8 @@
 //
 // It takes only grass-kind feed (hay bales, wheat, forage, alfalfa and grass
 // feeds other add-ons register), holds much more than a trough and feeds every
-// grass eater in range once a day at feed tier 1. It runs on the shared block
+// grass eater in range once a day at feed tier 1. A feed bag of grass feed pours
+// into it as into a trough. It runs on the shared block
 // clock after M2's troughs, so an animal with a trough in reach eats the better
 // trough feed first.
 //
@@ -11,15 +12,15 @@
 // ## check. It does not change any M2 file.
 
 import { playAtBlock } from "../core/actions.js";
-import { ItemStack } from "@minecraft/server";
-import { ensureSettled, isMarkedToday, mark, cleanNeedEnabled } from "../care/state.js";
+import { settleIfDue, isMarkedToday, mark, cleanNeedEnabled } from "../care/state.js";
 import { MANURE_BLOCK } from "../custom_components/manure.js";
 import { CARE } from "../data/care_config.js";
 import { FEEDS, KIND, KIND_TIER } from "../data/feeds.js";
 import { SPECIES } from "../data/species.js";
+import { FEED_BAG, readBag, writeBag } from "../events/feed_bag.js";
 import { clockBlockEvents, defineClockBlock, startBlockClock } from "../core/blockClock.js";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
-import { consumeMainHand, mainHand } from "../core/inventory.js";
+import { consumeMainHand, dropItems, mainHand } from "../core/inventory.js";
 import { rid } from "../core/ids.js";
 import { today } from "../core/time.js";
 import { animalsNear, countBlocksNear } from "../utils/world_util.js";
@@ -29,9 +30,7 @@ export const HAY_RACK = rid("hay_rack");
 /** Feed units a hay rack holds: four hay bales. */
 export const HAY_RACK_CAPACITY = 36;
 const HAY_STATE = "kaleidoscope_ranching:hay";
-const HAY_BALE = "minecraft:hay_block";
-const HAY_BALE_UNITS = 9;
-
+const FORAGE = rid("forage");
 
 const unitsOf = (block) => getBlockData(block, { units: 0 }).units ?? 0;
 
@@ -41,8 +40,22 @@ function store(block, units) {
   block.setPermutation(block.permutation.withState(HAY_STATE, stage));
 }
 
+const fillSound = (block) => block.dimension.playSound("block.composter.fill", block.location, { pitch: levelPitch(unitsOf(block), HAY_RACK_CAPACITY) });
+
+/** A feed bag of grass feed: as much as the rack has room for. */
+function pourBag(block, player, bag) {
+  const { kind, units: inBag } = readBag(bag);
+  const units = unitsOf(block);
+  const poured = kind === KIND.GRASS ? Math.min(inBag, HAY_RACK_CAPACITY - units) : 0;
+  if (poured <= 0) return refuse(player); // empty, another feed, or a full rack
+  writeBag(player, bag, kind, inBag - poured);
+  store(block, units + poured);
+  fillSound(block);
+}
+
 function fill(block, player) {
   const held = mainHand(player)?.getItem();
+  if (held?.typeId === FEED_BAG) return pourBag(block, player, held);
   const feed = held && FEEDS[held.typeId];
   if (!feed) return; // the hay shows in the rack (hay state)
   if (feed.kind !== KIND.GRASS) return refuse(player); // grass feed only
@@ -52,12 +65,13 @@ function fill(block, player) {
   if (count <= 0) return refuse(player); // full
   consumeMainHand(player, count);
   store(block, units + count * feed.units);
-  block.dimension.playSound("block.composter.fill", block.location, { pitch: levelPitch(unitsOf(block), HAY_RACK_CAPACITY) });
+  fillSound(block);
 }
 
+// ## Only a clean pen is remembered for the day, as in the trough: clearing the manure counts at once.
 function penIsClean(block, day) {
   const data = getBlockData(block, { units: 0 });
-  if (data.clean_day === day) return data.clean_ok === true;
+  if (data.clean_day === day && data.clean_ok === true) return true;
   const ok = countBlocksNear(block, MANURE_BLOCK) <= CARE.MANURE_DIRTY_THRESHOLD;
   setBlockData(block, { ...data, clean_day: day, clean_ok: ok });
   return ok;
@@ -77,7 +91,7 @@ export function tickHayRack(block) {
   for (const animal of animals) {
     const species = SPECIES[animal.typeId];
     if (!species) continue;
-    ensureSettled(animal, day);
+    settleIfDue(animal, day);
     if (checkClean && !isMarkedToday(animal, "clean")) {
       if (clean === null) clean = penIsClean(block, day);
       if (clean) mark(animal, "clean");
@@ -90,15 +104,16 @@ export function tickHayRack(block) {
   if (units !== before) store(block, units);
 }
 
-/** Gives back what is stored: hay bales, the rest as wheat. */
+/**
+ * Gives back what is stored, a forage for each unit.
+ * ## Never hay or wheat: the chaff cutter makes 18 forage of a bale, so bales handed back for
+ * ## forage put in would double the hay every round.
+ */
 function spill(dimension, location, typeId) {
   const data = takeBlockData(dimension, location, null, typeId);
   const units = data?.units ?? 0;
   if (units <= 0) return;
-  const at = { x: location.x + 0.5, y: location.y + 0.5, z: location.z + 0.5 };
-  const bales = Math.floor(units / HAY_BALE_UNITS);
-  if (bales) dimension.spawnItem(new ItemStack(HAY_BALE, bales), at);
-  if (units % HAY_BALE_UNITS) dimension.spawnItem(new ItemStack("minecraft:wheat", units % HAY_BALE_UNITS), at);
+  dropItems(dimension, FORAGE, units, { x: location.x + 0.5, y: location.y + 0.5, z: location.z + 0.5 });
 }
 
 const brokenType = (event) => event.brokenBlockPermutation?.type?.id;

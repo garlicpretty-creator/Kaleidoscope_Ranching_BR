@@ -741,6 +741,10 @@ for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json")))
     for (const entry of data[type]?.unlock ?? []) {
       if (!entry.item) fail(`${relative(root, path)}: unlock entry ${JSON.stringify(entry)} is not an item; the game drops the recipe`);
     }
+    // Unlocked by its own result alone, a recipe stays out of the recipe book until it is no longer needed.
+    if (data[type]?.unlock?.length && data[type].unlock.every((entry) => entry.item === data[type].result.item)) {
+      fail(`${relative(root, path)}: unlocked only by its own result; unlock it by an ingredient`);
+    }
   }
 }
 // Two shapeless crafting-table recipes with the same ingredients clash: the game logs "has the same
@@ -756,9 +760,37 @@ for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json")))
     else shapelessBy.set(key, relative(root, path));
   }
   // Ranching's own items standing in for vanilla ingredients would clash the same way with
-  // vanilla recipes; the one-ingredient vanilla recipes that matter here:
-  const VANILLA_ONE = new Set(["minecraft:bone"]);
-  for (const key of shapelessBy.keys()) if (VANILLA_ONE.has(key)) fail(`${shapelessBy.get(key)}: clashes with a vanilla one-ingredient recipe (${key})`);
+  // vanilla recipes; the vanilla recipes of one kind of ingredient that matter here (bone meal, bread):
+  const VANILLA = new Set(["minecraft:bone", "minecraft:wheat+minecraft:wheat+minecraft:wheat"]);
+  for (const key of shapelessBy.keys()) if (VANILLA.has(key)) fail(`${shapelessBy.get(key)}: same ingredients as a vanilla recipe (${key})`);
+  // Shaped: five planks in a U are every vanilla boat and raft.
+  for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json"))) {
+    const recipe = readJson(path)["minecraft:recipe_shaped"];
+    if (recipe?.pattern.join("/").replace(/[^ /]/g, "#") !== "# #/###") continue;
+    const used = new Set([...recipe.pattern.join("")].filter((c) => c !== " ").map((c) => recipe.key[c]));
+    if ([...used].every((entry) => entry.tag === "minecraft:planks" || entry.item?.endsWith("_planks"))) fail(`${relative(root, path)}: the same grid as a vanilla boat`);
+  }
+}
+// ## A component name without a namespace is unknown to the game, which logs it on every load.
+for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
+  for (const key of Object.keys(readJson(path)["minecraft:item"].components ?? {})) if (!key.includes(":")) fail(`${relative(root, path)}: "${key}" is not a component (no namespace)`);
+}
+// ## Pistons must not carry a block away from its stored data: every block but the crop and the
+// ## manure pile is immovable. Below block format 1.21.100 that component is still an experiment.
+{
+  const before = (version, wanted) => {
+    const [a, b] = [version, wanted].map((v) => v.split(".").map(Number));
+    const n = b.findIndex((part, i) => (a[i] ?? 0) !== part);
+    return n >= 0 && (a[n] ?? 0) < b[n];
+  };
+  for (const path of walk(join(bp, "blocks")).filter((p) => p.endsWith(".json"))) {
+    const data = readJson(path);
+    const { description, components } = data["minecraft:block"];
+    const movable = components["minecraft:movable"];
+    if (movable && before(data.format_version, "1.21.100")) fail(`${relative(root, path)}: minecraft:movable needs format_version 1.21.100, not ${data.format_version}`);
+    if (["alfalfa_crop", "manure"].includes(local(description.identifier))) continue;
+    if (movable?.movement_type !== "immovable") fail(`${relative(root, path)}: pistons can move it (minecraft:movable immovable is missing)`);
+  }
 }
 for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith(".json"))) {
   if (/\bq(uery)?\.color\b/.test(readFileSync(path, "utf8"))) {

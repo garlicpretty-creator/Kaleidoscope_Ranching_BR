@@ -170,7 +170,7 @@ function componentsFor(item) {
       break;
   }
   const override = OVERRIDES[item.id] ?? {};
-  const { stack: overrideStack, format: _format, components = {}, ...overrideComponents } = override;
+  const { stack: overrideStack, format: _format, tags: _tags, components = {}, ...overrideComponents } = override;
   Object.assign(c, overrideComponents, components);
   if (overrideStack) stack = overrideStack;
   if (PLACED_BLOCK.has(item.id)) c["minecraft:block_placer"] = { block: PLACED_BLOCK.get(item.id) };
@@ -198,7 +198,24 @@ const MENU = { tool: "equipment", carcass: "items" };
 // --- Recipes (owned by M3) -------------------------------------------------
 
 const planks = { tag: "minecraft:planks" };
-const shaped = (id, pattern, key, result, count = 1) => [
+const TAGGED_ITEMS = new Map(ITEMS.map((item) => [rid(item.id), componentsFor(item)["minecraft:tags"]?.tags ?? []]));
+/**
+ * What shows a recipe in the recipe book when the world unlocks recipes: holding any ingredient
+ * (a stick only when there is nothing better), or the result. Unlocking by the result alone kept
+ * the recipe hidden until the player had already made one.
+ * ## Only item entries: game 1.26 drops a recipe unlocked by a tag or a context. A Ranching tag
+ * ## stands for Ranching's items with it; a vanilla tag (planks, logs) is left out, as every recipe
+ * ## using one has an item too.
+ */
+function unlockBy(ingredients, result, extra = []) {
+  const items = [...ingredients.flatMap((i) => (i.item ? [i.item] : [...TAGGED_ITEMS].filter(([, tags]) => tags.includes(i.tag)).map(([id]) => id))), ...extra];
+  const useful = items.some((id) => id !== "minecraft:stick") ? items.filter((id) => id !== "minecraft:stick") : items;
+  if (!useful.length) throw new Error(`no item to unlock the recipe of ${result}`);
+  // A vanilla result (egg, candle, wool…) unlocks with the Ranching item that makes it, not by itself.
+  const own = result.startsWith("minecraft:") ? [] : [rid(result)];
+  return [...new Set([...useful, ...own])].map((item) => ({ item }));
+}
+const shaped = (id, pattern, key, result, count = 1, unlockToo = []) => [
   id,
   {
     format_version: "1.20.10",
@@ -208,7 +225,7 @@ const shaped = (id, pattern, key, result, count = 1) => [
       pattern,
       key,
       result: { item: rid(result), count },
-      unlock: [{ item: rid(result) }],
+      unlock: unlockBy(Object.values(key), result, unlockToo),
     },
   },
 ];
@@ -221,14 +238,14 @@ const shapeless = (id, ingredients, result, count = 1) => [
       tags: ["crafting_table"],
       ingredients,
       result: { item: rid(result), count },
-      // A vanilla result (egg, candle, wool…) unlocks with the Ranching item that makes it.
-      unlock: [{ item: result.startsWith("minecraft:") ? ingredients[0].item : rid(result) }],
+      unlock: unlockBy(ingredients, result),
     },
   },
 ];
 
 const RECIPES = [
-  shaped("butcher_rack", ["SIS", "P P", "P P"], { S: { item: "minecraft:stick" }, I: { item: "minecraft:iron_ingot" }, P: planks }, "butcher_rack"),
+  // The first carcass picked up shows how to make the rack it hangs on.
+  shaped("butcher_rack", ["SIS", "P P", "P P"], { S: { item: "minecraft:stick" }, I: { item: "minecraft:iron_ingot" }, P: planks }, "butcher_rack", 1, ANIMALS.map((a) => rid(a.carcass))),
   shaped("animal_crate", ["PBP", "B B", "PBP"], { P: planks, B: { item: "minecraft:iron_bars" } }, "animal_crate"),
   shaped("cowbell", [" L ", "C C", "CCC"], { L: { item: "minecraft:leather" }, C: { item: "minecraft:copper_ingot" } }, "cowbell"),
   shaped("hitching_post", ["N", "F", "F"], { N: { item: "minecraft:iron_nugget" }, F: { item: "minecraft:oak_fence" } }, "hitching_post"),

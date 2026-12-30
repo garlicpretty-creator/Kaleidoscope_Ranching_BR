@@ -5,7 +5,7 @@
 import { playAtBlock } from "../core/actions.js";
 import { CARE } from "../data/care_config.js";
 import { SPECIES } from "../data/species.js";
-import { ensureSettled, mark, isMarkedToday } from "../care/state.js";
+import { settleIfDue, mark, isMarkedToday } from "../care/state.js";
 import {
   today, getState, setStates, animalsNear, blockGet, blockSet, mainhand, setMainhand,
   isCreative,
@@ -135,7 +135,7 @@ function waterAnimals(block, auto) {
   let used = false;
   for (const e of animals) {
     if (!SPECIES[e.typeId]) continue;
-    ensureSettled(e, day);
+    settleIfDue(e, day);
     if (!isMarkedToday(e, "water")) {
       mark(e, "water");
       used = true;

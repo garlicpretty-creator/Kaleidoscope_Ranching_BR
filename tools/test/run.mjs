@@ -417,7 +417,7 @@ const { runBlockClock, trackBlock } = await import("../../packs/BP/scripts/core/
 const { troughComponent } = await import("../../packs/BP/scripts/custom_components/trough.js");
 const { waterTroughComponent } = await import("../../packs/BP/scripts/custom_components/water_trough.js");
 const { compostBinComponent } = await import("../../packs/BP/scripts/custom_components/compost_bin.js");
-const { manureForkComponent } = await import("../../packs/BP/scripts/events/tools.js");
+const { fertilizerComponent, manureForkComponent } = await import("../../packs/BP/scripts/events/tools.js");
 const NS = "kaleidoscope_ranching";
 const DAY = 24000;
 __setMaxStack(`${NS}:brush`, 1);
@@ -549,6 +549,35 @@ test("M2: a chicken does not eat hay feed", () => {
   equal(state(trough, "fill"), 5, "hay untouched");
 });
 
+test("audit: clearing the manure makes a dirty pen clean the same day, at a trough and at a hay rack", () => {
+  for (const [id, states] of [["trough", { fill: 0, kind: 0 }], ["hay_rack", { hay: 0 }]]) {
+    clearWorld();
+    place(id, at(0), states);
+    const cow = ranch("cow", 1, "female");
+    care.ensureSettled(cow);
+    for (let x = -4; x <= 4; x++) overworld.setBlockType({ x, y: 64, z: 3 }, `${NS}:manure`);
+    runBlockClock();
+    assert(!care.isMarkedToday(cow, "clean"), `${id}: nine piles are dirty`);
+    for (let x = -4; x <= 4; x++) overworld.setBlockType({ x, y: 64, z: 3 }, "minecraft:air");
+    runBlockClock();
+    assert(care.isMarkedToday(cow, "clean"), `${id}: clean once the piles are gone`);
+  }
+});
+
+test("audit: a pass over a settled animal reads its day, not its whole record", () => {
+  clearWorld();
+  const cow = ranch("cow", 1, "female");
+  care.ensureSettled(cow);
+  let reads = 0;
+  const read = cow.getDynamicProperty.bind(cow);
+  cow.getDynamicProperty = (key) => (reads++, read(key));
+  care.settleIfDue(cow);
+  equal(reads, 1, "one read while the day is the same");
+  __skipTime(DAY);
+  care.settleIfDue(cow);
+  equal(read("kr:care_day"), Math.floor(world.getAbsoluteTime() / DAY), "settled on the new day");
+});
+
 // --- 1.1 追加 草場與放牧 ------------------------------------------------------
 
 const pasture = await import("../../packs/BP/scripts/systems/pasture.js");
@@ -626,6 +655,27 @@ test("pasture: a rested pasture gives extra affection; turned off, nothing graze
   assert(!care.isMarkedToday(off, "fed"), "grazing off");
 });
 
+test("audit: a herd kept only on pasture and water has all its needs met; manure still counts", () => {
+  clearWorld();
+  grassPatch(200);
+  place("pasture_post", at(0));
+  place("water_trough", at(4), { water: 3 });
+  const cow = ranch("cow", 1, "female");
+  const pig = ranch("pig", 2, "female");
+  care.mark(cow, "groom");
+  runBlockClock();
+  assert(care.isMarkedToday(pig, "clean"), "the ground is checked for animals that do not graze too");
+  assert(care.needsMetToday(cow), "grazed, watered, groomed and clean");
+  __skipTime(DAY);
+  care.ensureSettled(cow);
+  for (let x = -4; x <= 4; x++) overworld.setBlockType({ x, y: 64, z: 3 }, `${NS}:manure`);
+  runBlockClock();
+  assert(!care.isMarkedToday(cow, "clean"), "nine piles are dirty");
+  for (const [key, permutation] of overworld.blocks) if (permutation.type.id === `${NS}:manure`) overworld.blocks.delete(key);
+  runBlockClock();
+  assert(care.isMarkedToday(cow, "clean"), "clean once they are gone");
+});
+
 test("pasture seed turns the 3×3 dirt around into grass", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -662,6 +712,52 @@ test("M2: compost bin turns four manure and wheat into fertilizer after a day", 
   compostBinComponent.onPlayerInteract({ block: bin, player });
   equal(player.inventory.count(`${NS}:fertilizer`), 4, "fertilizer");
   equal(state(bin, "stage"), 0, "bin reset");
+});
+
+test("audit: a finished compost bin shows and sounds ready on the clock, without a click", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const bin = place("compost_bin", at(0), { stage: 0, manure: 4 });
+  hold(player, "minecraft:wheat");
+  compostBinComponent.onPlayerInteract({ block: bin, player });
+  __skipTime(DAY - 1200);
+  runBlockClock();
+  equal(state(bin, "stage"), 1, "still fermenting");
+  __skipTime(1200);
+  runBlockClock();
+  equal(state(bin, "stage"), 2, "ready");
+  equal(overworld.sounds.at(-1).id, "block.composter.ready", "heard");
+  const heard = overworld.sounds.length;
+  runBlockClock();
+  equal(overworld.sounds.length, heard, "once");
+  compostBinComponent.onPlayerInteract({ block: bin, player });
+  equal(player.inventory.count(`${NS}:fertilizer`), 4, "fertilizer");
+
+  // A bin that lost its start time (pushed by a piston in 1.2.0) starts over, not for ever.
+  const moved = place("compost_bin", at(6), { stage: 1, manure: 4 });
+  runBlockClock();
+  equal(state(moved, "stage"), 1, "the count starts now");
+  __skipTime(DAY);
+  runBlockClock();
+  equal(state(moved, "stage"), 2, "ready a day later");
+});
+
+test("audit: fertilizer grows alfalfa but does not finish a compost bin or a station", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  mc.__defineState(`${NS}:stage`, [0, 1, 2]);
+  mc.__defineState(`${NS}:growth`, [0, 1, 2, 3]);
+  hold(player, `${NS}:fertilizer`, 3);
+  const bin = place("compost_bin", at(0), { stage: 0, manure: 0 });
+  const churn = place("butter_churn", at(2), { stage: 1, busy: false });
+  for (const block of [bin, churn]) fertilizerComponent.onUseOn({ source: player, block });
+  equal(state(bin, "stage"), 0, "the bin stays empty");
+  equal(state(churn, "stage"), 1, "the churn too");
+  equal(player.inventory.count(`${NS}:fertilizer`), 3, "none used up");
+  const crop = place("alfalfa_crop", at(4), { growth: 0 });
+  fertilizerComponent.onUseOn({ source: player, block: crop });
+  equal(state(crop, "growth"), 2, "the crop grows");
+  equal(player.inventory.count(`${NS}:fertilizer`), 2, "one used");
 });
 
 test("M2: one click with a brush is handled once, by M2 only", () => {
@@ -1044,6 +1140,7 @@ test("a placed cheese wheel is cut with a blade into four slices, then is gone",
     if (n < 4) equal(state(wheel, "cut"), n, `cut state ${n}`);
   }
   equal(wheel.permutation.type.id, "minecraft:air", "the last cut takes the wheel");
+  __advance(2); // the spot is forgotten (core/takeAway.js) before the next test puts a wheel there
 });
 
 test("breaking a cheese wheel gives back the whole wheel, or the slices left", () => {
@@ -1242,6 +1339,26 @@ test("using the spot of a drink already drunk gives nothing more", () => {
     equal(overworld.items.length, 0, `${food.item}: nothing dropped`);
     equal(placed.permutation.type.id, "minecraft:air", `${food.item}: still gone`);
   }
+});
+
+test("audit: what a player just finished is not dropped again if the game fires onBreak for it", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const lastBite = (component, typeId, states, x) => {
+    const block = __place(overworld, { x, y: 64, z: 10 }, typeId, states);
+    const brokenBlockPermutation = block.permutation;
+    use(component, block, player);
+    component.onBreak({ block, dimension: overworld, brokenBlockPermutation });
+    equal(overworld.items.length, 0, `${typeId}: nothing dropped`);
+    __advance(2);
+    // The same spot later: a dish broken there drops as ever.
+    breakBlock(component, __place(overworld, { x, y: 64, z: 10 }, typeId, states));
+    equal(overworld.items.length, 1, `${typeId}: broken later, it drops`);
+    overworld.items = [];
+  };
+  for (const [n, food] of DRINKS.entries()) lastBite(PLACED, `${NS}:${food.block}`, {}, 70 + n * 2);
+  hold(player, "minecraft:iron_sword");
+  lastBite(WHEEL, `${NS}:cheese_wheel`, { [`${NS}:cut`]: 3 }, 90);
 });
 
 test("a placed drink is only drunk by a player", () => {
@@ -2010,6 +2127,29 @@ test("no text: filling a trough sounds higher the fuller it gets; a full trough 
   refused(player, "the trough holds another feed");
 });
 
+const { feedBagComponent, gatherIntoBag, readBag } = await import("../../packs/BP/scripts/events/feed_bag.js");
+const bagInHand = (player) => player.inventory.getItem(player.selectedSlotIndex);
+
+test("audit: an empty feed bag takes the feed you carry most of, not the first it meets", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:feed_bag`);
+  player.inventory.setItem(3, new ItemStack("minecraft:apple", 5));
+  player.inventory.setItem(9, new ItemStack("minecraft:wheat", 40));
+  player.inventory.setItem(12, new ItemStack("minecraft:wheat", 8));
+  player.isSneaking = true;
+  feedBagComponent.onUse({ source: player, itemStack: bagInHand(player) });
+  equal(player.inventory.count("minecraft:apple"), 5, "the apples stay");
+  equal(readBag(bagInHand(player)).kind, 1, "grass feed");
+  equal(readBag(bagInHand(player)).units, 48, "all the wheat");
+  // Once it holds a kind it goes on with that kind.
+  player.inventory.setItem(3, new ItemStack("minecraft:apple", 64));
+  player.inventory.setItem(9, new ItemStack("minecraft:wheat", 4));
+  gatherIntoBag(player, bagInHand(player));
+  equal(readBag(bagInHand(player)).units, 52, "more wheat");
+  equal(player.inventory.count("minecraft:apple"), 64, "still no apples");
+});
+
 test("M5: malformed registrations get a readable reason, never a script error", () => {
   const bad = [
     ["register_animal", { id: "kr_test:x", reproduction: "gestation", breedItems: ["minecraft:wheat"], dailyProduct: null }, "dailyProduct"],
@@ -2036,10 +2176,102 @@ test("items beyond one stack are split, not lost", () => {
   equal(dropsOf("kr_test:big_egg").reduce((sum, drop) => sum + drop.item.amount, 0), 5, "all five eggs dropped");
   // A compost bin gives back the manure put into it.
   const bin = __place(overworld, { x: 30, y: 64, z: 0 }, `${NS}:compost_bin`, { [`${NS}:stage`]: 0, [`${NS}:manure`]: 3 });
-  const brokenBlockPermutation = bin.permutation;
-  bin.setType("minecraft:air");
-  compostBinComponent.onPlayerBreak({ block: bin, dimension: overworld, brokenBlockPermutation });
+  breakBlock(compostBinComponent, bin);
   equal(dropsOf(`${NS}:manure_item`).reduce((sum, drop) => sum + drop.item.amount, 0), 3, "manure returned");
+});
+
+const dropped = (typeId) => dropsOf(typeId).reduce((n, drop) => n + drop.item.amount, 0);
+
+test("audit: a compost bin broken once ready gives its fertilizer, by hand or by a blast, once", () => {
+  for (const [stage, item] of [[1, "manure_item"], [2, "fertilizer"]]) {
+    clearWorld();
+    const states = { stage, manure: 4 };
+    breakBlock(compostBinComponent, place("compost_bin", at(0), states));
+    equal(dropped(`${NS}:${item}`), 4, `stage ${stage}: four ${item}, once`);
+    equal(overworld.items.length, 1, "and nothing else");
+    // An explosion fires onBreak alone.
+    const block = place("compost_bin", at(4), states);
+    const brokenBlockPermutation = block.permutation;
+    block.setType("minecraft:air");
+    compostBinComponent.onBreak({ block, dimension: overworld, brokenBlockPermutation });
+    equal(dropped(`${NS}:${item}`), 8, `stage ${stage}: blown up, four more`);
+  }
+});
+
+const { FEEDS: ALL_FEEDS } = await import("../../packs/BP/scripts/data/feeds.js");
+const { MACHINES: FEED_MACHINES } = await import("../../packs/BP/scripts/data/machines.js");
+/** Ranching's own feed rows; tests above register other add-ons' feeds too. */
+const OWN_FEEDS = Object.entries(ALL_FEEDS).filter(([id]) => id.startsWith("minecraft:") || id.startsWith(`${NS}:`));
+
+/** Fills a trough by hand with `n` of an item and breaks it. Returns the drops as [item, amount]. */
+function throughTrough(player, item, n) {
+  clearWorld();
+  const trough = place("trough", at(0), { fill: 0, kind: 0 });
+  hold(player, item, n);
+  player.isSneaking = true;
+  troughComponent.onPlayerInteract({ block: trough, player });
+  equal(state(trough, "fill"), n * ALL_FEEDS[item].units, `${n} ${item} went in`);
+  breakBlock(troughComponent, trough);
+  return overworld.items.map((drop) => [drop.item.typeId, drop.item.amount]);
+}
+
+test("audit: a broken trough gives its feed back, every unit and no more, whatever filled it", () => {
+  const player = __newPlayer(at(0));
+  for (const [item, feed] of OWN_FEEDS) {
+    for (let n = 1; n * feed.units <= 15; n++) {
+      const back = throughTrough(player, item, n);
+      equal(back.reduce((sum, [id, count]) => sum + count * ALL_FEEDS[id].units, 0), n * feed.units, `${n} ${item}: units back`);
+      assert(back.every(([id]) => ALL_FEEDS[id].kind === feed.kind), `${n} ${item}: the same kind of feed`);
+    }
+  }
+  clearWorld();
+  breakBlock(troughComponent, place("trough", at(0), { fill: 0, kind: 0 }));
+  equal(overworld.items.length, 0, "an empty trough gives nothing");
+});
+
+test("audit: no round of trough, hay rack, chaff cutter, crafting table and pellet mill gains feed", () => {
+  const player = __newPlayer(at(0));
+  const hayRack = COMPONENTS[`${NS}:hay_rack`];
+  const recipeOf = (file) => JSON.parse(readFileSync(new URL(`../../packs/BP/recipes/${file}.json`, import.meta.url), "utf8"))["minecraft:recipe_shapeless"];
+  // What each feed is worth in the plain feed of its kind: the most a grid or a machine makes of one.
+  const worth = {};
+  for (const [item, feed] of OWN_FEEDS) worth[item] = feed.units;
+  worth[`${NS}:forage`] = 1;
+  const cuts = [
+    ...["forage_hand", "forage_wheat", "forage_alfalfa", "forage_hay"].map((file) => {
+      const { ingredients, result } = recipeOf(file);
+      equal(ingredients.length, 1, `${file}: one ingredient`);
+      return [ingredients[0].item, ingredients[0].count ?? 1, result.count];
+    }),
+    ...FEED_MACHINES.powered_chaff_cutter.recipes.filter((r) => r.inputs[0].item)
+      .map((r) => [r.inputs[0].item.includes(":") ? r.inputs[0].item : `${NS}:${r.inputs[0].item}`, r.inputs[0].count, r.outputs[0].count]),
+  ];
+  for (const [item, count, made] of cuts) worth[item] = Math.max(worth[item], made / count);
+  equal(worth["minecraft:hay_block"], 18, "a bale is worth its eighteen forage");
+  equal(worth["minecraft:hay_block"], 9 * worth["minecraft:wheat"], "as much as the nine wheat it is made of");
+  // A pellet is worth the feed pressed into it, not the two units it fills.
+  const pressed = FEED_MACHINES.pellet_mill.recipes.map((r) => [`${NS}:${r.inputs[0].item}`, r.inputs[0].count, `${NS}:${r.outputs[0].item}`, r.outputs[0].count]);
+  equal(pressed.length, 3, "three pressed feeds");
+  for (const [, count, pellet, made] of pressed) worth[pellet] = count / made;
+
+  const total = (items) => items.reduce((sum, [id, n]) => sum + worth[id] * n, 0);
+  for (const [item, feed] of OWN_FEEDS) {
+    for (let n = 1; n * feed.units <= 15; n++) {
+      const back = total(throughTrough(player, item, n));
+      assert(back <= worth[item] * n, `trough: ${n} ${item} worth ${worth[item] * n} gives back ${back}`);
+    }
+    if (feed.kind !== 1) continue;
+    clearWorld();
+    const rack = place("hay_rack", at(0), { hay: 0 });
+    hold(player, item, 4);
+    use(hayRack, rack, player);
+    breakBlock(hayRack, rack);
+    const back = total(overworld.items.map((drop) => [drop.item.typeId, drop.item.amount]));
+    assert(back > 0 && back <= worth[item] * 4, `hay rack: ${item} gives back ${back}`);
+  }
+  player.isSneaking = false;
+  // Three feeds pressed into two pellets, poured in and broken out, are those two pellets again.
+  for (const [, , pellet, made] of pressed) equal(JSON.stringify(throughTrough(player, pellet, made)), JSON.stringify([[pellet, made]]), pellet);
 });
 
 // --- M1: vanilla parity ---------------------------------------------------
@@ -2165,7 +2397,7 @@ test("a trough in reach feeds first; the hay rack keeps its hay", () => {
   equal(hayUnits(rack), 9, "hay untouched");
 });
 
-test("breaking a hay rack gives the hay back once, as bales and wheat", () => {
+test("breaking a hay rack gives the feed back once, as forage", () => {
   clearWorld();
   const player = __newPlayer(at(0));
   const rack = place("hay_rack", at(0), { hay: 0 });
@@ -2176,8 +2408,46 @@ test("breaking a hay rack gives the hay back once, as bales and wheat", () => {
   use(HAY_RACK, rack, player);
   player.isSneaking = false;
   breakBlock(HAY_RACK, rack);
-  equal(dropsOf("minecraft:hay_block").reduce((n, d) => n + d.item.amount, 0), 1, "one bale");
-  equal(dropsOf("minecraft:wheat").reduce((n, d) => n + d.item.amount, 0), 4, "four wheat");
+  equal(dropped(`${NS}:forage`), 13, "a forage for each unit: nine for the bale, four for the wheat");
+  equal(overworld.items.length, 1, "and nothing else");
+});
+
+test("audit: chopped hay stored in a hay rack and broken out again is never more hay", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const rack = place("hay_rack", at(0), { hay: 0 });
+  hold(player, `${NS}:forage`, 36); // two bales through the chaff cutter
+  player.isSneaking = true;
+  use(HAY_RACK, rack, player);
+  breakBlock(HAY_RACK, rack);
+  equal(dropped(`${NS}:forage`), 36, "the forage back");
+  equal(dropped("minecraft:hay_block") + dropped("minecraft:wheat"), 0, "no hay and no wheat made of it");
+});
+
+test("audit: a feed bag of grass feed pours into the hay rack; other feed or a full rack says no", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const rack = place("hay_rack", at(0), { hay: 0 });
+  const fillBag = (item, n) => {
+    hold(player, `${NS}:feed_bag`);
+    player.inventory.setItem(5, new ItemStack(item, n));
+    gatherIntoBag(player, bagInHand(player));
+  };
+  hold(player, `${NS}:feed_bag`);
+  use(HAY_RACK, rack, player);
+  refused(player, "an empty bag");
+  fillBag("minecraft:wheat_seeds", 10);
+  use(HAY_RACK, rack, player);
+  refused(player, "a bag of seeds");
+  equal(readBag(bagInHand(player)).units, 10, "the seeds stay in the bag");
+  fillBag("minecraft:wheat", 50);
+  use(HAY_RACK, rack, player);
+  equal(hayUnits(rack), 36, "filled to the top");
+  equal(state(rack, "hay"), 3, "full hay shown");
+  equal(readBag(bagInHand(player)).units, 14, "the rest stays in the bag");
+  equal(overworld.sounds.at(-1).id, "block.composter.fill", "heard");
+  use(HAY_RACK, rack, player);
+  refused(player, "a full rack");
 });
 
 // --- M4: new animals -------------------------------------------------------------
@@ -3003,6 +3273,26 @@ test("food goes into the waste bin one at a time, or a stack when sneaking, and 
   equal(state(bin, "fill"), 0, "empty again");
 });
 
+test("audit: the waste bin hands back the bottle, bowl or cup the food came in", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const bin = binAt();
+  hold(player, "kaleidoscope_ranching:cow_milk", 4);
+  use(BIN, bin, player);
+  equal(held(player, "minecraft:glass_bottle"), 1, "one bottle for one milk");
+  player.isSneaking = true;
+  use(BIN, bin, player);
+  equal(held(player, "minecraft:glass_bottle"), 4, "the rest with the rest");
+  hold(player, "kaleidoscope_ranching:cream_stew", 2);
+  use(BIN, bin, player);
+  equal(held(player, "minecraft:bowl"), 2, "the bowls of a stew");
+  equal(state(bin, "fill"), 1, "six portions in");
+  player.gameMode = "Creative";
+  hold(player, "kaleidoscope_ranching:cow_milk", 4);
+  use(BIN, bin, player);
+  equal(held(player, "minecraft:glass_bottle"), 4, "creative keeps the milk, so no bottles");
+});
+
 test("the waste bin refuses scraps and non-food, stops when full, and spills its contents when broken", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -3502,6 +3792,27 @@ test("1.1: each egg in the nest box shows its own progress: plain, small cracks,
   noText(player, "no read-out");
 });
 
+test("audit: taking eggshells out of an incubator leaves the other eggs warming", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const incubator = incubatorAt();
+  const due = world.getAbsoluteTime() + DAY;
+  blockStore.setBlockData(incubator, { eggs: [{ egg: `${NS}:fertilized_chicken_egg`, species: "chicken", due }], shells: 2, at: world.getAbsoluteTime() });
+  hold(player, "minecraft:stick");
+  use(INCUBATOR, incubator, player);
+  equal(player.inventory.count(`${NS}:eggshell`), 2, "both shells");
+  const left = blockStore.getBlockData(incubator);
+  equal(left.eggs.length, 1, "the egg stays in");
+  equal(left.eggs[0].due, due, "with its progress");
+  equal(left.shells, undefined, "no shells left");
+  use(INCUBATOR, incubator, player);
+  refused(player, "eggs come out to an empty hand only");
+  equal(blockStore.getBlockData(incubator).eggs.length, 1, "still in");
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  use(INCUBATOR, incubator, player);
+  equal(player.inventory.count(`${NS}:fertilized_chicken_egg`), 1, "an empty hand takes it");
+});
+
 test("1.1: a cold incubator pauses with its lamp off; warm again, the eggs go on where they were", () => {
   clearWorld();
   const player = __newPlayer(at(0));
@@ -3650,7 +3961,7 @@ test("1.1: a glow ends with the last brooded egg and does not light the next one
   use(INCUBATOR, incubator, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
   CANDLER.onUseOn({ source: player, block: incubator });
-  hold(player, "minecraft:stick", 1);
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
   use(INCUBATOR, incubator, player); // takes the egg out
   equal(blockStore.getBlockData(incubator).candled, undefined, "no glow kept without eggs");
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
@@ -3802,6 +4113,7 @@ test("M9: the lasso leads a ranch animal; the duster clears a patch of cobweb; d
   RUG.onPlayerInteract({ block: rug, player });
   equal(rug.permutation.getState("kaleidoscope_ranching:color"), "red", "dyed red");
   equal(player.inventory.count("minecraft:red_dye"), 1, "one dye used");
+  equal(overworld.sounds.at(-1).id, "sign.dye.use", "a sound the game has");
 });
 
 test("M9: a leather apron sometimes spares the blade", () => {
@@ -5278,6 +5590,20 @@ test("nursing trough: milk bottles and buckets fill it, the level shows, milk on
   use(NURSING_TROUGH, trough, player);
   refused(player, "no room for another bucket");
   noText(player, "nursing trough");
+});
+
+test("audit: a creative player filling the nursing trough keeps the milk and gets no bottles or buckets", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  player.gameMode = "Creative";
+  const trough = place("nursing_trough", at(0), { fill: 0 });
+  for (const item of [`${NS}:cow_milk`, "minecraft:milk_bucket"]) {
+    hold(player, item);
+    use(NURSING_TROUGH, trough, player);
+    equal(player.inventory.count(item), 1, `${item} kept`);
+  }
+  equal(blockData(trough, {}).portions, 4, "both went in");
+  equal(player.inventory.count("minecraft:glass_bottle") + player.inventory.count("minecraft:bucket"), 0, "nothing handed back");
 });
 
 test("nursing trough: babies in reach drink a portion each pass; three drinks grow them up", () => {
