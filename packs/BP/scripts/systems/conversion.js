@@ -51,7 +51,7 @@ function rememberEgg(event) {
 }
 
 // ## An animal from a spawn egg never despawns in the vanilla game. It arrives as
-// ## "Spawned", like one another pack lets spawn in the wild, so the egg is what tells them apart.
+// ## "Spawned", as a wild one would (from another pack's spawn rules), so the egg tells them apart.
 const recentSpawnEggs = [];
 
 function rememberSpawnEgg({ block, itemStack, beforeItemStack }) {
@@ -60,13 +60,17 @@ function rememberSpawnEgg({ block, itemStack, beforeItemStack }) {
   if (egg?.typeId.endsWith("_spawn_egg")) remember(recentSpawnEggs, block.dimension, block.location);
 }
 
-/** Whether a spawn egg made this animal: one used on a block just now, or one from a dispenser. */
-function fromSpawnEgg(entity) {
-  if (justNear(recentSpawnEggs, entity)) return true;
+// ## A village's animals arrive as "Spawned" too, in its pens as the land is made (a dedicated
+// ## server, 36 villages: all but one pair of 160 animals within 3 blocks of one of these), and the
+// ## vanilla ones never despawn. Nor do those from a spawn egg in a dispenser.
+const PEN_BLOCKS = ["oak_fence", "spruce_fence", "acacia_fence", "sandstone_wall", "hay_block", "dispenser"].map((id) => `minecraft:${id}`);
+const PEN_REACH = 3;
+
+function inPen(entity) {
   const [x, y, z] = [entity.location.x, entity.location.y, entity.location.z].map(Math.floor);
-  const volume = new BlockVolume({ x: x - 2, y: y - 2, z: z - 2 }, { x: x + 2, y: y + 2, z: z + 2 });
+  const volume = new BlockVolume({ x: x - PEN_REACH, y: y - 2, z: z - PEN_REACH }, { x: x + PEN_REACH, y: y + 2, z: z + PEN_REACH });
   try {
-    return !entity.dimension.getBlocks(volume, { includeTypes: ["minecraft:dispenser"] }, true).getBlockLocationIterator().next().done;
+    return !entity.dimension.getBlocks(volume, { includeTypes: PEN_BLOCKS }, true).getBlockLocationIterator().next().done;
   } catch {
     return false;
   }
@@ -109,10 +113,10 @@ function convert(vanilla, cause) {
   }
 
   // ## Animals a player put here or cared about must not despawn after conversion. The game keeps
-  // ## those it knows of (led, bred, lured, from a spawn egg), but no script can ask it which ones
+  // ## those it knows of (led, bred, lured, from a spawn egg or a village), but no script can ask it which ones
   // ## they are, so every animal saved in the world is kept, and so is one born or transformed (a
-  // ## mooshroom sheared into a cow). One "Spawned" just now may be wild.
-  const keep = cause !== "Spawned" || snapshot.nameTag || snapshot.leashHolder || snapshot.saddled || fromSpawnEgg(vanilla);
+  // ## mooshroom sheared into a cow). One "Spawned" just now may be wild, let out by another pack.
+  const keep = cause !== "Spawned" || snapshot.nameTag || snapshot.leashHolder || snapshot.saddled || justNear(recentSpawnEggs, vanilla) || inPen(vanilla);
 
   let ranch;
   try {

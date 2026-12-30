@@ -213,6 +213,19 @@ test("1.2.1: animals already in the world when Ranching is added stay", () => {
   assert(staysHere(kept[0]), "a pen's cow does not despawn");
 });
 
+test("1.2.1: a village's animals stay: they come with its pens, as \"Spawned\"", () => {
+  clearWorld();
+  overworld.setBlockType(at(2, 1), "minecraft:oak_fence");
+  overworld.setBlockType(at(60), "minecraft:sandstone_wall");
+  overworld.__spawnVanilla("minecraft:cow", at(0));
+  overworld.__spawnVanilla("minecraft:cow", { ...at(0), y: 65 });
+  overworld.__spawnVanilla("minecraft:pig", at(61));
+  overworld.__spawnVanilla("minecraft:sheep", at(30));
+  __advance(1);
+  equal(ranching().filter(staysHere).length, 3, "those in the pens");
+  assert(!staysHere(overworld.getEntities({ type: "kaleidoscope_ranching:sheep" })[0]), "not the one in the open");
+});
+
 test("1.2.1: an animal from a vanilla spawn egg stays, by hand or by dispenser; one another pack lets spawn in the wild does not", () => {
   clearWorld();
   const player = __newPlayer(at(0));
