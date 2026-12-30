@@ -546,6 +546,25 @@ for (const path of walk(join(bp, "blocks")).filter((p) => p.endsWith(".json"))) 
   const QUAD = ["leg_fl", "leg_fr", "leg_bl", "leg_br"];
   const BIRD = ["leg_left", "leg_right", "wing_left", "wing_right"];
   const LIMBS = { cow: QUAD, buffalo: QUAD, yak: QUAD, sheep: QUAD, goat: QUAD, pig: QUAD, rabbit: QUAD, chicken: BIRD, duck: BIRD, goose: BIRD, quail: BIRD, turkey: BIRD, alpaca: QUAD };
+  // Every look a render controller can tell apart: young, sex, sheared, saddled, asleep.
+  const LOOKS = Array.from({ length: 32 }, (_, n) => ({ is_baby: n & 1, male: n & 2, is_sheared: n & 4, is_saddled: n & 8, asleep: n & 16 }));
+  /** Whether a bone's own rules (the last one that names it) show it in one look; the parent is not asked. */
+  const shownIn = (rules, name, look) => {
+    let shown = true;
+    for (const [key, rule] of (rules ?? []).flatMap((entry) => Object.entries(entry))) {
+      if (key !== "*" && key !== name) continue;
+      const js = String(rule)
+        .replace(/q\.property\('kaleidoscope_ranching:sex'\) == 'male'/g, look.male ? "true" : "false")
+        .replace(/q\.property\('kaleidoscope_ranching:sleeping'\)/g, look.asleep ? "true" : "false")
+        .replace(/q\.(is_baby|is_sheared|is_saddled)/g, (_, flag) => (look[flag] ? "true" : "false"));
+      if (!/^(?:true|false|[\s!&|()])+$/.test(js)) {
+        fail(`part_visibility of "${name}" not understood: ${rule}`);
+        return false;
+      }
+      shown = Function(`return (${js});`)();
+    }
+    return shown;
+  };
   const geoBones = new Map();
   for (const path of walk(join(rp, "models", "entity")).filter((p) => p.endsWith(".json"))) {
     for (const geo of readJson(path)["minecraft:geometry"] ?? []) geoBones.set(geo.description.identifier, geo.bones ?? []);
@@ -620,6 +639,15 @@ for (const path of walk(join(bp, "blocks")).filter((p) => p.endsWith(".json"))) 
       for (const entry of rc?.part_visibility ?? []) {
         const bone = Object.keys(entry)[0];
         if (bone !== "*") need(bone, "render controller part_visibility");
+      }
+      // Hiding a bone does not hide the bones under it, so each needs its whole condition: with
+      // only "!q.is_sheared" the lambs were drawn inside the grown sheep's fleece.
+      const looks = LOOKS.map((look) => new Set(bones.filter((bone) => shownIn(rc?.part_visibility, bone.name, look)).map((bone) => bone.name)));
+      const byName = new Map(bones.map((bone) => [bone.name, bone]));
+      for (const bone of bones.filter((b) => b.cubes?.length)) {
+        for (let up = byName.get(bone.parent); up; up = byName.get(up.parent)) {
+          if (up.cubes?.length && looks.some((shown) => shown.has(bone.name) && !shown.has(up.name))) fail(`${where}: "${bone.name}" is still drawn when "${up.name}", which it hangs from, is hidden; give it the whole condition`);
+        }
       }
     }
     // Sexed, aged and shearable parts are switched by bone-name prefix (tools/art/animals.py).

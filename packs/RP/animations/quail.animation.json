@@ -36,28 +36,28 @@
           "rotation": [
             0,
             0,
-            "-(q.is_on_ground || q.is_in_water ? 0 : math.sin(q.life_time * 1600) * 40)"
+            "-(q.is_on_ground || q.is_in_water ? 0 : (math.sin(q.life_time * 1600) + 1) * 30)"
           ]
         },
         "b_wing_left": {
           "rotation": [
             0,
             0,
-            "-(q.is_on_ground || q.is_in_water ? 0 : math.sin(q.life_time * 1600) * 40)"
+            "-(q.is_on_ground || q.is_in_water ? 0 : (math.sin(q.life_time * 1600) + 1) * 30)"
           ]
         },
         "a_wing_right": {
           "rotation": [
             0,
             0,
-            "q.is_on_ground || q.is_in_water ? 0 : math.sin(q.life_time * 1600) * 40"
+            "q.is_on_ground || q.is_in_water ? 0 : (math.sin(q.life_time * 1600) + 1) * 30"
           ]
         },
         "b_wing_right": {
           "rotation": [
             0,
             0,
-            "q.is_on_ground || q.is_in_water ? 0 : math.sin(q.life_time * 1600) * 40"
+            "q.is_on_ground || q.is_in_water ? 0 : (math.sin(q.life_time * 1600) + 1) * 30"
           ]
         },
         "b_head": {

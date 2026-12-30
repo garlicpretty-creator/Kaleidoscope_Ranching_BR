@@ -54,7 +54,8 @@ def quad(prefix, cube, warm, size, x, zf, zb, top, warm_h):
 
 
 def ears(prefix, parent, name, x, y, z, size, tilt, pivot_y):
-    """A pair of spear-shaped ears, leaning out a little (the point is painted, see ear_fn). Each
+    """A pair of spear-shaped ears, leaning out a little (a positive z tips the ear at +x outward,
+    as on vanilla's baby horse; the point is painted, see ear_fn). Each
     ear is its own bone (<prefix>ear_left / _right, pivot at the ear's base) so the head shake
     (tools/gen_actions.mjs) can twitch it; the cubes are the same as when the head held them."""
     w = size[0]
@@ -62,7 +63,7 @@ def ears(prefix, parent, name, x, y, z, size, tilt, pivot_y):
     for side, ox, sign in (("left", x, 1), ("right", -(x + w), -1)):
         pivot = [sign * (x + w / 2), pivot_y, z + size[2] / 2]
         out.append((f"{prefix}ear_{side}", parent, pivot,
-                    [(name, [ox, y, z], size, {"rotation": [0, 0, -sign * tilt], "pivot": pivot})]))
+                    [(name, [ox, y, z], size, {"rotation": [0, 0, sign * tilt], "pivot": pivot})]))
     return out
 
 

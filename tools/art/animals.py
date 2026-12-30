@@ -3,8 +3,10 @@
 Bone-name prefixes decide visibility (mirrored by each render controller):
   m_   adult males only          fa_  adult females only
   f_   females and babies        a_   adults only
-  b_   babies only (own rig)     wool_ hidden once sheared
-  saddle  shown when saddled
+  b_   babies only (own rig)     wool_ adults' fleece, hidden once sheared
+  wool_lamb  the lamb's fleece   saddle  adults only, shown when saddled
+Every rule is the bone's whole condition: hiding a bone does not hide the bones under it
+(vanilla's fox hides `head` and still draws its child `head_sleeping`).
 
 Hand-built models in art/animals/<id>/ (art_src/m4_scripts/m1_animals.py) replace the
 procedural geometry and textures below; tools/gen_art.py then only writes the client files.
@@ -24,8 +26,9 @@ VISIBILITY_RULES = [
     ("f_", f"q.is_baby || !({SEX_IS_MALE})", lambda s: s["baby"] or s["sex"] == "female"),
     ("a_", "!q.is_baby", lambda s: not s["baby"]),
     ("b_", "q.is_baby", lambda s: s["baby"]),
-    ("wool_", "!q.is_sheared", lambda s: not s.get("sheared", False)),
-    ("saddle", "q.is_saddled", lambda s: s.get("saddled", False)),
+    ("wool_lamb", "q.is_baby && !q.is_sheared", lambda s: s["baby"] and not s.get("sheared", False)),
+    ("wool_", "!q.is_baby && !q.is_sheared", lambda s: not s["baby"] and not s.get("sheared", False)),
+    ("saddle", "!q.is_baby && q.is_saddled", lambda s: not s["baby"] and s.get("saddled", False)),
 ]
 
 
@@ -457,7 +460,8 @@ def chicken():
         return paint
 
     swing = "math.cos(q.modified_distance_moved * 38.17) * q.modified_move_speed * 80"
-    flap = "q.is_on_ground ? 0 : math.sin(q.life_time * 1600) * 40"
+    # outward only (0 to 60 degrees): a wing swung inward vanishes in the torso (as client.py's)
+    flap = "q.is_on_ground ? 0 : (math.sin(q.life_time * 1600) + 1) * 30"
     return Species(
         "chicken", model, painter, textures, STANDARD_INDEX, ["female", "male", "baby"], STANDARD_PREVIEW,
         {"leg_left": swing, "leg_right": f"-{swing}"}, ("#EEE4CE", "#C83A2C"),

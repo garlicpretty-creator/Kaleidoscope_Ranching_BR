@@ -1059,6 +1059,79 @@ test("1.1 special: the property and the client animations carry the new actions"
   for (const ear of ["a_ear_left", "a_ear_right", "b_ear_left", "b_ear_right"]) assert(bones.some((b) => b.name === ear), `alpaca ${ear} bone`);
 });
 
+{
+  const { lowestPoint } = await import("../posed.mjs");
+  const rpJson = (path) => JSON.parse(readFileSync(new URL(`../../packs/RP/${path}`, import.meta.url), "utf8"));
+  const modelOf = (id) => rpJson(`models/entity/${id}.geo.json`)["minecraft:geometry"][0].bones;
+  const boneOf = (id, name) => modelOf(id).find((b) => b.name === name);
+  const pose = (id, key, file = `${id}.${key === "sleep" ? "sleep" : "actions"}`) => rpJson(`animations/${file}.animation.json`).animations[`animation.${NS}.${id}.${key}`].bones;
+
+  test("animal art: lambs and crias do not wear the grown animal's fleece, nor sheep the lamb's", () => {
+    const shown = (id, bone, look) => {
+      const rules = Object.values(rpJson(`render_controllers/${id}.render_controllers.json`).render_controllers)[0].part_visibility;
+      const rule = Object.assign({}, ...rules)[bone];
+      return Function(`return (${rule.replace(/q\.(\w+)/g, (_, flag) => Boolean(look[flag]))});`)();
+    };
+    for (const [id, bones] of [["sheep", ["wool_body", "wool_head", "wool_tail", "wool_leg_fl"]], ["alpaca", ["wool_coat", "wool_neck", "wool_leg_fl"]]]) {
+      for (const bone of bones) {
+        assert(shown(id, bone, {}), `${id}: ${bone} on an unshorn adult`);
+        assert(!shown(id, bone, { is_sheared: true }), `${id}: ${bone} gone once shorn`);
+        assert(!shown(id, bone, { is_baby: true }), `${id}: ${bone} not on the young`);
+      }
+    }
+    assert(shown("sheep", "wool_lamb", { is_baby: true }) && !shown("sheep", "wool_lamb", {}), "the lamb's wool is the lamb's only");
+    assert(!shown("sheep", "wool_lamb", { is_baby: true, is_sheared: true }), "and goes when it is shorn");
+    assert(!shown("pig", "saddle", { is_baby: true, is_saddled: true }), "no saddle over a piglet");
+  });
+
+  test("animal art: heads are joined to the body, the lamb's cap covers its skull, the alpaca's ears lean out", () => {
+    const meet = (a, b) => [0, 1, 2].every((i) => a.origin[i] < b.origin[i] + b.size[i] && b.origin[i] < a.origin[i] + a.size[i]);
+    for (const id of ["quail", "sheep"]) {
+      const torso = boneOf(id, "a_torso").cubes;
+      assert(boneOf(id, "a_head").cubes.some((head) => torso.some((cube) => meet(head, cube))), `${id}: the head touches the trunk`);
+    }
+    const top = (cube) => cube.origin[1] + cube.size[1];
+    const [skull, , , , cap] = boneOf("sheep", "b_head").cubes;
+    assert(top(cap) > top(skull) + 0.1, "the cap stands proud of the skull");
+    for (const age of ["a", "b"]) {
+      assert(boneOf("alpaca", `${age}_ear_left`).cubes[0].rotation[2] > 0, `${age}: left ear (+x) leans to +x`);
+      assert(boneOf("alpaca", `${age}_ear_right`).cubes[0].rotation[2] < 0, `${age}: right ear leans the other way`);
+    }
+  });
+
+  test("animal art: grazing brings the muzzle near the grass and never under it", () => {
+    for (const id of ["cow", "buffalo", "yak", "sheep", "goat"]) {
+      for (const [bone, baby] of [["a_head", false], ["b_head", true]]) {
+        const { y } = lowestPoint(modelOf(id), pose(id, "graze"), { baby, visible: (b) => b.name === bone });
+        assert(y > 0.5 && y < 6.5, `${id} ${bone}: ${y.toFixed(1)} px above the ground`);
+      }
+    }
+    // The goose and the turkey bow deeper to the grass than to a trough.
+    const dip = (id, key) => Number(/\* ([\d.]+)$/.exec(pose(id, key).head.position?.[1] ?? "")?.[1] ?? 0);
+    for (const id of ["goose", "turkey"]) assert(dip(id, "graze") > dip(id, "eat"), `${id} bows deeper`);
+  });
+
+  test("animal art: asleep, geese and turkeys show their heads, rabbits lay their ears back, tails lie behind the rump", () => {
+    for (const id of ["goose", "turkey", "quail"]) equal(JSON.stringify(pose(id, "sleep").head.rotation), "[0,155,0]", `${id}: the head turned round, not folded into the back`);
+    equal(JSON.stringify(pose("goose", "sleep").b_head.rotation), "[0,155,0]", "the gosling's too");
+    assert(!pose("goose", "sleep").m_knob, "the gander keeps his knob");
+    for (const key of ["sleep", "petted", "eat"]) assert(pose("rabbit", key).a_ears.rotation[0] < 0, `rabbit ${key}: the ears lean back`);
+    for (const id of ["cow", "yak", "buffalo", "alpaca"]) for (const tail of ["a_tail", "b_tail"]) assert(pose(id, "sleep")[tail].rotation[0] > 0, `${id} ${tail}: out behind the rump`);
+    assert(pose("goat", "sleep").a_tail.rotation[0] < 0, "the goat's upright tail tips back");
+  });
+
+  test("animal art: a fluttering bird's wings only swing outward", () => {
+    for (const id of ["chicken", "duck", "goose", "quail", "turkey"]) {
+      const walk = pose(id, "walk", id);
+      for (const [bone, sign] of [["a_wing_left", -1], ["a_wing_right", 1], ["b_wing_left", -1], ["b_wing_right", 1]]) {
+        const angle = (time) => Function("sin", `return (${walk[bone].rotation[2].replace(/math\.sin/g, "sin").replace(/q\.life_time/g, time).replace(/q\.\w+/g, "false")});`)((deg) => Math.sin((deg * Math.PI) / 180));
+        const beat = Array.from({ length: 24 }, (_, i) => sign * angle(i * 0.01));
+        assert(Math.min(...beat) >= 0 && Math.max(...beat) > 45, `${id} ${bone}: ${Math.min(...beat).toFixed(0)} to ${Math.max(...beat).toFixed(0)} degrees`);
+      }
+    }
+  });
+}
+
 // --- M3: carcasses and the butcher rack -----------------------------------
 
 const butcherData = await import("../../packs/BP/scripts/data/butcher.js");

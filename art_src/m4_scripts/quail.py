@@ -33,6 +33,7 @@ RAW = [
     ("a_tail", "body", [0, 5, 3], [("tail", [-1.5, 3.5, 3], [3, 2, 1])]),
     ("head", "body", [0, 6, -4], []),
     ("a_head", "head", [0, 6, -4], [
+        ("neck", [-1, 4.5, -4.5], [2, 2, 2]),       # joins the head to the breast
         ("head", [-2, 6, -6.5], [4, 3, 3]),
         ("bill", [-0.5, 6.5, -7.5], [1, 1, 1]),
     ]),
@@ -126,6 +127,7 @@ def adult(p, sex):
     p.paint("torso", body)
     p.paint("back", lambda f, i, j, w, h, fi: back(f, i, j, w, h, fi) if f == "top" else (streak if f in ("east", "west") else base))
     p.paint("breast", lambda f, i, j, w, h, fi: back(f, i, j, w, h, fi) if f == "top" else front(f, i, j, w, h, fi))
+    p.paint("neck", front)
     p.paint("tail", lambda f, i, j, w, h, fi: streak if f in ("top", "south") and i == 1 else (bar if (i + j) % 3 == 0 else shade))
 
     def wing(f, i, j, w, h, fi):
