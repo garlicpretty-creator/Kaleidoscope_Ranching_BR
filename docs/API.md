@@ -200,7 +200,7 @@
 
 | 欄位 | 內容 |
 | --- | --- |
-| `sleep` | `"lie"`、`"side"`、`"roost"`、`"curl"` 之一。你的動物要定義 `kaleidoscope_ranching:fall_asleep` 與 `kaleidoscope_ranching:wake_up` 兩個事件（設定一個同步屬性並讓牠停下），樂牧在夜裡觸發它們；沒有這兩個事件的動物不睡覺 |
+| `sleep` | `"lie"`、`"side"`、`"roost"`、`"curl"` 之一。你的動物要定義 `kaleidoscope_ranching:fall_asleep` 與 `kaleidoscope_ranching:wake_up` 兩個事件（設定一個同步屬性並讓牠停下），樂牧在夜裡觸發它們；沒有這兩個事件的動物不睡覺。注意：基岩版移除元件組時不會還原 `components` 裡同名的元件，所以若睡覺時用元件組把 `minecraft:movement` 改成 0，`wake_up` 除了移除它，還要加上另一個寫著原本速度的元件組，否則動物醒來後再也不會走 |
 | `moult` | `[物品, 機率]`：好感 4 心以上的成年動物，每天以這個機率掉一個 |
 | `harness` | `true`：可以裝挽具、拉犁，像水牛 |
 | `packBag` | `true`：可以背馱袋，像氂牛。實體要自己有 `minecraft:inventory`（常駐，或由 `kaleidoscope_ranching:put_on_pack_bag` 事件加入） |
