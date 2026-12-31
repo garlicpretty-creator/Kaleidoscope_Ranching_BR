@@ -386,7 +386,7 @@ export const GUIDE_TEXT = {
     ["用了 7 天就會舔完消失。", "It is licked away after 7 days of use."],
   ],
   hitching_post: [
-    ["牽著動物時點它，12 格內你牽著的樂牧動物都會拴在樁上；沒牽動物時再點一次，動物交回給你牽。", "Use it while leading animals: every Ranching animal you lead within 12 blocks is tied to it. Use it again with none on a lead to take them back."],
+    ["牽著動物時點它，10 格內你牽著的樂牧動物都會拴在樁上；沒牽動物時再點一次，動物交回給你牽。", "Use it while leading animals: every Ranching animal you lead within 10 blocks is tied to it. Use it again with none on a lead to take them back."],
     ["拴在樁上的動物晚上不睡覺。打掉拴畜樁時動物會鬆開，牽繩掉落。", "Tied animals do not sleep at night. Breaking the post frees them and drops the leads."],
     ["拿牧笛點它，設為牧羊犬趕畜的集合點。", "Use a Herding Horn on it to make it your sheepdogs' rally point."],
   ],
@@ -558,7 +558,7 @@ export const GUIDE_TEXT = {
     ["每個皮帶輪只能接一條皮帶。打掉皮帶輪時皮帶會掉出來。", "Each pulley takes one belt. Breaking a pulley drops the belt."],
   ],
   clutch: [
-    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
+    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線、紅石火把、日光感測器，隔著方塊也行）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; any redstone signal (lever, button, wire, torch, daylight sensor, also through a block) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
     ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
