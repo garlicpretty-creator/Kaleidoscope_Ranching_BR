@@ -6117,6 +6117,20 @@ test("1.2.1: days away from the players make no animal ill; two days at home wit
   equal(disease.riskOf(cow), "thirst", "and after it");
 });
 
+test("1.2.1: a water trough that has run dry still counts the days: its animals can fall ill of thirst", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  place("water_trough", at(4), { water: 1 });
+  const cow = ranch("cow", 2, "female");
+  runBlockClock();
+  assert(care.isMarkedToday(cow, "water"), "drank the last of it");
+  for (let day = 1; day <= 2; day++) {
+    __skipTime(24000);
+    runBlockClock();
+    equal(disease.riskOf(cow), day === 1 ? null : "thirst", `day ${day} at the dry trough`);
+  }
+});
+
 test("1.2.1: a plain bucket gets no milk from a sick cow, and is not stopped at a healthy one", () => {
   clearWorld();
   world.setDynamicProperty(disease.CFG_DISEASE, true);

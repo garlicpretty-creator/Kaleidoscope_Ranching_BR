@@ -329,7 +329,7 @@ export const GUIDE_TEXT = {
     ["乾草類：小麥、乾草捆、飼草、苜蓿。穀粒類：小麥、甜菜、南瓜、西瓜、火炬花的種子。蔬菜類：胡蘿蔔、馬鈴薯、甜菜根、蘋果、廚餘、生內臟。小麥算乾草類，雞、鴨、鵝、鵪鶉不吃。", "Grass feed: wheat, hay bales, forage and alfalfa. Grain feed: wheat, beetroot, pumpkin, melon and torchflower seeds. Vegetable feed: carrots, potatoes, beetroot, apples, food scraps and raw offal. Wheat is grass feed: chickens, ducks, geese and quail do not eat it."],
     ["8 格內的樂牧動物每天各吃 1 份，只吃自己吃的種類；混合飼料和精飼料大家都吃。", "Ranching animals within 8 blocks eat one unit a day each, of a kind they eat; everyone eats mixed feed and concentrate."],
     ["動物當天吃到飼料、喝到水、被照料、畜欄乾淨，隔天好感度 +1 心。連續 2 天沒吃到會 −1 心。", "An animal fed, watered, cared for and in a clean pen gains a heart the next day. Two days without feed costs a heart."],
-    ["飼槽、乾草架或草場界樁 8 格內的糞便超過 6 坨，畜欄就算不乾淨；清掉後當天就算乾淨。", "More than 6 manure piles within 8 blocks of the trough, hay rack or pasture post make the pen dirty; clear them and it counts as clean the same day."],
+    ["飼槽、乾草架或草場界樁 8 格內的糞便超過 6 坨，畜欄就算不乾淨；清掉後當天就算乾淨。飼槽離一格高的圍欄要空一格，不然動物會踩著它翻出去。", "More than 6 manure piles within 8 blocks of the trough, hay rack or pasture post make the pen dirty; clear them and it counts as clean the same day. Keep a trough one block away from a one-high fence, or animals step onto it and over."],
   ],
   water_trough: [
     ["拿水桶點它裝滿 3 格水；有動物來喝的那天用掉 1 格，一桶水大約 3 天。", "Fill it with a water bucket: 3 levels. Each day animals drink uses one, so a bucket lasts about 3 days."],
