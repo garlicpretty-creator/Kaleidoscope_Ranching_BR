@@ -197,6 +197,13 @@ export function wakeNear(dimension, location, radius, reason) {
   return woken;
 }
 
+/** Whether the cowbell rang for it so lately that it may still be following (systems/cowbell.js). */
+export function underCall(animal) {
+  if (animal.getDynamicProperty(WOKE_QUIET) !== CALL_QUIET.cowbell) return false;
+  const since = world.getAbsoluteTime() - animal.getDynamicProperty(WOKE_AT);
+  return since >= 0 && since < CALL_QUIET.cowbell;
+}
+
 function canSleepNow(animal) {
   if (isLeashed(animal) || isRidden(animal)) return false;
   const woke = animal.getDynamicProperty(WOKE_AT);
@@ -276,8 +283,9 @@ function watchSleepers() {
 export function startSleep() {
   registerClockTask("sleep", settleSleep);
   watchSleepers();
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
-    if (isRanchAnimal(hurtEntity)) wakeUp(hurtEntity, "hurt");
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
+    // ## Damage 0 is a fall that did no harm (a goat's), not a hurt.
+    if (damage > 0 && isRanchAnimal(hurtEntity)) wakeUp(hurtEntity, "hurt");
   });
   system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
     if (id !== "kaleidoscope_ranching:config") return;

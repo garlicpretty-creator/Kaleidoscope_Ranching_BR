@@ -153,12 +153,29 @@
           }
         }
       },
+      "kaleidoscope_ranching:follow_food": {
+        "minecraft:behavior.tempt": {
+          "priority": 4,
+          "speed_multiplier": 1.25,
+          "items": [
+            "minecraft:wheat",
+            "kaleidoscope_ranching:forage",
+            "kaleidoscope_ranching:mixed_feed",
+            "kaleidoscope_ranching:concentrate_feed"
+          ]
+        }
+      },
       "kaleidoscope_ranching:persistent": {
         "minecraft:persistent": {}
       },
       "kaleidoscope_ranching:sleeping": {
         "minecraft:movement": {
           "value": 0
+        }
+      },
+      "kaleidoscope_ranching:awake": {
+        "minecraft:movement": {
+          "value": 0.25
         }
       },
       "kaleidoscope_ranching:seeking": {
@@ -434,7 +451,8 @@
           {
             "remove": {
               "component_groups": [
-                "kaleidoscope_ranching:called"
+                "kaleidoscope_ranching:called",
+                "kaleidoscope_ranching:follow_food"
               ]
             }
           },
@@ -448,11 +466,22 @@
         ]
       },
       "kaleidoscope_ranching:uncalled": {
-        "remove": {
-          "component_groups": [
-            "kaleidoscope_ranching:called"
-          ]
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "kaleidoscope_ranching:called"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "kaleidoscope_ranching:follow_food"
+              ]
+            }
+          }
+        ]
       },
       "kaleidoscope_ranching:sated": {
         "remove": {
@@ -494,24 +523,46 @@
         }
       },
       "kaleidoscope_ranching:fall_asleep": {
-        "add": {
-          "component_groups": [
-            "kaleidoscope_ranching:sleeping"
-          ]
-        },
-        "set_property": {
-          "kaleidoscope_ranching:sleeping": true
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "kaleidoscope_ranching:awake"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "kaleidoscope_ranching:sleeping"
+              ]
+            },
+            "set_property": {
+              "kaleidoscope_ranching:sleeping": true
+            }
+          }
+        ]
       },
       "kaleidoscope_ranching:wake_up": {
-        "remove": {
-          "component_groups": [
-            "kaleidoscope_ranching:sleeping"
-          ]
-        },
-        "set_property": {
-          "kaleidoscope_ranching:sleeping": false
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "kaleidoscope_ranching:sleeping"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "kaleidoscope_ranching:awake"
+              ]
+            },
+            "set_property": {
+              "kaleidoscope_ranching:sleeping": false
+            }
+          }
+        ]
       },
       "kaleidoscope_ranching:add_ear_tag": {
         "sequence": [

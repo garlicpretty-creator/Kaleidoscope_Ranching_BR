@@ -122,8 +122,9 @@ export function registerCareInteractions() {
   });
 
   // Hurt lowers affection (rate-limited).
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity: e }) => {
-    if (!e?.isValid || !SPECIES[e.typeId]) return;
+  // ## The event also comes with damage 0: a goat's own jumps, whose fall its damage_sensor takes off.
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity: e, damage }) => {
+    if (!(damage > 0) || !e?.isValid || !SPECIES[e.typeId]) return;
     const now = system.currentTick;
     const last = e.getDynamicProperty("kr:hurt_t") ?? -Infinity;
     if (now - last < CARE.HURT_COOLDOWN_TICKS && now >= last) return;

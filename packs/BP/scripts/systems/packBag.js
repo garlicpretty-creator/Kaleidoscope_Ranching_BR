@@ -17,7 +17,7 @@
 // (api/ranchingApi.js) and give themselves a `minecraft:inventory`, either
 // always or from an event named `kaleidoscope_ranching:put_on_pack_bag`.
 
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { isBaby } from "../core/animal.js";
 import { animalByType } from "../core/content.js";
@@ -55,6 +55,17 @@ export function putOnPackBag(player, animal) {
   } catch {
     // Another add-on's animal without the event: it must have an inventory already.
   }
+  // ## An event changes the animal a tick later, so the first bag's inventory is not there yet.
+  if (bagOf(animal)) return fasten(player, animal);
+  system.run(() => {
+    if (!animal.isValid || !player.isValid || wearsPackBag(animal)) return;
+    if (mainHand(player)?.getItem()?.typeId !== PACK_BAG) return;
+    fasten(player, animal);
+  });
+}
+
+/** The bag goes from the player's hand onto an animal that has room for one. */
+function fasten(player, animal) {
   if (!bagOf(animal)) return refuse(player, animal);
   animal.setDynamicProperty(PACKED, true);
   showGear(animal, "pack_bag", true);

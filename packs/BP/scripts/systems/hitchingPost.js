@@ -1,6 +1,6 @@
 // 拴畜樁 (hitching post): tie leashed animals to a post so they cannot wander.
 //
-// Use the post while leading animals: every animal you lead within 12 blocks
+// Use the post while leading animals: every animal you lead within 10 blocks
 // is tied to it. Use it again with nothing leashed to you: the tied animals
 // are handed back to you on their leads. Breaking the post drops the leads.
 // With the herding horn in hand it only becomes your rally point (workAnimals.js).
@@ -18,8 +18,8 @@ import { mainHand } from "../core/inventory.js";
 import { pointRally } from "./workAnimals.js";
 
 export const KNOT = rid("hitch_knot");
-const GATHER_RADIUS = 12;
-
+/** ## The engine refuses a lead longer than the animals' leashable max_distance (tools/gen_entities.mjs). */
+const GATHER_RADIUS = 10;
 
 const knotSpot = (location) => ({ x: location.x + 0.5, y: location.y + 0.9, z: location.z + 0.5 });
 
@@ -40,10 +40,24 @@ export function ensureKnot(block) {
 
 export const leash = (entity) => entity.getComponent("minecraft:leashable");
 
-/** Ranch animals within reach whose lead is held by `holder`. */
+/**
+ * Hands the animal's lead to `holder` (a knot or a player). Returns false when it cannot reach:
+ * ## leashTo throws for a lead over 10 blocks, also when a tied animal and the player stand on
+ * ## opposite sides of the post. The animal then keeps the holder it has.
+ */
+export function tieTo(animal, holder) {
+  try {
+    leash(animal).leashTo(holder);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Ranch animals within reach of the post at `location` whose lead is held by `holder`. */
 export function ledBy(holder, dimension, location) {
   return dimension
-    .getEntities({ location, maxDistance: GATHER_RADIUS })
+    .getEntities({ location: knotSpot(location), maxDistance: GATHER_RADIUS })
     .filter((entity) => isRanchAnimal(entity) && leash(entity)?.leashHolder?.id === holder.id);
 }
 
@@ -51,14 +65,14 @@ function use(block, player) {
   const led = ledBy(player, block.dimension, block.location);
   if (led.length) {
     const knot = ensureKnot(block);
-    for (const animal of led) leash(animal).leashTo(knot);
+    if (!led.filter((animal) => tieTo(animal, knot)).length) return refuse(player);
     block.dimension.playSound("leashknot.place", block.location);
     return;
   }
   const knot = findKnot(block);
   const tied = knot ? ledBy(knot, block.dimension, block.location) : [];
   if (!tied.length) return refuse(player); // nobody tied here
-  for (const animal of tied) leash(animal).leashTo(player);
+  if (!tied.filter((animal) => tieTo(animal, player)).length) return refuse(player); // all too far from you
   cue(block, "leashknot.break");
 }
 

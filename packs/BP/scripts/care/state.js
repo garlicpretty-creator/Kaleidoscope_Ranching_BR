@@ -86,7 +86,9 @@ export function mark(e, need, extra = {}) {
     // 1.5 抓癢柱: fed and watered but not yet groomed, it goes looking for a scratching post.
     if (!isMarkedToday(e, "groom")) tryEvent(e, "itchy");
   }
-  if (need === "groom") tryEvent(e, "groomed");
+  // ## Only an animal that has eaten and drunk looks for a post. On a hungry one `groomed` would end
+  // ## its search for the trough: removing a group also takes off what another group had put there.
+  if (need === "groom" && isMarkedToday(e, "fed") && isMarkedToday(e, "water")) tryEvent(e, "groomed");
   return true;
 }
 export function isMarkedToday(e, need) {
