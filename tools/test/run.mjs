@@ -6028,6 +6028,55 @@ test("1.2.1: a goat's harmless jump costs no affection and does not wake it; a r
   assert(!asleep(goat), "and wakes it");
 });
 
+test("1.2.1: an animal looked after before the update is kept as it loads; one nobody touched stays wild", () => {
+  const load = (animal) => (world.afterEvents.entityLoad.fire({ entity: animal }), __advance(2));
+  const kept = (animal) => animal.hasComponent("minecraft:persistent") && !animal.hasComponent("minecraft:despawn");
+  for (const key of ["kr:fed_day", "kr:water_day", "kr:groom_day", "kr:treat_day", "kr:salt_day", "kaleidoscope_ranching:last_milked_day"]) {
+    clearWorld();
+    const [mine, wild] = [ranch("cow", 1, "female"), ranch("cow", 3, "female")];
+    mine.setDynamicProperty(key, 0);
+    wild.setDynamicProperty("kr:care_day", 0); // every animal near a facility is settled daily
+    for (const cow of [mine, wild]) load(cow);
+    assert(kept(mine), `${key}: kept`);
+    assert(!kept(wild), "a wild cow may still despawn");
+  }
+});
+
+test("1.2.1: an animal caught with the lasso is kept", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:lasso`, 1);
+  const cow = ranch("cow", 2, "female");
+  assert(cow.hasComponent("minecraft:despawn"), "wild before");
+  assert(textiles.lassoAnimal(player, cow), "lassoed");
+  __advance(1);
+  assert(cow.hasComponent("minecraft:persistent") && !cow.hasComponent("minecraft:despawn"), "kept");
+});
+
+test("1.2.1: a hitching post or milking rack that goes as it is clicked ties nothing", () => {
+  for (const id of ["hitching_post", "milking_rack", "milking_stall"]) for (const when of ["before", "after"]) {
+    clearWorld();
+    const player = __newPlayer(at(2));
+    const block = place(id, at(0), {});
+    const cow = ranch("cow", 1, "female");
+    cow.leashedTo = player;
+    __click(player, block, { [when]: () => block.setType("minecraft:air") });
+    __advance(2);
+    equal(overworld.entities.filter((e) => e.typeId === `${NS}:hitch_knot`).length, 0, `${id}, gone ${when} it hears of the click: no knot`);
+    equal(cow.getComponent("minecraft:leashable").leashHolder, player, "still on the player's lead");
+  }
+});
+
+test("1.2.1: shearing an alpaca ends its cowbell call, whose timer the fleece takes over", () => {
+  clearWorld();
+  const alpaca = ranch("alpaca", 1, "female");
+  alpaca.triggerEvent(`${NS}:called`);
+  assert(alpaca.getComponent(TEMPT).items.includes(`${NS}:cowbell`), "called");
+  alpaca.triggerEvent(`${NS}:shear`);
+  assert(alpaca.hasComponent("minecraft:is_sheared"), "sheared");
+  sound(alpaca, "the call is over");
+});
+
 test("1.2.1: leads reach 10 blocks: the near animals are tied or handed back, a far one keeps its lead", () => {
   const holderOf = (animal) => animal.getComponent("minecraft:leashable").leashHolder;
   const led = (type, x, player) => {

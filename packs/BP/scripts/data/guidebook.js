@@ -558,7 +558,7 @@ export const GUIDE_TEXT = {
     ["每個皮帶輪只能接一條皮帶。打掉皮帶輪時皮帶會掉出來。", "Each pulley takes one belt. Breaking a pulley drops the belt."],
   ],
   clutch: [
-    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線、紅石火把、日光感測器，隔著方塊也行）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; any redstone signal (lever, button, wire, torch, daylight sensor, also through a block) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
+    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線、紅石火把、日光偵測器，隔著方塊也行）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; any redstone signal (lever, button, wire, torch, daylight detector, also through a block) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
     ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------

@@ -11,13 +11,13 @@
 // ## The animal is tied with the same invisible hitch knot as the hitching
 // ## post (systems/hitchingPost.js).
 
-import { system } from "@minecraft/server";
 import { isBaby, isFemale, keep, speciesOf } from "../core/animal.js";
 import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
 import { containerOf, putInto, takeFrom } from "../core/containers.js";
 import { emitRanchEvent } from "../core/events.js";
 import { production } from "../core/husbandry.js";
 import { rid } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { dropItems } from "../core/inventory.js";
 import { today } from "../core/time.js";
 import { ensureKnot, findKnot, free, ledBy, tieTo } from "./hitchingPost.js";
@@ -85,7 +85,7 @@ const brokenType = (event) => event.brokenBlockPermutation?.type?.id;
 
 export const milkingRackComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => tieOrUntie(block, player));
+    if (player) nextTick(block, player, tieOrUntie);
   },
   onPlayerBreak(event) {
     free(event.dimension ?? event.block.dimension, event.block.location, brokenType(event));

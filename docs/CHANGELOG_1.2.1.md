@@ -68,7 +68,7 @@
 - 使用方塊的同一瞬間方塊被破壞或炸掉，手上的東西不會再消失。
 - 剪毛站離玩家很遠時，不會再每一輪都從同一隻羊身上剪出毛。
 - 屠體分切機切到一半打掉，會還回整隻屠體，不再掉出全部肉塊；也能處理其他附加包的屠體。
-- 離合器半秒內就會回應紅石訊號，按鈕、紅石火把、日光感測器和隔著方塊傳來的訊號也有用；放下時已經有訊號，會立刻斷開。
+- 離合器半秒內就會回應紅石訊號，按鈕、紅石火把、日光偵測器和隔著方塊傳來的訊號也有用；放下時已經有訊號，會立刻斷開。
 - 放下第 65 個動力方塊、網路超過上限時，會發出低音並冒煙。
 - 刮糞板能越過草、地毯、雪層和火把。
 - 蒸汽鍋爐沒有水時加燃料，會嘶一聲冒小煙，不再像點著了火。
@@ -82,13 +82,16 @@
 
 ### 修正：動物
 
-- 用原版生怪蛋放出的動物、村莊圍欄裡的動物，走遠後不會再消失。
+- 用原版生成蛋放出的動物、村莊圍欄裡的動物，走遠後不會再消失。
 - 馴服的狼用牧笛可以變成牧羊犬了，原本一直做不到。牠只聽馴服牠的人；更新前馴服的狼，歸第一個拿牧笛點牠的人。
 - 雞、鴨、鵝、鵪鶉、火雞從高處落下不會受傷。
+- 用套索牽過的動物，走遠後不會再消失。
+- 更新前餵過、摸過、刷過或擠過奶的動物，載入後會留下來，不再自然消失。
+- 牧鈴召集時剪了羊駝的毛，召集會照常結束。
 - 拴畜樁、擠奶架、多欄擠奶架、踏車上面放木桶或其他完整方塊時，拴著的動物不會再掙脫；被打到或旁邊爆炸也不會。
 - 牽繩最遠 10 格（圖鑑原本寫 12 格）。用拴畜樁時，太遠的動物會繼續由你牽著，不影響其他動物。
 - 氂牛第一次使用馱袋就能裝上，不必點兩次。
-- 山羊自己跳下來不再扣好感度，也不會吵醒牠。
+- 山羊自己跳下來、沒有受傷時，不再扣好感度，也不會吵醒牠。
 - 動物還沒吃東西時先撫摸或刷毛，牠還是會走去飼槽。
 - 重新載入世界後，被吵醒過的動物不再一直睡不著；睡著的動物照樣會被驚醒。
 - 動物死亡時掉落挽具、犁和披毯。
@@ -123,7 +126,7 @@
 - 飼槽和水槽看得出剩多少；鹽磚會越舔越小。
 - 水槽已滿時不會再倒掉整桶水。
 - 草場界樁的範圍還沒全部載入時會晚一點再數草，不會讓動物餓一整天。
-- 肥料對廚房的作物有用了（番茄、辣椒、生菜、茶樹、稻米）；用在瓶子草上會連上半部一起長，上方沒有空間時不會消耗。
+- 肥料對廚房的作物有用了（番茄、辣椒、生菜、茶樹、稻米）；用在豬籠草作物上會連上半部一起長，上方沒有空間時不會消耗。
 - 肥料可以催熟只差一階段的地獄疙瘩和可可豆，也不會再浪費在仙人掌、甘蔗和已經成熟的甜莓灌木叢上。
 - 打掉氂牛的糞便後，別的動物在同一格留下的糞便不會再變成乾氂牛糞。
 - 乳清倒進飼槽、飼料袋或自動餵食器時，還回玻璃瓶。
@@ -163,6 +166,7 @@
 
 - 《森羅物語：廚房》v1.6.10 的石磨仍不認樂牧的牛、羊、山羊。
 - 如果另一個附加包也改了原版牛、羊、豬、雞、兔的生成規則，野生動物仍可能變多。
+- 更新前就換成樂牧版本、但從沒餵過或照顧過的動物，走遠後仍可能消失。更新後用牽繩牽一下或刷一次毛，牠們就會留下。
 - 用 `/summon` 叫出的原版動物，沒有取名又不在圍欄旁時，走遠後可能消失。
 
 ---
@@ -231,7 +235,7 @@ All of these are in 1.2.0.
 - When a block is broken or blown up at the very moment you use it, what you hold is no longer lost.
 - A shearing station far from every player no longer takes wool from the same sheep on every pass.
 - A carcass cutter broken mid-cut gives the carcass back instead of every cut. It also takes carcasses from other add-ons.
-- A clutch answers redstone within half a second, so buttons work too, and so do redstone torches, daylight sensors and signals through a block; one placed with a signal already on it cuts the line at once.
+- A clutch answers redstone within half a second, so buttons work too, and so do redstone torches, daylight detectors and signals through a block; one placed with a signal already on it cuts the line at once.
 - When the 65th power block overloads a network, it plays a low note and smokes.
 - The manure scraper passes over grass, carpets, snow layers and torches.
 - Fuelling a steam boiler that has no water fizzles instead of looking lit.
@@ -248,6 +252,9 @@ All of these are in 1.2.0.
 - Animals from vanilla spawn eggs and those in village pens no longer vanish when you go away.
 - A wolf you tamed can become a sheepdog with the Herding Horn; it never worked before. It obeys only its tamer. A wolf tamed before this version goes to the first player who uses the horn on it.
 - Chickens, ducks, geese, quails and turkeys take no fall damage.
+- Animals caught with the Lasso no longer vanish when you go away.
+- Animals you fed, petted, brushed or milked before this update are kept once they load, and no longer vanish.
+- Shearing an alpaca during a cowbell call no longer makes the call go on after its minute.
 - Animals tied to a Hitching Post, Milking Rack, Milking Stall or Treadmill stay tied with a barrel or another full block on top, and when the post is hit or something explodes beside it.
 - Leads reach 10 blocks (the guidebook said 12). A Hitching Post leaves animals farther away on your lead and still ties the others.
 - A Pack Bag goes on a yak at the first use, not the second.
@@ -326,4 +333,5 @@ All of these are in 1.2.0.
 
 - The millstone of *Kaleidoscope Cookery* v1.6.10 still does not accept Ranching cows, sheep and goats.
 - If another add-on also changes the spawn rules of vanilla cows, sheep, goats, pigs, chickens or rabbits, wild animals may still pile up.
+- Animals that became Ranching ones before this update, and that you never fed or cared for, may still vanish when you go away. Lead or brush each one once after updating and it stays.
 - Vanilla animals made with `/summon` may vanish when you go away, unless they are named or stand near a fence.

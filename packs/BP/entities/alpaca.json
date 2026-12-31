@@ -594,11 +594,23 @@
         ]
       },
       "kaleidoscope_ranching:shear": {
-        "add": {
-          "component_groups": [
-            "kaleidoscope_ranching:sheared"
-          ]
-        }
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "kaleidoscope_ranching:called"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "kaleidoscope_ranching:follow_food",
+                "kaleidoscope_ranching:sheared"
+              ]
+            }
+          }
+        ]
       },
       "kaleidoscope_ranching:regrow_wool": {
         "remove": {

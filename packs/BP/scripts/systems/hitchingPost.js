@@ -9,14 +9,16 @@
 // ## "hitch knot" entity (kaleidoscope_ranching:hitch_knot) on top of it and
 // ## the animals are leashed to that. The knot's id is stored in block data.
 
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
 import { isRanchAnimal } from "../core/animal.js";
 import { rid } from "../core/ids.js";
 import { cue, refuse } from "../core/feedback.js";
+import { nextTick } from "../core/interact.js";
 import { mainHand } from "../core/inventory.js";
 import { pointRally } from "./workAnimals.js";
 
+const POST = rid("hitching_post");
 export const KNOT = rid("hitch_knot");
 /** ## The engine refuses a lead longer than the animals' leashable max_distance (tools/gen_entities.mjs). */
 const GATHER_RADIUS = 10;
@@ -90,9 +92,10 @@ const brokenType = (event) => event.brokenBlockPermutation?.type?.id;
 
 export const hitchingPostComponent = {
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    // ## Broken in the same tick, the post may be gone before it hears of the click.
+    if (!player || block.typeId !== POST) return;
     if (mainHand(player)?.getItem()?.typeId === rid("herding_horn")) return pointRally(player, block);
-    system.run(() => use(block, player));
+    nextTick(block, player, use);
   },
   onPlayerBreak(event) {
     free(event.dimension ?? event.block.dimension, event.block.location, brokenType(event));
