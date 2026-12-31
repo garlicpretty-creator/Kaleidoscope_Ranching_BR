@@ -11,7 +11,7 @@
 
 import { world } from "@minecraft/server";
 import { getBlockData, setBlockData, takeBlockData } from "../core/blockStore.js";
-import { isRanchAnimal } from "../core/animal.js";
+import { isRanchAnimal, keep } from "../core/animal.js";
 import { rid } from "../core/ids.js";
 import { cue, refuse } from "../core/feedback.js";
 import { nextTick } from "../core/interact.js";
@@ -50,6 +50,7 @@ export const leash = (entity) => entity.getComponent("minecraft:leashable");
 export function tieTo(animal, holder) {
   try {
     leash(animal).leashTo(holder);
+    keep(animal); // a player's animal, whoever put it on the lead
     return true;
   } catch {
     return false;

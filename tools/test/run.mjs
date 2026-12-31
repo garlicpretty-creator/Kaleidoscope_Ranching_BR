@@ -6051,6 +6051,13 @@ test("1.2.1: an animal caught with the lasso is kept", () => {
   assert(textiles.lassoAnimal(player, cow), "lassoed");
   __advance(1);
   assert(cow.hasComponent("minecraft:persistent") && !cow.hasComponent("minecraft:despawn"), "kept");
+  // Tied to a post, whatever put it on the lead.
+  const other = ranch("cow", 1, "female", 1);
+  other.leashedTo = player;
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  __click(player, place("hitching_post", at(0, 1), {}), {});
+  __advance(2);
+  assert(other.hasComponent("minecraft:persistent") && !other.hasComponent("minecraft:despawn"), "tied: kept");
 });
 
 test("1.2.1: a hitching post or milking rack that goes as it is clicked ties nothing", () => {
