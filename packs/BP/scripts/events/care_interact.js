@@ -113,7 +113,8 @@ export function registerCareInteractions() {
 
   // Fallback / in-air use.
   world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
-    if (!player || !itemStack || !isTool(itemStack.typeId) || handledThisTick(player)) return;
+    // ## The event comes after the use: the player may have left the game by then.
+    if (!player?.isValid || !itemStack || !isTool(itemStack.typeId) || handledThisTick(player)) return;
     const hit = player
       .getEntitiesFromViewDirection({ maxDistance: 5, families: [FAMILY_LIVESTOCK] })
       .find((h) => SPECIES[h.entity.typeId]);
@@ -122,8 +123,9 @@ export function registerCareInteractions() {
   });
 
   // Hurt lowers affection (rate-limited).
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity: e }) => {
-    if (!e?.isValid || !SPECIES[e.typeId]) return;
+  // ## The event also comes with damage 0: a goat's own jumps, whose fall its damage_sensor takes off.
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity: e, damage }) => {
+    if (!(damage > 0) || !e?.isValid || !SPECIES[e.typeId]) return;
     const now = system.currentTick;
     const last = e.getDynamicProperty("kr:hurt_t") ?? -Infinity;
     if (now - last < CARE.HURT_COOLDOWN_TICKS && now >= last) return;

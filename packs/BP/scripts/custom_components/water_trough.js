@@ -147,6 +147,8 @@ function waterAnimals(block, auto) {
   const animals = animalsNear(block);
   if (animals.length === 0) return;
   const day = today();
+  // ## Also when it is dry: a day at an empty trough is a day without water (systems/disease.js).
+  for (const e of animals) if (SPECIES[e.typeId]) settleIfDue(e, day);
   const level = auto ? 1 : getState(block, "water");
   // ## A level serves the whole herd for its day, so the last one still counts for those whose turn
   // ## comes in a later pass (animalsNear).
@@ -157,7 +159,6 @@ function waterAnimals(block, auto) {
   let used = false;
   for (const e of animals) {
     if (!SPECIES[e.typeId]) continue;
-    settleIfDue(e, day);
     if (!isMarkedToday(e, "water")) {
       mark(e, "water");
       used = true;

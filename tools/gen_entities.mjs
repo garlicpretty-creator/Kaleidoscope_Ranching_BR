@@ -21,18 +21,21 @@ const rid = (id) => (id.includes(":") ? id : `${NS}:${id}`);
 const g = (name) => `${NS}:${name}`;
 
 // Species built in M1. M4 adds duck, goose, buffalo and yak here.
+// wildBabies: percent of naturally spawned ones that are young, as in vanilla (naturalSpawn below).
 const TUNING = {
-  cow: { family: "cow", health: 10, speed: 0.25, box: [0.9, 1.3], mass: 1.0, bucketMilk: true },
-  sheep: { family: "sheep", health: 8, speed: 0.25, box: [0.9, 1.3], mass: 0.75, wool: true },
-  goat: { family: "goat", health: 10, speed: 0.2, box: [0.9, 1.3], mass: 0.75, bucketMilk: true, goat: true },
-  pig: { family: "pig", health: 10, speed: 0.25, box: [0.9, 0.9], mass: 0.75, saddle: true },
-  chicken: { family: "chicken", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true },
-  rabbit: { family: "rabbit", health: 3, speed: 0.3, box: [0.4, 0.5], mass: 0.4, variants: 6 },
+  cow: { family: "cow", health: 10, speed: 0.25, box: [0.9, 1.3], mass: 1.0, bucketMilk: true, wildBabies: 5 },
+  sheep: { family: "sheep", health: 8, speed: 0.25, box: [0.9, 1.3], mass: 0.75, wool: true, wildBabies: 5 },
+  goat: { family: "goat", health: 10, speed: 0.2, box: [0.9, 1.3], mass: 0.75, bucketMilk: true, goat: true, wildBabies: 5 },
+  pig: { family: "pig", health: 10, speed: 0.25, box: [0.9, 0.9], mass: 0.75, saddle: true, wildBabies: 5 },
+  chicken: { family: "chicken", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true, wildBabies: 5 },
+  rabbit: { family: "rabbit", health: 3, speed: 0.3, box: [0.4, 0.5], mass: 0.4, variants: 6, wildBabies: 25 },
   // M4. No vanilla counterpart, so they also get spawn rules (SPAWN below).
   duck: { family: "duck", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true, swims: true },
   goose: { family: "goose", health: 8, speed: 0.25, box: [0.7, 1.0], mass: 0.6, noFallDamage: true, swims: true, guard: true },
-  buffalo: { family: "buffalo", health: 14, speed: 0.2, box: [1.1, 1.4], mass: 1.2 },
-  yak: { family: "yak", health: 12, speed: 0.22, box: [1.0, 1.4], mass: 1.1, packBag: true },
+  // ## No wider than 0.9: at 1.0 or 1.1 the game finds no path out of a fence corner, and the animal
+  // ## stands there for good (seen on the server: 8 of 16 buffalo within 8 minutes; none at 0.9).
+  buffalo: { family: "buffalo", health: 14, speed: 0.2, box: [0.9, 1.4], mass: 1.2 },
+  yak: { family: "yak", health: 12, speed: 0.22, box: [0.9, 1.4], mass: 1.1, packBag: true },
   // 1.1 追加 新動物 (docs/1.1_追加企劃書.md 二)
   quail: { family: "quail", health: 3, speed: 0.25, box: [0.4, 0.5], mass: 0.3, noFallDamage: true },
   turkey: { family: "turkey", health: 10, speed: 0.22, box: [0.8, 1.1], mass: 0.7, noFallDamage: true },
@@ -68,7 +71,93 @@ const SPAWN = {
   ],
 };
 
+// The animals that replace a vanilla one spawn by themselves, with the vanilla animal's own rules
+// (the newest spawn_rules of each up to vanilla 1.26.71: cow, sheep, pig, chicken and goat
+// 1.21.40, rabbit 1.26.50), and the vanilla animal gets a rule without conditions, which never
+// spawns anything.
+// ## The game only counts animals it spawned itself towards the animal cap. An animal spawned by
+// ## script never counts, whatever its type or rules, so swapping every wild vanilla animal for a
+// ## Ranching one freed its place at once and the wild animals piled up. systems/conversion.js now
+// ## only sees spawn eggs, commands, structures, other packs and older worlds.
+const inBiome = (...tags) => (tags.length === 1 ? { test: "has_biome_tag", value: tags[0] } : { any_of: tags.map((tag) => inBiome(tag)) });
+const GRASS = ["minecraft:grass_block"];
+const RABBIT_GROUND = ["minecraft:grass", "minecraft:snow", "minecraft:sand", "minecraft:snow_layer"];
+const VANILLA_SPAWN = {
+  cow: [{ biomes: inBiome("animal"), blocks: GRASS, weight: 8, herd: [2, 3] }],
+  sheep: [
+    { biomes: inBiome("animal"), blocks: GRASS, weight: 12, herd: [2, 3] },
+    { biomes: inBiome("meadow", "cherry_grove"), blocks: GRASS, weight: 2, herd: [2, 4] },
+  ],
+  goat: [
+    {
+      biomes: inBiome("snowy_slopes", "jagged_peaks", "frozen_peaks"),
+      blocks: [
+        "stone", "granite", "polished_granite", "diorite", "polished_diorite", "andesite", "polished_andesite",
+        "snow", "powder_snow", "snow_layer", "packed_ice", "gravel",
+      ].map((id) => `minecraft:${id}`),
+      weight: 5,
+      herd: [1, 3],
+    },
+  ],
+  pig: [{ biomes: inBiome("animal", "cherry_grove"), blocks: GRASS, weight: 10, herd: [1, 3] }],
+  chicken: [{ biomes: inBiome("animal"), blocks: GRASS, ...CHICKEN }],
+  rabbit: [
+    {
+      biomes: {
+        any_of: [
+          { all_of: [inBiome("taiga"), { test: "has_biome_tag", operator: "!=", value: "mega" }] },
+          { test: "is_snow_covered", value: true },
+          inBiome("desert"),
+        ],
+      },
+      blocks: RABBIT_GROUND,
+      weight: 4,
+      herd: [2, 3],
+    },
+    { biomes: inBiome("flower_forest", "snowy_slopes"), blocks: RABBIT_GROUND, weight: 4, herd: [2, 3] },
+    { biomes: inBiome("grove"), blocks: RABBIT_GROUND, weight: 8, herd: [2, 3] },
+    { biomes: inBiome("meadow", "cherry_grove"), blocks: RABBIT_GROUND, weight: 2, herd: [2, 6] },
+    { biomes: inBiome("dappled_forest"), blocks: ["minecraft:grass"], weight: 4, herd: [2, 4] },
+  ],
+};
+
 const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+// What a wild animal of its own accord is born with, as the vanilla entity decides it in its
+// spawn event: now and then a young one, a fleece colour by climate, a coat by biome. Run by the
+// spawn rules only (the herd's `event`), so an animal spawned by script (a birth, a crate, a
+// conversion) keeps the look the script gives it.
+const COLORS = { white: 0, pink: 6, gray: 7, light_gray: 8, brown: 12, black: 15 };
+const FLEECES = {
+  temperate: { white: 81836, black: 5000, light_gray: 5000, gray: 5000, brown: 3000, pink: 164 },
+  cold: { black: 81836, light_gray: 5000, gray: 5000, white: 5000, brown: 3000, pink: 164 },
+  warm: { brown: 81836, gray: 5000, light_gray: 5000, white: 5000, black: 3000, pink: 164 },
+};
+const COATS = { brown: 0, white: 1, black: 2, splotched: 3, desert: 4, salt: 5 };
+
+function naturalSpawn(t) {
+  const steps = [
+    { randomize: [{ weight: 100 - t.wildBabies, trigger: g("grow_up") }, { weight: t.wildBabies, trigger: g("become_baby") }] },
+  ];
+  const cold = inBiome("spawns_cold_variant_farm_animals");
+  const warm = inBiome("spawns_warm_variant_farm_animals");
+  if (t.wool) {
+    const fleece = (filters, climate) => ({
+      filters,
+      randomize: Object.entries(FLEECES[climate]).map(([color, weight]) => ({ weight, trigger: g(`set_color_${COLORS[color]}`) })),
+    });
+    steps.push(fleece(cold, "cold"), fleece({ all_of: [warm, { none_of: [cold] }] }, "warm"), fleece({ none_of: [cold, warm] }, "temperate"));
+  }
+  if (t.variants) {
+    const coat = (weights) => Object.entries(weights).map(([name, weight]) => ({ weight, trigger: g(`set_variant_${COATS[name]}`) }));
+    steps.push(
+      { randomize: coat({ brown: 50, black: 40, salt: 10 }) },
+      { filters: { test: "is_biome", value: "desert" }, trigger: g(`set_variant_${COATS.desert}`) },
+      { filters: { test: "is_snow_covered", value: true }, randomize: coat({ white: 80, splotched: 20 }) }
+    );
+  }
+  return { sequence: steps };
+}
 
 // A gander drives hostile mobs off: adult males only (babies never pick a target).
 function guardComponents() {
@@ -157,8 +246,18 @@ function buildEntity(animal, t) {
     "minecraft:type_family": { family: [t.family, "mob", "ranching_livestock", `ranching_${sex}`] },
   });
 
+  // ## Removing a component group takes its components off the entity for good, even those the base
+  // ## `components` also have (measured on Bedrock Dedicated Server 1.26.71): the engine does not fall
+  // ## back to the base. A group that replaces a base component therefore needs a counterpart that puts
+  // ## the base value back, added by the event that ends it: `sleeping` has `awake`, `called` has
+  // ## `follow_food`. tools/validate.mjs refuses an event that leaves an animal without one.
+  const movement = { "minecraft:movement": { value: t.speed } };
+
   // A pig follows the rider's carrot on a stick as well, as in vanilla (tempted only: it does not eat it).
   const tempting = [...animal.temptItems.map(rid), ...(t.saddle ? ["minecraft:carrot_on_a_stick"] : [])];
+
+  // Coming to food in a player's hand.
+  const followFood = tempting.length ? { "minecraft:behavior.tempt": { priority: 4, speed_multiplier: 1.25, items: tempting } } : {};
 
   const adult = {
     "minecraft:experience_reward": { on_death: "q.last_hit_by_player ? Math.Random(1, 3) : 0" },
@@ -212,6 +311,8 @@ function buildEntity(animal, t) {
     // Rung for by the cowbell (systems/cowbell.js): follow a player holding it
     // from far away for one minute.
     [g("called")]: {
+      // ## Without it an animal finds no path further than 16 blocks: called from beyond, it stood still.
+      "minecraft:follow_range": { value: 32, max: 32 },
       "minecraft:behavior.tempt": {
         priority: 3,
         speed_multiplier: 1.3,
@@ -221,9 +322,11 @@ function buildEntity(animal, t) {
       },
       "minecraft:timer": { looping: false, time: 60, time_down_event: { event: g("uncalled"), target: "self" } },
     },
+    [g("follow_food")]: followFood,
     [g("persistent")]: { "minecraft:persistent": {} },
     // 1.1 動物作息 (systems/sleep.js): lying down for the night.
     [g("sleeping")]: { "minecraft:movement": { value: 0 } },
+    [g("awake")]: movement,
     // 企劃書: 動物會主動走向飼槽與水槽. Present until the animal has eaten and
     // drunk today (care/state.js triggers `sated`), added back when the next
     // day is settled (`hungry`), so a fed herd does not crowd its troughs all day.
@@ -331,7 +434,7 @@ function buildEntity(animal, t) {
     },
     // Death drops are handled by script (the carcass); see systems/carcass.js.
     "minecraft:loot": { table: `loot_tables/${NS}/empty.json` },
-    "minecraft:movement": { value: t.speed },
+    ...movement,
     "minecraft:navigation.walk": t.swims
       ? { can_path_over_water: true, can_swim: true, avoid_water: false, avoid_damage_blocks: true }
       : { can_path_over_water: true, avoid_water: true, avoid_damage_blocks: true },
@@ -352,16 +455,11 @@ function buildEntity(animal, t) {
     // sounds themselves are mapped per animal in RP sounds.json (SOUNDS below).
     "minecraft:ambient_sound_interval": { value: 8.0, range: 16.0, event_name: "ambient" },
     ...(t.goat ? goatJump() : {}),
+    ...followFood,
   };
-  if (animal.temptItems.length) {
-    components["minecraft:behavior.tempt"] = {
-      priority: 4,
-      speed_multiplier: 1.25,
-      items: tempting,
-    };
-  }
+  // ## A boolean: in format 1.21.0 the engine ignores the text "no" and the damage goes through.
   if (t.noFallDamage) {
-    components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: "no" } };
+    components["minecraft:damage_sensor"] = { triggers: { cause: "fall", deals_damage: false } };
   }
   // The high jump needs the vanilla goat's softer landing: 10 points less from every fall.
   if (t.goat) {
@@ -416,17 +514,22 @@ function buildEntity(animal, t) {
         { add: { component_groups: adultGroups } },
       ],
     },
+    ...(t.wildBabies ? { [g("natural_spawn")]: naturalSpawn(t) } : {}),
     [g("make_persistent")]: {
       sequence: [{ remove: { component_groups: [g("wild")] } }, { add: { component_groups: [g("persistent")] } }],
     },
-    [g("called")]: { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("called")] } }] },
-    [g("uncalled")]: { remove: { component_groups: [g("called")] } },
+    [g("called")]: { sequence: [{ remove: { component_groups: [g("called"), g("follow_food")] } }, { add: { component_groups: [g("called")] } }] },
+    [g("uncalled")]: { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("follow_food")] } }] },
     [g("sated")]: { remove: { component_groups: [g("seeking")] } },
     [g("hungry")]: { sequence: [{ remove: { component_groups: [g("itchy")] } }, { add: { component_groups: [g("seeking")] } }] },
     [g("itchy")]: { add: { component_groups: [g("itchy")] } },
     [g("groomed")]: { remove: { component_groups: [g("itchy")] } },
-    [g("fall_asleep")]: { add: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: true } },
-    [g("wake_up")]: { remove: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: false } },
+    [g("fall_asleep")]: {
+      sequence: [{ remove: { component_groups: [g("awake")] } }, { add: { component_groups: [g("sleeping")] }, set_property: { [SLEEPING]: true } }],
+    },
+    [g("wake_up")]: {
+      sequence: [{ remove: { component_groups: [g("sleeping")] } }, { add: { component_groups: [g("awake")] }, set_property: { [SLEEPING]: false } }],
+    },
     // M2's ear tag triggers this (data/m1_contract.js EVENT_ADD_EAR_TAG).
     [g("add_ear_tag")]: {
       sequence: [{ remove: { component_groups: [g("wild")] } }, { add: { component_groups: [g("persistent")] } }],
@@ -444,8 +547,10 @@ function buildEntity(animal, t) {
     events[g("regrow_wool")] = { remove: { component_groups: [g("sheared")] } };
   }
   if (t.shearable) {
-    events[g("shear")] = { add: { component_groups: [g("sheared")] } };
-    events[g("regrow_wool")] = { remove: { component_groups: [g("sheared")] } };
+    // ## An animal has one timer: the fleece's takes the place of a cowbell call's, so the call ends here.
+    events[g("shear")] = { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("follow_food"), g("sheared")] } }] };
+    // ## Regrown while it is called: taking the fleece's timer off takes the call's too, so it ends here as well.
+    events[g("regrow_wool")] = { sequence: [{ remove: { component_groups: [g("called"), g("sheared")] } }, { add: { component_groups: [g("follow_food")] } }] };
   }
   if (t.variants) {
     const all = range(t.variants).map((i) => g(`variant_${i}`));
@@ -509,45 +614,27 @@ for (const animal of ANIMALS) {
 
 const spawnDir = join(root, "packs/BP/spawn_rules");
 mkdirSync(spawnDir, { recursive: true });
-for (const [id, rules] of Object.entries(SPAWN)) {
-  if (!TUNING[id]) continue;
-  writeFileSync(
-    join(spawnDir, `${id}.json`),
-    JSON.stringify(
-      {
-        format_version: "1.8.0",
-        "minecraft:spawn_rules": {
-          description: { identifier: rid(id), population_control: "animal" },
-          conditions: rules.map((rule) => ({
-            "minecraft:spawns_on_surface": {},
-            "minecraft:spawns_on_block_filter": rule.blocks,
-            "minecraft:brightness_filter": { min: 7, max: 15, adjust_for_weather: false },
-            "minecraft:weight": { default: rule.weight },
-            "minecraft:herd": { min_size: rule.herd[0], max_size: rule.herd[1] },
-            ...(rule.density ? { "minecraft:density_limit": { surface: rule.density } } : {}),
-            "minecraft:biome_filter": { any_of: rule.tags.map((tag) => ({ test: "has_biome_tag", value: tag })) },
-          })),
-        },
-      },
-      null,
-      2
-    ) + "\n"
-  );
+function writeSpawnRules(file, identifier, conditions) {
+  const rules = { description: { identifier, population_control: "animal" }, ...(conditions ? { conditions } : {}) };
+  writeFileSync(join(spawnDir, `${file}.json`), JSON.stringify({ format_version: "1.8.0", "minecraft:spawn_rules": rules }, null, 2) + "\n");
 }
-
-// ## Animals that replace a vanilla one spawn as the vanilla animal and are swapped by script
-// ## (systems/conversion.js). Without a rule of their own they belong to no population pool, so
-// ## the game's animal cap would not see them and would keep spawning more. A rule with no
-// ## `conditions` only names the pool and never spawns anything, as vanilla does for the blaze.
+function spawnCondition(rule, event) {
+  return {
+    "minecraft:spawns_on_surface": {},
+    "minecraft:spawns_on_block_filter": rule.blocks,
+    "minecraft:brightness_filter": { min: 7, max: 15, adjust_for_weather: false },
+    "minecraft:weight": { default: rule.weight },
+    "minecraft:herd": { min_size: rule.herd[0], max_size: rule.herd[1], ...(event ? { event } : {}) },
+    ...(rule.density ? { "minecraft:density_limit": { surface: rule.density } } : {}),
+    "minecraft:biome_filter": rule.biomes ?? { any_of: rule.tags.map((tag) => inBiome(tag)) },
+  };
+}
+for (const [id, rules] of Object.entries(SPAWN)) {
+  if (TUNING[id]) writeSpawnRules(id, rid(id), rules.map((rule) => spawnCondition(rule)));
+}
 for (const animal of ANIMALS.filter((entry) => entry.replaces)) {
-  writeFileSync(
-    join(spawnDir, `${animal.id}.json`),
-    JSON.stringify(
-      { format_version: "1.8.0", "minecraft:spawn_rules": { description: { identifier: rid(animal.id), population_control: "animal" } } },
-      null,
-      2
-    ) + "\n"
-  );
+  writeSpawnRules(animal.id, rid(animal.id), VANILLA_SPAWN[animal.id].map((rule) => spawnCondition(rule, g("natural_spawn"))));
+  writeSpawnRules(animal.replaces.replace("minecraft:", "vanilla_"), animal.replaces);
 }
 
 // --- Hitch knot (M4) -------------------------------------------------------------
@@ -565,7 +652,7 @@ writeFileSync(
           "minecraft:type_family": { family: ["ranching_hitch_knot", "inanimate"] },
           "minecraft:collision_box": { width: 0.25, height: 0.25 },
           "minecraft:health": { value: 1, max: 1 },
-          "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: "no" } },
+          "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: false } },
           "minecraft:physics": { has_gravity: false, has_collision: false },
           "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false },
           "minecraft:persistent": {},
@@ -654,7 +741,7 @@ writeFileSync(
           "minecraft:type_family": { family: ["kt_runtime_visual", "inanimate"] },
           "minecraft:collision_box": { width: 0, height: 0 },
           "minecraft:health": { value: 1, max: 1 },
-          "minecraft:damage_sensor": { triggers: [{ cause: "all", deals_damage: "no" }] },
+          "minecraft:damage_sensor": { triggers: [{ cause: "all", deals_damage: false }] },
           "minecraft:physics": { has_gravity: false, has_collision: false },
           "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false },
           "minecraft:persistent": {},

@@ -329,13 +329,14 @@ export const GUIDE_TEXT = {
     ["乾草類：小麥、乾草捆、飼草、苜蓿。穀粒類：小麥、甜菜、南瓜、西瓜、火炬花的種子。蔬菜類：胡蘿蔔、馬鈴薯、甜菜根、蘋果、廚餘、生內臟。小麥算乾草類，雞、鴨、鵝、鵪鶉不吃。", "Grass feed: wheat, hay bales, forage and alfalfa. Grain feed: wheat, beetroot, pumpkin, melon and torchflower seeds. Vegetable feed: carrots, potatoes, beetroot, apples, food scraps and raw offal. Wheat is grass feed: chickens, ducks, geese and quail do not eat it."],
     ["8 格內的樂牧動物每天各吃 1 份，只吃自己吃的種類；混合飼料和精飼料大家都吃。", "Ranching animals within 8 blocks eat one unit a day each, of a kind they eat; everyone eats mixed feed and concentrate."],
     ["動物當天吃到飼料、喝到水、被照料、畜欄乾淨，隔天好感度 +1 心。連續 2 天沒吃到會 −1 心。", "An animal fed, watered, cared for and in a clean pen gains a heart the next day. Two days without feed costs a heart."],
-    ["飼槽、乾草架或草場界樁 8 格內的糞便超過 6 坨，畜欄就算不乾淨；清掉後當天就算乾淨。", "More than 6 manure piles within 8 blocks of the trough, hay rack or pasture post make the pen dirty; clear them and it counts as clean the same day."],
+    ["飼槽、乾草架或草場界樁 8 格內的糞便超過 6 坨，畜欄就算不乾淨；清掉後當天就算乾淨。飼槽離一格高的圍欄要空一格，不然動物會踩著它翻出去。", "More than 6 manure piles within 8 blocks of the trough, hay rack or pasture post make the pen dirty; clear them and it counts as clean the same day. Keep a trough one block away from a one-high fence, or animals step onto it and over."],
   ],
   water_trough: [
     ["拿水桶點它裝滿 3 格水；有動物來喝的那天用掉 1 格，一桶水大約 3 天。", "Fill it with a water bucket: 3 levels. Each day animals drink uses one, so a bucket lasts about 3 days."],
     ["8 格內的樂牧動物從這裡喝水。連續兩天沒喝到水的動物可能生病。", "Ranching animals within 8 blocks drink here. Two days without water can make an animal ill."],
     ["手持豬腸或牛肚點它，用掉 1 格水，洗成洗淨的大腸或洗淨的牛肚。", "Use it holding a Pig Intestine or Beef Tripe to wash it, using one level of water."],
     ["拿一瓶水點它加 1 格水，還回空瓶。旁邊有裝水的鍋釜時，空手點它就從鍋裡舀水，一瓶的水量算 1 格。", "A water bottle adds one level and gives the bottle back. With a cauldron of water beside it, use it with an empty hand to draw from the cauldron: one bottle's worth per level."],
+    ["飼槽、水槽、巢箱等方塊緊貼一格高的圍欄時，動物會踩著它們翻出去：離圍欄空一格，或把圍欄蓋兩格高。", "Animals step onto a trough, nest box or other block set against a one-high fence and get over it: leave a block of space, or build the fence two high."],
   ],
   auto_waterer: [
     ["只要緊貼著一格水源方塊就不會缺水，不用加水。", "Never runs dry while it touches a water source block; no refilling."],
@@ -386,7 +387,7 @@ export const GUIDE_TEXT = {
     ["用了 7 天就會舔完消失。", "It is licked away after 7 days of use."],
   ],
   hitching_post: [
-    ["牽著動物時點它，12 格內你牽著的樂牧動物都會拴在樁上；沒牽動物時再點一次，動物交回給你牽。", "Use it while leading animals: every Ranching animal you lead within 12 blocks is tied to it. Use it again with none on a lead to take them back."],
+    ["牽著動物時點它，10 格內你牽著的樂牧動物都會拴在樁上；沒牽動物時再點一次，動物交回給你牽。", "Use it while leading animals: every Ranching animal you lead within 10 blocks is tied to it. Use it again with none on a lead to take them back."],
     ["拴在樁上的動物晚上不睡覺。打掉拴畜樁時動物會鬆開，牽繩掉落。", "Tied animals do not sleep at night. Breaking the post frees them and drops the leads."],
     ["拿牧笛點它，設為牧羊犬趕畜的集合點。", "Use a Herding Horn on it to make it your sheepdogs' rally point."],
   ],
@@ -558,7 +559,7 @@ export const GUIDE_TEXT = {
     ["每個皮帶輪只能接一條皮帶。打掉皮帶輪時皮帶會掉出來。", "Each pulley takes one belt. Breaking a pulley drops the belt."],
   ],
   clutch: [
-    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; a redstone signal (lever, button, wire) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
+    ["六面都能接；收到紅石訊號（拉桿、按鈕、紅石線、紅石火把、日光偵測器，隔著方塊也行）半秒內就斷開，兩邊各自成網路；訊號停了就接回來。", "Joins on all six faces; any redstone signal (lever, button, wire, torch, daylight detector, also through a block) cuts it within half a second, and each side becomes a network of its own until the signal ends."],
     ["頂上的拉桿綠色是接上，紅色是斷開。", "The lever on top shows green when engaged, red when cut."],
   ],
   // --- 1.2 M17 乳品廠 (systems/machines.js) -------------------------------------------------
@@ -749,7 +750,7 @@ export const GUIDE_TEXT = {
   ],
   vet_medicine: [
     ["在飼料攪拌桶做。拿它點生病的動物，牠就痊癒。", "Made in the Feed Mixer. Use it on a sick animal to cure it."],
-    ["每天檢查一次：連續兩天沒喝到水，或畜欄昨天、今天都不乾淨，有 20% 機率生病。", "Checked daily: two days without water, or a dirty pen yesterday and today, gives a 20% chance of falling ill."],
+    ["每天檢查一次：連續兩天沒喝到水，或畜欄昨天、今天都不乾淨，有 20% 機率生病。你不在附近的日子不算。", "Checked daily: two days without water, or a dirty pen yesterday and today, gives a 20% chance of falling ill. Days you were away do not count."],
     ["生病的動物不產奶、不下蛋、不能繁殖、好感度不會上升，但不會死。在你附近時會低聲叫，頭上冒黑煙。", "A sick animal gives no milk or eggs, cannot breed and gains no affection, but it does not die. Near you it calls low, with dark puffs over its head."],
   ],
   soap: [

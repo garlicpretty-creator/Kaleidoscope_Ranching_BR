@@ -10,6 +10,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PNG } from "./png.mjs";
 import { drawnFor, lowestPoint } from "./posed.mjs";
+import { damageProblems, groupProblems } from "./entity_rules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = join(root, "packs", "BP", "scripts", "data");
@@ -282,6 +283,13 @@ const clientEntities = new Map();
 for (const path of walk(join(rp, "entity")).filter((p) => p.endsWith(".json"))) {
   const description = readJson(path)["minecraft:client_entity"].description;
   clientEntities.set(description.identifier, { description, path });
+}
+
+// What the engine does with component groups and damage sensors (tools/entity_rules.mjs).
+for (const path of [bp, join(root, "examples")].flatMap(walk).filter((p) => /[\\/]entities[\\/][^\\/]+\.json$/.test(p))) {
+  const file = readJson(path);
+  const entity = file["minecraft:entity"];
+  for (const problem of [...groupProblems(entity), ...damageProblems(entity, file.format_version)]) fail(`${relative(root, path)}: ${problem}`);
 }
 
 for (const path of walk(join(bp, "entities")).filter((p) => p.endsWith(".json"))) {
@@ -815,8 +823,8 @@ for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json")))
 for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
   for (const key of Object.keys(readJson(path)["minecraft:item"].components ?? {})) if (!key.includes(":")) fail(`${relative(root, path)}: "${key}" is not a component (no namespace)`);
 }
-// ## Pistons must not carry a block away from its stored data: every block but the crop and the
-// ## manure pile is immovable. Below block format 1.21.100 that component is still an experiment.
+// ## Pistons must not carry a block away from its stored data: every block is immovable but the crop
+// ## and the manure pile, which break as wheat does. Below block format 1.21.100 that component is still an experiment.
 {
   const before = (version, wanted) => {
     const [a, b] = [version, wanted].map((v) => v.split(".").map(Number));
@@ -828,8 +836,10 @@ for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
     const { description, components } = data["minecraft:block"];
     const movable = components["minecraft:movable"];
     if (movable && before(data.format_version, "1.21.100")) fail(`${relative(root, path)}: minecraft:movable needs format_version 1.21.100, not ${data.format_version}`);
-    if (["alfalfa_crop", "manure"].includes(local(description.identifier))) continue;
-    if (movable?.movement_type !== "immovable") fail(`${relative(root, path)}: pistons can move it (minecraft:movable immovable is missing)`);
+    const wanted = ["alfalfa_crop", "manure"].includes(local(description.identifier)) ? "popped" : "immovable";
+    if (movable?.movement_type !== wanted) fail(`${relative(root, path)}: pistons can move it (minecraft:movable ${wanted} is missing)`);
+    // ## Below block format 1.26.0 a redstone consumer is still an experiment, and the block reads nothing through it.
+    if (components["minecraft:redstone_consumer"] && before(data.format_version, "1.26.0")) fail(`${relative(root, path)}: minecraft:redstone_consumer needs format_version 1.26.0, not ${data.format_version}`);
   }
 }
 for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith(".json"))) {
@@ -1260,18 +1270,27 @@ for (const item of ITEMS) {
   }
 }
 
-// ## Every animal is in the game's "animal" population pool, or the spawn cap ignores it. Animals
-// ## swapped in for a vanilla one must not also spawn by themselves.
-for (const animal of ANIMALS) {
-  const path = join(bp, "spawn_rules", `${animal.id}.json`);
-  if (!existsSync(path)) {
-    fail(`spawn_rules/${animal.id}.json is missing: the animal cap would not count it`);
-    continue;
-  }
+// ## The game spawns every Ranching animal itself, from its "animal" population pool: an animal
+// ## swapped in by script does not count towards the animal cap, whatever its rules. So the vanilla
+// ## animal it replaces must have a rule here that never spawns it (no conditions).
+function spawnRules(file, identifier) {
+  const path = join(bp, "spawn_rules", `${file}.json`);
+  if (!existsSync(path)) return fail(`spawn_rules/${file}.json is missing: ${identifier} would not keep to the animal cap`);
   const rules = readJson(path)["minecraft:spawn_rules"];
-  if (rules.description.identifier !== `kaleidoscope_ranching:${animal.id}`) fail(`spawn_rules/${animal.id}.json: wrong identifier`);
-  if (rules.description.population_control !== "animal") fail(`spawn_rules/${animal.id}.json: population_control must be "animal"`);
-  if (Boolean(rules.conditions?.length) === Boolean(animal.replaces)) fail(`spawn_rules/${animal.id}.json: only animals with no vanilla counterpart spawn by themselves`);
+  if (rules.description.identifier !== identifier) fail(`spawn_rules/${file}.json: wrong identifier`);
+  if (rules.description.population_control !== "animal") fail(`spawn_rules/${file}.json: population_control must be "animal"`);
+  return rules.conditions ?? [];
+}
+for (const animal of ANIMALS) {
+  const conditions = spawnRules(animal.id, `kaleidoscope_ranching:${animal.id}`);
+  if (conditions?.length === 0) fail(`spawn_rules/${animal.id}.json: no conditions, so it would never spawn`);
+  if (!animal.replaces) continue;
+  const { events } = readJson(join(bp, "entities", `${animal.id}.json`))["minecraft:entity"];
+  for (const condition of conditions ?? []) {
+    if (!events[condition["minecraft:herd"].event]) fail(`spawn_rules/${animal.id}.json: the herd needs an event the animal has, for its young ones, colours and coats`);
+  }
+  const vanilla = animal.replaces.replace("minecraft:", "vanilla_");
+  if (spawnRules(vanilla, animal.replaces)?.length) fail(`spawn_rules/${vanilla}.json: conditions would spawn ${animal.replaces}, which conversion.js then swaps outside the animal cap`);
 }
 
 if (errors.length) {

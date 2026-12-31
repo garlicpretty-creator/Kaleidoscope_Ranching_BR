@@ -167,8 +167,9 @@ export function fallAsleep(animal) {
 }
 
 export function wakeUp(animal, reason = "dawn") {
-  sleepers.delete(animal.id);
-  if (!isAsleep(animal)) return false;
+  // ## An animal that lay down in this very tick does not show it yet, but is in the list.
+  const lying = sleepers.delete(animal.id);
+  if (!lying && !isAsleep(animal)) return false;
   try {
     animal.triggerEvent("kaleidoscope_ranching:wake_up");
   } catch {
@@ -197,6 +198,13 @@ export function wakeNear(dimension, location, radius, reason) {
   return woken;
 }
 
+/** Whether the cowbell rang for it so lately that it may still be following (systems/cowbell.js). */
+export function underCall(animal) {
+  if (animal.getDynamicProperty(WOKE_QUIET) !== CALL_QUIET.cowbell) return false;
+  const since = world.getAbsoluteTime() - animal.getDynamicProperty(WOKE_AT);
+  return since >= 0 && since < CALL_QUIET.cowbell;
+}
+
 function canSleepNow(animal) {
   if (isLeashed(animal) || isRidden(animal)) return false;
   const woke = animal.getDynamicProperty(WOKE_AT);
@@ -207,6 +215,7 @@ function canSleepNow(animal) {
 
 /** One clock pass: animals near players lie down at night and get up at dawn. */
 export function settleSleep() {
+  const getUp = (animal) => system.runTimeout(() => animal.isValid && wakeUp(animal), Math.floor(Math.random() * WAKE_SPREAD));
   const night = isNight() && sleepEnabled();
   const seen = new Set();
   for (const player of world.getAllPlayers()) {
@@ -221,9 +230,15 @@ export function settleSleep() {
         if (isAsleep(animal)) sleepers.add(animal.id); // ## asleep since before a reload: watch it again
         else if (canSleepNow(animal)) fallAsleep(animal);
       } else if (isAsleep(animal)) {
-        system.runTimeout(() => animal.isValid && wakeUp(animal), Math.floor(Math.random() * WAKE_SPREAD));
+        getUp(animal);
       }
     }
+  }
+  if (night) return;
+  // ## Those that lay down near a player who has since gone, on land that stays loaded.
+  for (const id of sleepers) {
+    const animal = seen.has(id) ? undefined : world.getEntity(id);
+    if (animal?.isValid) getUp(animal);
   }
 }
 
@@ -276,8 +291,9 @@ function watchSleepers() {
 export function startSleep() {
   registerClockTask("sleep", settleSleep);
   watchSleepers();
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
-    if (isRanchAnimal(hurtEntity)) wakeUp(hurtEntity, "hurt");
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
+    // ## Damage 0 is a fall that did no harm (a goat's), not a hurt.
+    if (damage > 0 && isRanchAnimal(hurtEntity)) wakeUp(hurtEntity, "hurt");
   });
   system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
     if (id !== "kaleidoscope_ranching:config") return;

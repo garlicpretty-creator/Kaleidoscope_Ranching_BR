@@ -11,6 +11,7 @@ import { cue } from "../core/feedback.js";
 import { rid } from "../core/ids.js";
 import { registerEntityInteraction } from "../core/interact.js";
 import { consumeMainHand, damageMainHand, give } from "../core/inventory.js";
+import { justBared } from "./workAnimals.js";
 
 const SHEEP = rid("sheep");
 // 1.1 追加: the alpaca is sheared with shears too, for its own fleece.
@@ -76,8 +77,8 @@ export function startVanillaParity() {
   registerEntityInteraction({
     id: "m1:shear",
     priority: 60,
-    match: ({ entity, item }) =>
-      item?.typeId === "minecraft:shears" && shearable(entity),
+    match: ({ player, entity, item }) =>
+      item?.typeId === "minecraft:shears" && shearable(entity) && !(player.isSneaking && justBared(entity)),
     handle: ({ player, entity }) => {
       entity.dimension.spawnItem(fleeceOf[entity.typeId](entity), entity.location);
       entity.triggerEvent("kaleidoscope_ranching:shear");

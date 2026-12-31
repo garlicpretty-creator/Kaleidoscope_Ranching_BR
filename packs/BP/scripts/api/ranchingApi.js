@@ -127,7 +127,8 @@ function room(kind, key) {
  *   care?: { eats: ["grass"|"grain"|"veg"|"mixed"|"concentrate"|"ruminant"|"calcium"], treat?: itemId, brushDrops?: [[itemId, chance]] }
  *   1.1 (capability animal_1_1), all optional:
  *   sleep?: "lie"|"side"|"roost"|"curl"     the animal lies down at night (it must define the
- *                                            kaleidoscope_ranching:fall_asleep / wake_up events)
+ *                                            kaleidoscope_ranching:fall_asleep / wake_up events and the bool
+ *                                            property kaleidoscope_ranching:sleeping they set)
  *   moult?: [itemId, chance]                 a well-kept adult drops this once a day with chance
  *   harness?: boolean                        takes the harness and the plough, like the buffalo
  *   packBag?: boolean                        carries the pack bag, like the yak (the entity gives itself a

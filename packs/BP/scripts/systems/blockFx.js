@@ -118,6 +118,6 @@ export function startBlockFx() {
   system.runInterval(runBlockFx, EVERY);
   // The chaff cutter is a crafting table: opening it is the only use it sees, so the blade comes down then.
   world.afterEvents.playerInteractWithBlock?.subscribe(({ block }) => {
-    if (block?.typeId === CHAFF_CUTTER) playFrames(block);
+    if (block?.isValid && block.typeId === CHAFF_CUTTER) playFrames(block);
   });
 }

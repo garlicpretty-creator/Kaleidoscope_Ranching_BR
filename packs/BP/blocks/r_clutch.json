@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.100",
+  "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
       "identifier": "kaleidoscope_ranching:clutch",
@@ -85,6 +85,10 @@
       "minecraft:redstone_conductivity": {
         "redstone_conductor": true,
         "allows_wire_to_step_down": true
+      },
+      "minecraft:redstone_consumer": {
+        "min_power": 1,
+        "propagates_power": false
       }
     },
     "permutations": [

@@ -11,16 +11,16 @@
 // ## The animal is tied with the same invisible hitch knot as the hitching
 // ## post (systems/hitchingPost.js).
 
-import { system } from "@minecraft/server";
 import { isBaby, isFemale, keep, speciesOf } from "../core/animal.js";
 import { clockBlockEvents, defineClockBlock } from "../core/blockClock.js";
 import { containerOf, putInto, takeFrom } from "../core/containers.js";
 import { emitRanchEvent } from "../core/events.js";
 import { production } from "../core/husbandry.js";
 import { rid } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { dropItems } from "../core/inventory.js";
 import { today } from "../core/time.js";
-import { ensureKnot, findKnot, free, leash, ledBy } from "./hitchingPost.js";
+import { ensureKnot, findKnot, free, ledBy, tieTo } from "./hitchingPost.js";
 import { LAST_MILKED_DAY, milkOf } from "./milking.js";
 import { cue, refuse } from "../core/feedback.js";
 
@@ -44,13 +44,13 @@ export function tieOrUntie(block, player) {
     if (rackAnimal(block)) return refuse(player); // one animal per rack
     const cow = led.find(isMilkable);
     if (!cow) return refuse(player, led[0]); // not a milkable adult female
-    leash(cow).leashTo(ensureKnot(block));
+    if (!tieTo(cow, ensureKnot(block))) return refuse(player, cow); // too far away
     block.dimension.playSound("leashknot.place", block.location);
     return;
   }
   const tied = rackAnimal(block);
   if (!tied) return refuse(player); // nobody tied here
-  leash(tied).leashTo(player);
+  if (!tieTo(tied, player)) return refuse(player, tied); // too far from you
   cue(block, "leashknot.break");
 }
 
@@ -85,7 +85,7 @@ const brokenType = (event) => event.brokenBlockPermutation?.type?.id;
 
 export const milkingRackComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => tieOrUntie(block, player));
+    if (player) nextTick(block, player, tieOrUntie);
   },
   onPlayerBreak(event) {
     free(event.dimension ?? event.block.dimension, event.block.location, brokenType(event));

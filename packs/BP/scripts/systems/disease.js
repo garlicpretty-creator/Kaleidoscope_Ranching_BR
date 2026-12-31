@@ -3,7 +3,7 @@
 // - Once a game day, for each Ranching animal near a player: if it has gone
 //   two days without water, or (with M2's clean need on) its pen was not clean
 //   yesterday or today, it falls ill with SICK_CHANCE. Soap used on it today
-//   protects it from the dirt, not from thirst.
+//   protects it from the dirt, not from thirst. Days the players were away do not count.
 // - A sick animal gives no milk or eggs and does not breed (core/husbandry.js),
 //   and its affection does not rise (care/state.js). It never dies of it.
 // - What shows it: every clock pass, the sick animals nearest a player call low and
@@ -15,7 +15,7 @@
 //   turns illness off and cures every sick animal it meets.
 
 import { system, world } from "@minecraft/server";
-import { isRanchAnimal } from "../core/animal.js";
+import { isBaby, isRanchAnimal, sexOf, speciesOf } from "../core/animal.js";
 import { registerClockTask } from "../core/clock.js";
 import { emitRanchEvent } from "../core/events.js";
 import { dp, rid } from "../core/ids.js";
@@ -61,6 +61,9 @@ export function isSick(animal) {
 /** What puts this animal at risk today: "thirst", "dirt" or null. */
 export function riskOf(animal, day = today()) {
   const rec = readRecord(animal);
+  // ## Only days it was looked after count: with nobody near yesterday, nothing gave it water or
+  // ## looked at its pen (care/rules.js settles such days as neutral too).
+  if ((rec.care_day === day ? rec.prev_day : rec.care_day) !== day - 1) return null;
   if (typeof rec.water_day === "number" && day - rec.water_day >= 2) return "thirst";
   if (cleanNeedEnabled() && animal.getDynamicProperty(SOAPED_DAY) !== day) {
     if (typeof rec.clean_day === "number" && day - rec.clean_day >= 2) return "dirt";
@@ -158,6 +161,14 @@ export function startDisease() {
     priority: 40,
     match: ({ entity, item }) => Boolean(item) && REMEDIES.has(item.typeId) && isRanchAnimal(entity),
     handle: ({ player, entity, item }) => treat(player, entity, item.typeId),
+  });
+  // ## A plain bucket is the engine's own milking (cow, goat), which knows nothing of illness.
+  registerEntityInteraction({
+    id: "m11:sick_milk",
+    priority: 40,
+    match: ({ entity, item }) =>
+      item?.typeId === "minecraft:bucket" && isSick(entity) && speciesOf(entity)?.dailyProduct?.via === "milking_pail" && sexOf(entity) === "female" && !isBaby(entity),
+    handle: ({ player, entity }) => refuse(player, entity),
   });
   registerEntityInteraction({
     id: "m11:soap",

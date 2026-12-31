@@ -50,12 +50,14 @@ const DOG_PUSH = 0.4;
 export const HARNESSED = dp("harnessed");
 export const PLOUGHING = dp("ploughing");
 export const SHEEPDOG_OF = dp("sheepdog_of");
+export const TAMED_BY = dp("tamed_by");
 const RALLY = dp("rally");
 const PLOUGH_LIST = "kaleidoscope_ranching:ploughing_buffalo";
 
 const BUFFALO = rid("buffalo");
 const BLANKETED = GEAR.find((gear) => gear.id === "blanket").animals.map(rid);
 const TILLABLE = ["minecraft:grass_block", "minecraft:dirt", "minecraft:grass_path", "minecraft:dirt_path"];
+const WOLF = "minecraft:wolf";
 const GATE = rid("pen_gate");
 const GATE_TOP = rid("pen_gate_top");
 const OPEN = "kaleidoscope_ranching:open";
@@ -172,10 +174,19 @@ export function putBlanket(player, animal) {
   cue(animal, "armor.equip_leather");
 }
 
+const bared = new Map(); // animal id → tick its blanket came off
+
+/** ## A held button may click again: for BARE_TICKS after the blanket came off, sneaking shears do not shear (vanillaParity.js). */
+const BARE_TICKS = 20;
+const inBareTicks = (tick) => system.currentTick - tick < BARE_TICKS;
+export const justBared = (animal) => bared.has(animal.id) && inBareTicks(bared.get(animal.id));
+
 /** 1.2.1: sneaking with shears takes the blanket off (standing, shears still shear or unharness). */
 export function takeBlanket(player, animal) {
   if (animal.getDynamicProperty(BLANKET) !== true) return;
   animal.setDynamicProperty(BLANKET, undefined);
+  for (const [id, tick] of bared) if (!inBareTicks(tick)) bared.delete(id);
+  bared.set(animal.id, system.currentTick);
   showGear(animal, "blanket", false);
   give(player, rid("animal_blanket"));
   cue(animal, "mob.horse.leather", { pitch: 0.8 });
@@ -185,14 +196,34 @@ export function takeBlanket(player, animal) {
 
 const herds = new Map(); // player id → { rally, until, herded:Set }
 
+// ## A tamed wolf no longer has minecraft:tameable, the only place that names its tamer: only
+// ## minecraft:is_tamed is left. So whoever's bone tames it is written down as that happens.
+const isTamed = (wolf) => wolf.hasComponent("minecraft:is_tamed");
+
+/** Tamed, and no other player's as far as anyone knows. A wolf tamed before 1.2.1, or by other means,
+ *  has no tamer written down: the first to use the horn on it has it. */
 const isTamedBy = (wolf, player) => {
-  try {
-    const tame = wolf.getComponent("minecraft:tameable");
-    return tame?.isTamed === true && tame.tamedToPlayerId === player.id;
-  } catch {
-    return false;
-  }
+  if (!isTamed(wolf)) return false;
+  const owner = wolf.getDynamicProperty(TAMED_BY) ?? wolf.getDynamicProperty(SHEEPDOG_OF);
+  return owner === undefined || owner === player.id;
 };
+
+const TAMING_TICKS = 5;
+const feeders = new Map(); // wolf id → { by: player id }, the last bone it had while it was wild
+
+/** A bone given to a wild wolf: if it is tamed a moment later, it is this player's. */
+function noteTamer({ player, target: wolf, itemStack }) {
+  if (itemStack?.typeId !== "minecraft:bone" || wolf?.typeId !== WOLF || isTamed(wolf)) return;
+  const id = wolf.id;
+  const bone = { by: player.id };
+  feeders.set(id, bone);
+  // ## The game tames it after this event, and scripts see that a tick later.
+  system.runTimeout(() => {
+    const tamed = wolf.isValid && isTamed(wolf);
+    if (tamed && feeders.has(id)) wolf.setDynamicProperty(TAMED_BY, feeders.get(id).by);
+    if (tamed || feeders.get(id) === bone) feeders.delete(id); // else another bone followed: its turn comes
+  }, TAMING_TICKS);
+}
 
 export function makeSheepdog(player, wolf) {
   if (!isTamedBy(wolf, player)) return refuse(player, wolf); // not your dog
@@ -252,7 +283,7 @@ export function herdStep(player) {
   const herd = herds.get(player.id);
   if (!herd) return -1;
   const dogs = player.dimension
-    .getEntities({ type: "minecraft:wolf", location: player.location, maxDistance: 48 })
+    .getEntities({ type: WOLF, location: player.location, maxDistance: 48 })
     .filter((wolf) => wolf.getDynamicProperty(SHEEPDOG_OF) === player.id);
   if (!dogs.length) {
     herds.delete(player.id);
@@ -454,7 +485,8 @@ export function startWorkAnimals() {
     handle: ({ player, entity }) => takeBlanket(player, entity),
   });
   registerEntityInteraction({ id: "m10:blanket", priority: 40, match: (c) => held("animal_blanket")(c) && BLANKETED.includes(c.entity.typeId), handle: ({ player, entity }) => putBlanket(player, entity) });
-  registerEntityInteraction({ id: "m10:sheepdog", priority: 40, match: (c) => held("herding_horn")(c) && c.entity.typeId === "minecraft:wolf", handle: ({ player, entity }) => makeSheepdog(player, entity) });
+  registerEntityInteraction({ id: "m10:sheepdog", priority: 40, match: (c) => held("herding_horn")(c) && c.entity.typeId === WOLF, handle: ({ player, entity }) => makeSheepdog(player, entity) });
+  world.beforeEvents.playerInteractWithEntity.subscribe(noteTamer);
   startGear();
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => dropWorkGear(deadEntity));
   system.runInterval(ploughAll, PLOUGH_INTERVAL);

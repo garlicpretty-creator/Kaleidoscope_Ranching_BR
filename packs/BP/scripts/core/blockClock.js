@@ -7,10 +7,11 @@
 // ## clock also drops entries whose block has changed. Blocks in unloaded
 // ## chunks are skipped until they load again, so nothing scans the world.
 
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { createRegistry, registerClockTask } from "../core/clock.js";
 import { takeBlockData } from "./blockStore.js";
 import { cue, refuse } from "./feedback.js";
+import { shortId } from "./ids.js";
 
 const TYPES = new Map(); // typeId → { registry, tick }
 
@@ -83,9 +84,18 @@ export function startBlockClock() {
   if (started) return;
   started = true;
   registerClockTask("blocks", runBlockClock);
+  // ## A click puts a block that is missing from its registry (it was full when the block was
+  // ## placed) back on the clock. Not in the blocks' onPlayerInteract: see clockBlockEvents.
+  world.beforeEvents.playerInteractWithBlock.subscribe(({ block, player, isFirstEvent }) => {
+    // ## Reading a block at the rim of the loaded area throws; `isValid` tells.
+    if (!isFirstEvent || !block.isValid || !TYPES.has(block.typeId)) return;
+    system.run(() => {
+      if (block.isValid && !trackBlock(block)) refuse(player);
+    });
+  });
 }
 
-/** Component events shared by every clock block: join on place/use, leave on break. */
+/** Component events shared by every clock block: join on place, leave on break. */
 export function clockBlockEvents(extra = {}) {
   return {
     ...extra,
@@ -95,10 +105,15 @@ export function clockBlockEvents(extra = {}) {
       if (event.previousBlock?.type?.id !== event.block.typeId && !trackBlock(event.block)) cue(event.block, "note.bass", { pitch: 0.7, volume: 0.6 });
       extra.onPlace?.(event);
     },
-    onPlayerInteract(event) {
-      if (!trackBlock(event.block)) refuse(event.player);
-      extra.onPlayerInteract?.(event);
-    },
+    // ## Only for a block with a use of its own: a block that has this event takes every click, so
+    // ## no shaft could be placed against it and no item's onUseOn (machine oil) would reach it.
+    // ## The game may call it after the block has gone in the same tick (a blast, another player):
+    // ## what is in hand must not go into the air.
+    ...(extra.onPlayerInteract && {
+      onPlayerInteract(event) {
+        if (shortId(event.block.typeId)) extra.onPlayerInteract(event);
+      },
+    }),
     onPlayerBreak(event) {
       const typeId = event.brokenBlockPermutation?.type?.id ?? event.block.typeId;
       untrackBlock(typeId, event.block.dimension, event.block.location);

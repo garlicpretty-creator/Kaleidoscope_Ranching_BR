@@ -9,7 +9,7 @@
 //   APRON_SAVE_CHANCE not to cost the blade durability (systems/butcherRack.js).
 
 import { EquipmentSlot, system } from "@minecraft/server";
-import { isRanchAnimal } from "../core/animal.js";
+import { isRanchAnimal, keep } from "../core/animal.js";
 import { rid } from "../core/ids.js";
 import { consumeMainHand, damageMainHand, isCreative, mainHand } from "../core/inventory.js";
 import { refuse } from "../core/feedback.js";
@@ -41,6 +41,7 @@ export function lassoAnimal(player, animal) {
   const leash = animal?.getComponent("minecraft:leashable");
   if (!leash || !isRanchAnimal(animal)) return false;
   leash.leashTo(player);
+  keep(animal); // ## the engine keeps an animal led by hand, not one a script puts on the lead
   damageMainHand(player);
   animal.dimension.playSound("leashknot.place", animal.location);
   return true;
@@ -109,6 +110,6 @@ export function dyeRug(block, player) {
 
 export const rugComponent = {
   onPlayerInteract({ block, player }) {
-    if (player) dyeRug(block, player);
+    if (player && block.typeId === rid("rug")) dyeRug(block, player); // ## gone in the same tick otherwise
   },
 };

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 
 import * as mc from "@minecraft/server";
 
-const { world, system, ItemStack, __advance, __interact, __newPlayer, __skipTime, __place } = mc;
+const { world, system, ItemStack, __advance, __click, __interact, __newPlayer, __skipTime, __place } = mc;
 const overworld = world.getDimension("overworld");
 
 const results = [];
@@ -54,6 +54,7 @@ function clearWorld() {
   overworld.blocks = new Map();
   overworld.containers = new Map();
   overworld.redstone = new Map();
+  overworld.blanked = new Map();
 }
 function ranch(type, x, sex, z = 0) {
   const entity = overworld.spawnEntity(`kaleidoscope_ranching:${type}`, at(x, z));
@@ -62,7 +63,7 @@ function ranch(type, x, sex, z = 0) {
 }
 
 await import("../../packs/BP/scripts/main.js");
-const COMPONENTS = {};
+const COMPONENTS = mc.__components;
 system.beforeEvents.startup.fire({
   blockComponentRegistry: { registerCustomComponent: (name, component) => (COMPONENTS[name] = component) },
   itemComponentRegistry: { registerCustomComponent: (name, component) => (COMPONENTS[name] = component) },
@@ -136,6 +137,115 @@ test("about half of converted animals are male", () => {
   __advance(1);
   const males = overworld.getEntities({ type: "kaleidoscope_ranching:pig" }).filter((pig) => pig.getProperty(SEX) === "male").length;
   assert(males > 70 && males < 130, `males out of 200: ${males}`);
+});
+
+// 1.2.1: what a dedicated server showed. The game counts only the animals it spawned itself towards
+// its animal cap (tools/test/mock-server.mjs __spawnNaturally).
+const PLAINS = { tags: ["animal", "plains"], biome: "plains" };
+const ranching = () => overworld.entities.filter((e) => e.typeId.startsWith("kaleidoscope_ranching:"));
+const staysHere = (e) => e.hasComponent("minecraft:persistent") && !e.hasComponent("minecraft:despawn");
+
+test("1.2.1: wild animals keep to the game's animal cap", () => {
+  clearWorld();
+  for (let i = 0; i < 300; i++) {
+    overworld.__spawnNaturally(PLAINS, at(i * 8), 20);
+    __advance(1);
+  }
+  const wild = ranching();
+  assert(wild.length >= 20 && wild.length <= 24, `the cap of 20 and the rest of one herd at most: ${wild.length}`);
+  equal(overworld.entities.length, wild.length, "nothing vanilla left");
+});
+
+test("1.2.1: the game spawns every Ranching animal itself where the vanilla one lived, and no vanilla one", () => {
+  const PEAKS = { tags: ["frozen_peaks", "mountains"], biome: "frozen_peaks", snow: true };
+  const DESERT = { tags: ["desert"], biome: "desert" };
+  const seen = new Set();
+  clearWorld();
+  for (const place of [PLAINS, PEAKS, DESERT]) {
+    for (let i = 0; i < 300; i++) for (const animal of overworld.__spawnNaturally(place, at(i * 8))) seen.add(animal.typeId);
+  }
+  for (const id of ["cow", "sheep", "goat", "pig", "chicken", "rabbit"]) {
+    assert(seen.has(`kaleidoscope_ranching:${id}`), `wild ${id}`);
+    assert(!seen.has(`minecraft:${id}`), `no vanilla ${id}`);
+  }
+});
+
+test("1.2.1: wild animals have vanilla's young ones, fleeces and coats, and may still despawn", () => {
+  const herd = (place, id, tries = 1500) => {
+    clearWorld();
+    for (let i = 0; i < tries; i++) overworld.__spawnNaturally(place, at(i * 8));
+    __advance(1);
+    return overworld.getEntities({ type: `kaleidoscope_ranching:${id}` });
+  };
+  const share = (list, pass) => list.filter(pass).length / list.length;
+  const between = (value, low, high, what) => assert(value > low && value < high, `${what}: ${value.toFixed(3)}`);
+  const fleece = (sheep) => sheep.getComponent("minecraft:color").value;
+  const coat = (rabbit) => rabbit.getComponent("minecraft:variant").value;
+  const white = herd(PLAINS, "sheep");
+  between(share(white, (s) => fleece(s) === 0), 0.76, 0.88, "white sheep on the plains");
+  assert(white.every((s) => s.getProperty("kaleidoscope_ranching:wool_color") === fleece(s)), "drawn in the colour it has");
+  between(share(white, isBaby), 0.02, 0.08, "lambs");
+  assert(white.every((s) => isBaby(s) !== s.hasComponent("minecraft:experience_reward")), "young or grown, not both");
+  between(share(white, (s) => s.getProperty(SEX) === "male"), 0.44, 0.56, "rams");
+  assert(white.every((s) => s.hasComponent("minecraft:despawn") && !s.hasComponent("minecraft:persistent")), "wild, lambs too");
+  between(share(herd({ tags: ["animal", "spawns_cold_variant_farm_animals"] }, "sheep"), (s) => fleece(s) === 15), 0.76, 0.88, "black sheep in the cold");
+  between(share(herd({ tags: ["animal", "spawns_warm_variant_farm_animals"] }, "sheep"), (s) => fleece(s) === 12), 0.76, 0.88, "brown sheep in the heat");
+  const taiga = herd({ tags: ["animal", "taiga"] }, "rabbit");
+  between(share(taiga, isBaby), 0.18, 0.32, "young rabbits");
+  assert(taiga.every((r) => [0, 2, 5].includes(coat(r))), "brown, black or salt in the woods");
+  assert(herd({ tags: ["desert"], biome: "desert" }, "rabbit", 100).every((r) => coat(r) === 4), "sand-coloured in the desert");
+  assert(herd({ tags: ["taiga"], snow: true }, "rabbit", 100).every((r) => [1, 3].includes(coat(r))), "white or splotched in the snow");
+});
+
+test("1.2.1: a Ranching animal spawned by script keeps the plain look; only wild herds are mixed", () => {
+  clearWorld();
+  for (let i = 0; i < 100; i++) {
+    assert(!isBaby(ranch("rabbit", i)), "grown");
+    equal(ranch("sheep", i).getComponent("minecraft:color").value, 0, "white until the script says otherwise");
+  }
+});
+
+test("1.2.1: animals already in the world when Ranching is added stay", () => {
+  clearWorld();
+  overworld.__loadVanilla("minecraft:cow", at(0));
+  __advance(1);
+  const kept = ranching();
+  equal(kept.length, 1, "converted once");
+  assert(staysHere(kept[0]), "a pen's cow does not despawn");
+});
+
+test("1.2.1: a village's animals stay: they come with its pens, as \"Spawned\"", () => {
+  clearWorld();
+  overworld.setBlockType(at(2, 1), "minecraft:oak_fence");
+  overworld.setBlockType(at(60), "minecraft:sandstone_wall");
+  overworld.__spawnVanilla("minecraft:cow", at(0));
+  overworld.__spawnVanilla("minecraft:cow", { ...at(0), y: 65 });
+  overworld.__spawnVanilla("minecraft:pig", at(61));
+  overworld.__spawnVanilla("minecraft:sheep", at(30));
+  __advance(1);
+  equal(ranching().filter(staysHere).length, 3, "those in the pens");
+  assert(!staysHere(overworld.getEntities({ type: "kaleidoscope_ranching:sheep" })[0]), "not the one in the open");
+});
+
+test("1.2.1: an animal from a vanilla spawn egg stays, by hand or by dispenser; one another pack lets spawn in the wild does not", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  overworld.__useSpawnEgg(player, "minecraft:cow", at(4)); // the last egg of the stack
+  overworld.__useSpawnEgg(player, "minecraft:pig", at(-4), 5);
+  __advance(1);
+  overworld.setBlockType(at(40), "minecraft:dispenser");
+  overworld.__spawnVanilla("minecraft:sheep", { x: 41.5, y: 64.5, z: 0.5 });
+  __advance(1);
+  assert(ranching().length === 3 && ranching().every(staysHere), "eggs");
+  clearWorld();
+  overworld.__useSpawnEgg(player, "minecraft:cow", at(4));
+  overworld.__spawnVanilla("minecraft:cow", at(24));
+  overworld.__spawnVanilla("minecraft:rabbit", at(30), { "minecraft:is_baby": {} });
+  __advance(20);
+  overworld.__spawnVanilla("minecraft:cow", at(5));
+  __advance(1);
+  equal(ranching().filter(staysHere).length, 1, "only the egg's; not one far off, nor one long after");
+  equal(ranching().length, 4, "all converted");
 });
 
 // --- M1: breeding ---------------------------------------------------------
@@ -390,6 +500,7 @@ test("an animal cared for, milked or given gear stays; a wild one can still desp
   const yak = ranch("yak", 4, "female");
   hold(player, "kaleidoscope_ranching:pack_bag");
   __interact(player, yak);
+  __advance(1);
   assert(stays(yak), "carrying a pack bag");
   const pig = ranch("pig", 5);
   pig.triggerEvent("kaleidoscope_ranching:on_saddled");
@@ -398,7 +509,7 @@ test("an animal cared for, milked or given gear stays; a wild one can still desp
   const oldSheep = ranch("sheep", 6);
   oldSheep.setDynamicProperty("kaleidoscope_ranching:blanket", true);
   const oldPig = ranch("pig", 7);
-  oldPig.groups.add("kaleidoscope_ranching:saddled");
+  oldPig.applyResponse({ add: { component_groups: ["kaleidoscope_ranching:saddled"] } });
   for (const entity of [oldSheep, oldPig]) {
     assert(!stays(entity), "as saved");
     world.afterEvents.entityLoad.fire({ entity });
@@ -807,12 +918,12 @@ test("audit: fertilizer grows alfalfa but does not finish a compost bin or a sta
   hold(player, `${NS}:fertilizer`, 3);
   const bin = place("compost_bin", at(0), { stage: 0, manure: 0 });
   const churn = place("butter_churn", at(2), { stage: 1, busy: false });
-  for (const block of [bin, churn]) fertilizerComponent.onUseOn({ source: player, block });
+  for (const block of [bin, churn]) __click(player, block);
   equal(state(bin, "stage"), 0, "the bin stays empty");
   equal(state(churn, "stage"), 1, "the churn too");
   equal(player.inventory.count(`${NS}:fertilizer`), 3, "none used up");
   const crop = place("alfalfa_crop", at(4), { growth: 0 });
-  fertilizerComponent.onUseOn({ source: player, block: crop });
+  __click(player, crop);
   equal(state(crop, "growth"), 2, "the crop grows");
   equal(player.inventory.count(`${NS}:fertilizer`), 2, "one used");
 });
@@ -960,7 +1071,7 @@ const actionData = await import("../../packs/BP/scripts/data/actions.js");
 const never = () => 0.99;
 /** Moves the clock on to `hour` ticks into the next day (day: < 12000). */
 const timeOfDay = (tod) => __skipTime((24000 + tod - world.getTimeOfDay()) % 24000);
-const hurtBy = (entity, attacker) => world.afterEvents.entityHurt.fire({ hurtEntity: entity, damageSource: { cause: "entityAttack", damagingEntity: attacker } });
+const hurtBy = (entity, attacker) => world.afterEvents.entityHurt.fire({ hurtEntity: entity, damage: 1, damageSource: { cause: "entityAttack", damagingEntity: attacker } });
 
 test("1.1 special: an adult tom near a player now and then fans out; hens, poults and far toms do not", () => {
   clearWorld();
@@ -3136,8 +3247,8 @@ test("the hitching post ties led animals and hands them back", () => {
 
 test("the herding horn on a hitching post only sets the rally point: tied animals stay tied", () => {
   const HORN = COMPONENTS["kaleidoscope_ranching:herding_horn"];
-  // Bedrock may report the click to the block, to the item, or to both.
-  for (const [byBlock, byItem] of [[true, true], [true, false], [false, true]]) {
+  // The post takes the click (the horn's onUseOn is not called); the horn's onUse may come with it.
+  for (const byUse of [true, false]) {
     clearWorld();
     const player = __newPlayer(at(0));
     const post = place("hitching_post", at(0), {});
@@ -3148,11 +3259,9 @@ test("the herding horn on a hitching post only sets the rally point: tied animal
     const knot = cow.getComponent("minecraft:leashable").leashHolder;
     hold(player, "kaleidoscope_ranching:herding_horn");
     overworld.sounds = [];
-    if (byItem) HORN.onUseOn({ source: player, block: post });
-    HORN.onUse({ source: player });
-    if (byBlock) POST.onPlayerInteract({ block: post, player });
-    __advance(2);
-    const why = `${byBlock ? "block" : ""} ${byItem ? "item" : ""}`;
+    __click(player, post, { before: () => byUse && HORN.onUse({ source: player }) });
+    __advance(1);
+    const why = byUse ? "with onUse" : "block only";
     equal(cow.getComponent("minecraft:leashable").leashHolder, knot, `still tied (${why})`);
     assert(player.getDynamicProperty("kaleidoscope_ranching:rally"), `rally point set (${why})`);
     equal(overworld.sounds.filter((s) => s.id === "random.orb").length, 1, `one sound (${why})`);
@@ -4349,7 +4458,6 @@ test("M9: a hatched egg leaves an eggshell", () => {
 
 // --- 1.1 Eggs show how far along they are (no text: see core/feedback.js) --------------------
 
-const CANDLER = COMPONENTS["kaleidoscope_ranching:egg_candler"];
 /** [eggs, cracks, ready, candled] as the block shows them (systems/nest.js: how the eggs look). */
 const eggLook = (block) => ["eggs", "cracks", "ready", "candled"].map((s) => block.permutation.getState(`kaleidoscope_ranching:${s}`));
 const lamp = (block) => block.permutation.getState("kaleidoscope_ranching:busy");
@@ -4451,13 +4559,13 @@ test("1.1: the candler lights the eggs for a few seconds and puts no text on scr
   const nest = nestAt();
   NEST.onPlace({ block: nest, dimension: overworld });
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: nest });
+  __click(player, nest);
   sameLook(eggLook(nest), [0, 0, 0, 0], "an empty nest: nothing to light");
   blockStore.setBlockData(nest, { eggs: { "minecraft:egg": 2 }, hatching: [] });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(NEST, nest, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: nest });
+  __click(player, nest);
   sameLook(eggLook(nest), [3, 0, 0, 1], "the brooded egg glows; the two stored eggs do not");
   __advance(CANDLE_GLOW_TICKS / 2);
   equal(eggLook(nest)[3], 1, "still glowing");
@@ -4470,7 +4578,7 @@ test("1.1: the candler lights the eggs for a few seconds and puts no text on scr
   use(INCUBATOR, incubator, player);
   use(INCUBATOR, incubator, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: incubator });
+  __click(player, incubator);
   sameLook(eggLook(incubator), [2, 0, 0, true], "the incubator's eggs glow");
   __advance(CANDLE_GLOW_TICKS + 1);
   equal(eggLook(incubator)[3], false, "and stop");
@@ -4513,18 +4621,16 @@ test("1.1: eggs already incubating in a saved world show their stage once the wo
 test("1.1: using the candler on a nest box or incubator lights the eggs and never takes them out", () => {
   clearWorld();
   const player = __newPlayer(at(0));
-  // ## Bedrock may fire the block's interact as well as the candler's onUseOn: both run here.
-  const candleBoth = (component, block) => {
+  const candle = (block) => {
     hold(player, "kaleidoscope_ranching:egg_candler", 1);
-    use(component, block, player);
-    CANDLER.onUseOn({ source: player, block });
+    __click(player, block);
   };
   const incubator = incubatorAt();
   INCUBATOR.onPlace({ block: incubator, dimension: overworld });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 2);
   use(INCUBATOR, incubator, player);
   use(INCUBATOR, incubator, player);
-  candleBoth(INCUBATOR, incubator);
+  candle(incubator);
   sameLook(eggLook(incubator), [2, 0, 0, true], "both eggs stay, and glow");
   equal(blockStore.getBlockData(incubator).eggs.length, 2, "still brooding two");
   equal(player.inventory.count("kaleidoscope_ranching:fertilized_chicken_egg"), 0, "none handed back");
@@ -4534,7 +4640,7 @@ test("1.1: using the candler on a nest box or incubator lights the eggs and neve
   blockStore.setBlockData(nest, { eggs: { "minecraft:egg": 2 }, hatching: [] });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(NEST, nest, player);
-  candleBoth(NEST, nest);
+  candle(nest);
   sameLook(eggLook(nest), [3, 0, 0, 1], "stored and brooded eggs stay; the brooded one glows");
   equal(player.inventory.count("minecraft:egg"), 0, "stored eggs not collected");
   noText(player, "nothing said");
@@ -4548,7 +4654,7 @@ test("1.1: a glow ends with the last brooded egg and does not light the next one
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(INCUBATOR, incubator, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: incubator });
+  __click(player, incubator);
   player.inventory.setItem(player.selectedSlotIndex, undefined);
   use(INCUBATOR, incubator, player); // takes the egg out
   equal(blockStore.getBlockData(incubator).candled, undefined, "no glow kept without eggs");
@@ -4738,7 +4844,7 @@ test("M10: animals lie down at night, stay up on a lead, and get up at dawn", ()
   clearWorld();
   const player = __newPlayer(at(0, -10));
   const cow = ranch("cow", 2, "female");
-  const led = ranch("sheep", 4, "female");
+  const led = ranch("sheep", 4, "female", -5); // a lead reaches 10 blocks
   led.getComponent("minecraft:leashable").leashTo(player);
   toTimeOfDay(14000);
   sleep.settleSleep();
@@ -4757,7 +4863,7 @@ test("M10: a hurt or pushed animal wakes and lies down again after a quiet while
   const cow = ranch("cow", 2, "female");
   toTimeOfDay(15000);
   sleep.settleSleep();
-  world.afterEvents.entityHurt.fire({ hurtEntity: cow });
+  world.afterEvents.entityHurt.fire({ hurtEntity: cow, damage: 1 });
   assert(!asleep(cow), "hurt wakes it");
   sleep.settleSleep();
   assert(!asleep(cow), "not straight back to sleep");
@@ -4788,7 +4894,7 @@ test("M10: animals called by the bell or driven by the horn stay up for it, and 
     sleep.settleSleep();
     assert(asleep(sleeping) && asleep(awake), `${call}: then they lie down`);
     // Woken by something else after that, the usual short quiet counts again.
-    world.afterEvents.entityHurt.fire({ hurtEntity: sleeping });
+    world.afterEvents.entityHurt.fire({ hurtEntity: sleeping, damage: 1 });
     __advance(sleep.RESLEEP_TICKS + 1);
     sleep.settleSleep();
     assert(asleep(sleeping), "asleep again after a hurt");
@@ -5174,8 +5280,10 @@ test("M11: two days without water can make an animal sick: no milk, no breeding,
   clearWorld();
   world.setDynamicProperty(disease.CFG_DISEASE, true);
   const cow = ranch("cow", 2, "female");
+  cow.setDynamicProperty("kr:care_day", dayNow() - 1); // looked after yesterday
   cow.setDynamicProperty("kr:water_day", dayNow() - 2);
   assert(!disease.checkHealth(cow, 0.99), "a lucky roll stays healthy");
+  care.ensureSettled(cow);
   __skipTime(24000);
   cow.setDynamicProperty("kr:water_day", dayNow() - 2);
   assert(disease.checkHealth(cow, 0), "falls ill");
@@ -5242,6 +5350,7 @@ test("M11: soap keeps the dirt away for the day and counts as grooming; switchin
   clearWorld();
   world.setDynamicProperty(disease.CFG_DISEASE, true);
   const pig = ranch("pig", 2, "female");
+  pig.setDynamicProperty("kr:care_day", dayNow() - 1);
   pig.setDynamicProperty("kr:clean_day", dayNow() - 3);
   equal(disease.riskOf(pig), "dirt", "a dirty pen is a risk");
   const player = __newPlayer(at(0, -3));
@@ -5694,6 +5803,490 @@ test("1.1: a crated yak keeps its pack bag; a bag with things in it must be empt
   equal(packBag.bagOf(back).size, 15, "15 slots");
 });
 
+// --- 1.2.1: found on a real server (Bedrock Dedicated Server 1.26.71) ------------------
+// The mock server follows the engine rules these need: tools/test/mock-server.mjs.
+
+const { groupProblems, damageProblems } = await import("../entity_rules.mjs");
+const TEMPT = "minecraft:behavior.tempt";
+const speedOf = (animal) => animal.getComponent("minecraft:movement")?.value;
+const baseOf = (animal, name) => animal.def.components[name];
+const loseGroup = (animal, group) => {
+  animal.applyResponse({ add: { component_groups: [`${NS}:${group}`] } });
+  animal.applyResponse({ remove: { component_groups: [`${NS}:${group}`] } });
+};
+/** An animal as 1.2.0 left it after a night and a cowbell call: no speed, no following of food. */
+function damaged(type, x, z = 0) {
+  const animal = ranch(type, x, "female", z);
+  animal.triggerEvent(`${NS}:make_persistent`);
+  for (const group of ["sleeping", "called"]) loseGroup(animal, group);
+  equal(speedOf(animal), 0, `${type}: frozen, as saved`);
+  assert(!animal.hasComponent(TEMPT), `${type}: does not follow food, as saved`);
+  return animal;
+}
+const sound = (animal, why) => {
+  equal(speedOf(animal), baseOf(animal, "minecraft:movement").value, `${animal.typeId}: walks at its own speed (${why})`);
+  equal(JSON.stringify(animal.getComponent(TEMPT)), JSON.stringify(baseOf(animal, TEMPT)), `${animal.typeId}: follows its food (${why})`);
+};
+
+test("1.2.1: every animal walks and follows food again after a night and after a cowbell call", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const herd = ACTION_ANIMALS.map((animal, i) => ranch(animal.id, 2 + i, "female"));
+  for (const animal of herd) care.setAffection(animal, 100);
+  for (const round of ["first", "second"]) {
+    toTimeOfDay(14000);
+    sleep.settleSleep();
+    for (const animal of herd) equal(speedOf(animal), 0, `${animal.typeId}: lies still`);
+    toTimeOfDay(23100);
+    sleep.settleSleep();
+    __advance(sleep.WAKE_SPREAD + 2);
+    for (const animal of herd) sound(animal, `the ${round} morning`);
+    COWBELL.onUse({ source: player });
+    __advance(2);
+    for (const animal of herd) assert(animal.getComponent(TEMPT).items.includes(`${NS}:cowbell`), `${animal.typeId}: called`);
+    for (const animal of herd) animal.triggerEvent(`${NS}:uncalled`); // the group's own timer
+    for (const animal of herd) sound(animal, `the ${round} call over`);
+  }
+});
+
+test("1.2.1: animals saved frozen, or deaf to food, are put right as they load", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const load = (entity) => {
+    world.afterEvents.entityLoad.fire({ entity });
+    __advance(2);
+  };
+  for (const { id } of ACTION_ANIMALS) {
+    const animal = damaged(id, 3);
+    load(animal);
+    sound(animal, "loaded");
+  }
+  // Those the world opens with.
+  const early = damaged("cow", 4);
+  world.afterEvents.worldLoad.fire({});
+  __advance(2);
+  sound(early, "there when the world opened");
+  // Once is enough: the food event is not sent again, and a sound animal keeps its speed.
+  early.events.length = 0;
+  load(early);
+  assert(!early.events.includes(`${NS}:uncalled`) && !early.events.includes(`${NS}:wake_up`), "mended once");
+  // Asleep, 0 is its speed for the night; it gets up as usual.
+  const sleeper = damaged("sheep", 5);
+  sleeper.triggerEvent(`${NS}:fall_asleep`);
+  load(sleeper);
+  equal(speedOf(sleeper), 0, "still lying down");
+  assert(asleep(sleeper), "asleep");
+  sleep.wakeUp(sleeper);
+  sound(sleeper, "up again");
+  // Called just now: the call goes on, and it is seen to the next time it loads.
+  const called = ranch("goat", 6, "female");
+  care.setAffection(called, 100);
+  COWBELL.onUse({ source: player });
+  __advance(2);
+  load(called);
+  assert(called.getComponent(TEMPT).items.includes(`${NS}:cowbell`), "still called");
+  loseGroup(called, "called");
+  __skipTime(sleep.CALL_QUIET.cowbell);
+  load(called);
+  sound(called, "after the call");
+  // The hitching post's knot and other add-ons' mobs are left alone.
+  for (const other of [overworld.spawnEntity(`${NS}:hitch_knot`, at(7)), overworld.__spawnVanilla("minecraft:zombie", at(8))]) {
+    load(other);
+    equal(other.getDynamicPropertyIds().length, 0, `${other.typeId} untouched`);
+  }
+});
+
+test("1.2.1: the validator refuses a group that takes a base component away for good, and ignored deals_damage text", () => {
+  const speed = (value) => ({ "minecraft:movement": { value } });
+  const off = (...groups) => ({ remove: { component_groups: groups } });
+  const on = (...groups) => ({ add: { component_groups: groups } });
+  const entity = (groups, events) => ({ components: speed(0.25), component_groups: groups, events });
+  const bad = (groups, events, why) => assert(groupProblems(entity(groups, events)).length > 0, why);
+  const good = (groups, events, why) => equal(groupProblems(entity(groups, events)).join("; "), "", why);
+  bad({ still: speed(0) }, { a: on("still"), b: off("still") }, "the group is only removed");
+  bad({ still: speed(0), slow: speed(0.1) }, { a: on("still"), b: { sequence: [off("still"), on("slow")] } }, "another value is not the base value");
+  bad({ still: speed(0), up: speed(0.25) }, { a: on("still"), b: { sequence: [on("up"), off("still")] } }, "put back before it is taken away");
+  bad({ still: speed(0), up: speed(0.25) }, { b: { randomize: [{ sequence: [off("still"), on("up")] }, off("still")] } }, "one branch forgets");
+  bad({ still: speed(0) }, { b: { trigger: "c" }, c: off("still") }, "by way of another event");
+  good({ still: speed(0), up: speed(0.25) }, { a: { sequence: [off("up"), on("still")] }, b: { sequence: [off("still"), on("up")] } }, "a counterpart puts it back");
+  good({ fast: speed(0.5) }, { a: on("fast") }, "a change for good");
+  good({ shorn: { "minecraft:is_sheared": {} } }, { a: on("shorn"), b: off("shorn") }, "not a base component");
+  const entityDir = new URL("../../packs/BP/entities/", import.meta.url);
+  for (const name of readdirSync(entityDir)) {
+    const file = JSON.parse(readFileSync(new URL(name, entityDir), "utf8"));
+    equal([...groupProblems(file["minecraft:entity"]), ...damageProblems(file["minecraft:entity"], file.format_version)].join("; "), "", name);
+  }
+  const sensor = (deals_damage) => ({ components: { "minecraft:damage_sensor": { triggers: [{ cause: "all", deals_damage }] } } });
+  equal(damageProblems(sensor("no"), "1.21.0").length, 1, "the text no is ignored by the engine");
+  for (const value of [false, true, "yes"]) equal(damageProblems(sensor(value), "1.21.0").length, 0, `${value} means what it says`);
+});
+
+test("1.2.1: birds take no harm from a fall, and nothing breaks the hitching post's knot", () => {
+  clearWorld();
+  for (const id of ["chicken", "duck", "goose", "quail", "turkey"]) {
+    const bird = ranch(id, 1);
+    bird.applyDamage(17, { cause: "fall" });
+    assert(bird.isValid && bird.health === undefined, `${id}: unhurt`);
+    bird.applyDamage(1, { cause: "entityAttack" });
+    assert(bird.health !== undefined, `${id}: a blow still hurts`);
+  }
+  for (const id of ["hitch_knot", "milk_barrel_visual"]) {
+    const thing = overworld.spawnEntity(`${NS}:${id}`, at(2));
+    for (const cause of ["entityAttack", "blockExplosion", "suffocation"]) thing.applyDamage(8, { cause });
+    assert(thing.isValid, `${id} stays (a barrel on the post used to smother the knot)`);
+  }
+});
+
+test("1.2.1: a wolf tamed with a bone becomes its tamer's sheepdog, and nobody else's", () => {
+  clearWorld();
+  const [ann, bob] = [__newPlayer(at(0)), __newPlayer(at(1))];
+  const wolf = overworld.__spawnVanilla("minecraft:wolf", at(2));
+  const bone = (player) => {
+    hold(player, "minecraft:bone", 5);
+    __interact(player, wolf);
+  };
+  const horn = (player, dog = wolf) => {
+    hold(player, "kaleidoscope_ranching:herding_horn");
+    __interact(player, dog);
+    __advance(1);
+    return dog.getDynamicProperty(work.SHEEPDOG_OF);
+  };
+  bone(bob); // this one does not take
+  wolf.tamesWithBone = true;
+  bone(ann); // a tick after his
+  __advance(5);
+  assert(wolf.hasComponent("minecraft:is_tamed") && !wolf.hasComponent("minecraft:tameable"), "tamed, as the game leaves it");
+  bone(bob); // feeding a tamed wolf changes nothing
+  equal(horn(bob), undefined, "not Bob's");
+  refused(bob, "somebody else's dog");
+  equal(horn(ann), ann.id, "Ann's sheepdog");
+  // Tamed before 1.2.1: nobody knows whose, so the first horn has it, for good.
+  const old = overworld.__spawnVanilla("minecraft:wolf", at(3));
+  old.tamedTo = "someone";
+  equal(horn(bob, old), bob.id, "the first to ask");
+  equal(horn(ann, old), bob.id, "and it stays so");
+  refused(ann, "Bob's dog");
+});
+
+test("1.2.1: petting an animal that has not eaten yet does not stop it looking for the trough", () => {
+  const SEEK = "minecraft:behavior.move_to_block";
+  clearWorld();
+  const cow = ranch("cow", 1, "female");
+  care.mark(cow, "groom");
+  assert(cow.getComponent(SEEK)?.target_blocks.includes(`${NS}:trough`), "petted while hungry: still looks for feed");
+  care.mark(cow, "fed", { fed_tier: 1 });
+  care.mark(cow, "water");
+  assert(!cow.hasComponent(SEEK), "fed, watered and groomed: nothing left to look for");
+  const other = ranch("cow", 3, "female");
+  care.mark(other, "fed", { fed_tier: 1 });
+  care.mark(other, "water");
+  assert(other.getComponent(SEEK)?.target_blocks.includes(`${NS}:scratching_post`), "not groomed: looks for a post");
+  care.mark(other, "groom");
+  assert(!other.hasComponent(SEEK), "groomed: done");
+});
+
+test("1.2.1: a pack bag goes on at the first use, once, and only on an animal with room for it", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -3));
+  const yak = ranch("yak", 0, "female");
+  hold(player, "kaleidoscope_ranching:pack_bag");
+  player.inventory.setItem(3, new ItemStack("kaleidoscope_ranching:pack_bag", 1));
+  for (let i = 0; i < 3; i++) __interact(player, yak); // a tick apart
+  __advance(2);
+  assert(packBag.wearsPackBag(yak), "on");
+  equal(yak.getProperty("kaleidoscope_ranching:gear_pack_bag"), true, "it shows");
+  equal(player.inventory.count("kaleidoscope_ranching:pack_bag"), 1, "one bag used");
+  equal(player.sounds.length, 0, "no refusal");
+  // The player scrolled away in between: nothing is used up.
+  const other = ranch("yak", 2, "female");
+  hold(player, "kaleidoscope_ranching:pack_bag");
+  __interact(player, other);
+  player.selectedSlotIndex = 5;
+  __advance(2);
+  assert(!packBag.wearsPackBag(other), "not without the bag in hand");
+  equal(player.inventory.count("kaleidoscope_ranching:pack_bag"), 2, "both bags kept");
+  // An animal that never gets an inventory does not swallow the bag.
+  player.selectedSlotIndex = 0;
+  packBag.putOnPackBag(player, ranch("cow", 4, "female"));
+  __advance(2);
+  refused(player, "no room for a bag");
+  equal(player.inventory.count("kaleidoscope_ranching:pack_bag"), 2, "the bag is kept");
+});
+
+test("1.2.1: a goat's harmless jump costs no affection and does not wake it; a real hurt does", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const goat = ranch("goat", 2, "female");
+  care.setAffection(goat, 60);
+  toTimeOfDay(15000);
+  sleep.settleSleep();
+  care.setAffection(goat, 60);
+  goat.applyDamage(5, { cause: "fall" }); // its damage_sensor takes 10 off
+  __advance(1);
+  equal(care.getAffection(goat), 60, "affection kept");
+  assert(asleep(goat), "sleeps on");
+  goat.applyDamage(1, { cause: "entityAttack", damagingEntity: player });
+  __advance(1);
+  equal(care.getAffection(goat), 50, "a blow costs ten points");
+  assert(!asleep(goat), "and wakes it");
+});
+
+test("1.2.1: an animal looked after before the update is kept as it loads; one nobody touched stays wild", () => {
+  const load = (animal) => (world.afterEvents.entityLoad.fire({ entity: animal }), __advance(2));
+  const kept = (animal) => animal.hasComponent("minecraft:persistent") && !animal.hasComponent("minecraft:despawn");
+  for (const key of ["kr:fed_day", "kr:water_day", "kr:groom_day", "kr:treat_day", "kr:salt_day", "kaleidoscope_ranching:last_milked_day"]) {
+    clearWorld();
+    const [mine, wild] = [ranch("cow", 1, "female"), ranch("cow", 3, "female")];
+    mine.setDynamicProperty(key, 0);
+    wild.setDynamicProperty("kr:care_day", 0); // every animal near a facility is settled daily
+    for (const cow of [mine, wild]) load(cow);
+    assert(kept(mine), `${key}: kept`);
+    assert(!kept(wild), "a wild cow may still despawn");
+  }
+});
+
+test("1.2.1: an animal caught with the lasso is kept", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:lasso`, 1);
+  const cow = ranch("cow", 2, "female");
+  assert(cow.hasComponent("minecraft:despawn"), "wild before");
+  assert(textiles.lassoAnimal(player, cow), "lassoed");
+  __advance(1);
+  assert(cow.hasComponent("minecraft:persistent") && !cow.hasComponent("minecraft:despawn"), "kept");
+  // Tied to a post, whatever put it on the lead.
+  const other = ranch("cow", 1, "female", 1);
+  other.leashedTo = player;
+  player.inventory.setItem(player.selectedSlotIndex, undefined);
+  __click(player, place("hitching_post", at(0, 1), {}), {});
+  __advance(2);
+  assert(other.hasComponent("minecraft:persistent") && !other.hasComponent("minecraft:despawn"), "tied: kept");
+});
+
+test("1.2.1: a hitching post or milking rack that goes as it is clicked ties nothing", () => {
+  for (const id of ["hitching_post", "milking_rack", "milking_stall"]) for (const when of ["before", "after"]) {
+    clearWorld();
+    const player = __newPlayer(at(2));
+    const block = place(id, at(0), {});
+    const cow = ranch("cow", 1, "female");
+    cow.leashedTo = player;
+    __click(player, block, { [when]: () => block.setType("minecraft:air") });
+    __advance(2);
+    equal(overworld.entities.filter((e) => e.typeId === `${NS}:hitch_knot`).length, 0, `${id}, gone ${when} it hears of the click: no knot`);
+    equal(cow.getComponent("minecraft:leashable").leashHolder, player, "still on the player's lead");
+  }
+});
+
+test("1.2.1: shearing an alpaca ends its cowbell call, whose timer the fleece takes over", () => {
+  clearWorld();
+  const alpaca = ranch("alpaca", 1, "female");
+  alpaca.triggerEvent(`${NS}:called`);
+  assert(alpaca.getComponent(TEMPT).items.includes(`${NS}:cowbell`), "called");
+  alpaca.triggerEvent(`${NS}:shear`);
+  assert(alpaca.hasComponent("minecraft:is_sheared"), "sheared");
+  sound(alpaca, "the call is over");
+});
+
+test("1.2.1: the cowbell's far animals can find their way: a called one looks as far as the bell reaches", () => {
+  for (const { id } of ACTION_ANIMALS) {
+    const animal = ranch(id, 2, "female");
+    animal.triggerEvent(`${NS}:called`);
+    assert(animal.getComponent("minecraft:follow_range")?.max >= animal.getComponent(TEMPT).within_radius, `${id}: follow_range covers the call`);
+  }
+});
+
+test("1.2.1: no animal is as wide as a block: a wider one never finds its way out of a fence corner", () => {
+  for (const { id } of ACTION_ANIMALS) {
+    const { width } = JSON.parse(readJson(`packs/BP/entities/${id}.json`, "utf8"))["minecraft:entity"].components["minecraft:collision_box"];
+    assert(width <= 0.9, `${id}: ${width}`);
+  }
+});
+
+test("1.2.1: days away from the players make no animal ill; two days at home without water do", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  const cow = ranch("cow", 2, "female");
+  for (const need of ["water", "clean"]) care.mark(cow, need);
+  __skipTime(3 * 24000);
+  equal(disease.riskOf(cow), null, "back after three days: before the day is settled");
+  care.ensureSettled(cow);
+  equal(disease.riskOf(cow), null, "and after it");
+  __skipTime(24000);
+  equal(disease.riskOf(cow), "thirst", "a day at home with nothing to drink: before the day is settled");
+  care.ensureSettled(cow);
+  equal(disease.riskOf(cow), "thirst", "and after it");
+});
+
+test("1.2.1: a water trough that has run dry still counts the days: its animals can fall ill of thirst", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  place("water_trough", at(4), { water: 1 });
+  const cow = ranch("cow", 2, "female");
+  runBlockClock();
+  assert(care.isMarkedToday(cow, "water"), "drank the last of it");
+  for (let day = 1; day <= 2; day++) {
+    __skipTime(24000);
+    runBlockClock();
+    equal(disease.riskOf(cow), day === 1 ? null : "thirst", `day ${day} at the dry trough`);
+  }
+});
+
+test("1.2.1: a plain bucket gets no milk from a sick cow, and is not stopped at a healthy one", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  const player = __newPlayer(at(0));
+  hold(player, "minecraft:bucket");
+  const cow = ranch("cow", 2, "female");
+  assert(!__interact(player, cow), "healthy: the game's own milking");
+  cow.setDynamicProperty(disease.SICK, true);
+  assert(__interact(player, cow), "sick: refused");
+});
+
+test("1.2.1: animals left asleep on land that stays loaded get up in the morning, however far the player is", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const cow = ranch("cow", 2, "female");
+  toTimeOfDay(14000);
+  sleep.settleSleep();
+  assert(asleep(cow), "asleep");
+  player.location = { x: 500, y: 64, z: 500 };
+  sleep.settleSleep();
+  assert(asleep(cow), "still, at night");
+  toTimeOfDay(23100);
+  sleep.settleSleep();
+  __advance(sleep.WAKE_SPREAD + 1);
+  assert(!asleep(cow), "up in the morning");
+});
+
+test("1.2.1: a bell rung in the tick an animal lies down wakes it", () => {
+  clearWorld();
+  const cow = ranch("cow", 1, "female");
+  system.run(() => {
+    sleep.fallAsleep(cow);
+    sleep.wakeUp(cow, "cowbell");
+  });
+  __advance(3);
+  assert(!asleep(cow), "up");
+  assert(speedOf(cow) > 0, "and walking");
+});
+
+test("1.2.1: a tool used by a player who leaves, or a click at the rim of the loaded area, raises no error", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:ranch_notebook`);
+  const itemStack = player.inventory.getItem(player.selectedSlotIndex);
+  player.isValid = false;
+  player.getEntitiesFromViewDirection = () => {
+    throw new Error("InvalidEntityError");
+  };
+  world.afterEvents.itemUse.fire({ source: player, itemStack });
+
+  clearWorld();
+  const other = __newPlayer(at(0));
+  const block = __place(overworld, { x: 1, y: 64, z: 0 }, `${NS}:shaft`, {});
+  overworld.notTicking.add(block.key);
+  const warned = [];
+  const { warn } = console;
+  console.warn = (text) => warned.push(text);
+  try {
+    for (const item of [`${NS}:machine_oil`, `${NS}:fertilizer`]) {
+      hold(other, item);
+      world.beforeEvents.playerInteractWithBlock.fire({ player: other, block, isFirstEvent: true, itemStack: other.inventory.getItem(other.selectedSlotIndex), cancel: false });
+      world.afterEvents.playerInteractWithBlock.fire({ player: other, block });
+    }
+    COMPONENTS[`${NS}:fertilizer`].onUseOn({ source: other, block });
+  } finally {
+    console.warn = warn;
+    overworld.notTicking.delete(block.key);
+  }
+  equal(warned.length, 0, "nothing in the log");
+});
+
+test("1.2.1: leads reach 10 blocks: the near animals are tied or handed back, a far one keeps its lead", () => {
+  const holderOf = (animal) => animal.getComponent("minecraft:leashable").leashHolder;
+  const led = (type, x, player) => {
+    const animal = ranch(type, x, "female");
+    animal.leashedTo = player;
+    return animal;
+  };
+  clearWorld();
+  const player = __newPlayer(at(4));
+  const post = place("hitching_post", at(0), {});
+  const far = led("cow", 11.5, player);
+  const near = led("goat", 9, player);
+  POST.onPlayerInteract({ block: post, player });
+  __advance(1);
+  const knot = overworld.getEntities({ type: "kaleidoscope_ranching:hitch_knot" })[0];
+  equal(holderOf(near), knot, "9 blocks: tied");
+  equal(holderOf(far), player, "11 blocks: still on the player's lead");
+  assert(overworld.sounds.some((s) => s.id === "leashknot.place"), "the knot is heard");
+  far.remove();
+  // Handing back: one stands on the other side of the post, over 10 blocks from the player.
+  const beyond = led("cow", -7, knot);
+  POST.onPlayerInteract({ block: post, player });
+  __advance(1);
+  equal(holderOf(beyond), knot, "11 blocks from the player: stays tied");
+  equal(holderOf(near), player, "the next one is handed back all the same");
+  assert(overworld.sounds.some((s) => s.id === "leashknot.break"), "heard as well");
+  near.remove();
+  POST.onPlayerInteract({ block: post, player });
+  __advance(1);
+  refused(player, "nobody within reach of a lead");
+  // The milking rack and the treadmill say no instead of failing.
+  const TREADMILL = COMPONENTS[`${NS}:treadmill`];
+  for (const [id, component] of [["milking_rack", MILKING_RACK], ["treadmill", TREADMILL]]) {
+    clearWorld();
+    const farmer = __newPlayer(at(4));
+    const block = place(id, at(0), {});
+    const cow = led("cow", 2, farmer);
+    const press = () => {
+      component.onPlayerInteract({ block, player: farmer });
+      __advance(1);
+    };
+    press();
+    const tiedTo = holderOf(cow);
+    assert(tiedTo !== farmer, `${id}: tied`);
+    cow.location = at(-7);
+    press();
+    equal(holderOf(cow), tiedTo, `${id}: too far to hand back`);
+    refused(farmer, `${id}: out of reach`);
+  }
+});
+
+test("1.2.1: an alpaca whose fleece grows back during a cowbell call stops following the bell", () => {
+  const alpaca = ranch("alpaca", 2, "female");
+  for (const event of ["shear", "called", "regrow_wool"]) alpaca.triggerEvent(`${NS}:${event}`);
+  const items = JSON.stringify(alpaca.getComponent(TEMPT)?.items ?? []);
+  assert(items.includes("minecraft:wheat"), "follows food");
+  assert(!items.includes(`${NS}:cowbell`), "the call is over");
+});
+
+test("1.2.1: sneaking shears that just took a blanket off do not shear on a quick second click", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  const sheep = ranch("sheep", 1);
+  hold(player, "kaleidoscope_ranching:animal_blanket");
+  __interact(player, sheep);
+  __advance(1);
+  hold(player, "minecraft:shears");
+  player.isSneaking = true;
+  const shorn = () => sheep.hasComponent("minecraft:is_sheared");
+  for (let i = 0; i < 4; i++) {
+    __interact(player, sheep);
+    __advance(3);
+  }
+  equal(player.inventory.count("kaleidoscope_ranching:animal_blanket"), 1, "the blanket is off");
+  assert(!shorn(), "four clicks in 16 ticks: not shorn");
+  player.isSneaking = false;
+  const other = ranch("sheep", 2);
+  __interact(player, other);
+  assert(other.hasComponent("minecraft:is_sheared"), "another sheep is shorn at once");
+  player.isSneaking = true;
+  __advance(10);
+  __interact(player, sheep);
+  assert(shorn(), "a second later sneaking shears shear as before");
+});
+
 const rackSystem = await import("../../packs/BP/scripts/systems/butcherRack.js");
 const processing = await import("../../packs/BP/scripts/data/processing.js");
 /** How each strip on a rack looks, slot 1 first: "dried", "half" or "fresh". */
@@ -5968,7 +6561,7 @@ test("stages: a station saved mid-job shows its stage after a reload", () => {
   const player = __newPlayer(at(0));
   const rack = stationAt("tanning_rack");
   hold(player, "kaleidoscope_ranching:raw_hide", 1); // a day: 24000 ticks
-  use(STATION, rack, player);
+  __click(player, rack);
   // A save from before stages: the block only knows it is busy; timers of the old session are gone.
   __place(overworld, rack.location, "kaleidoscope_ranching:tanning_rack", { [BUSY]: true });
   __skipTime(10000);
@@ -5979,7 +6572,7 @@ test("stages: a station saved mid-job shows its stage after a reload", () => {
   __place(overworld, rack.location, "kaleidoscope_ranching:tanning_rack", { [BUSY]: true });
   __skipTime(8000);
   hold(player, "minecraft:stick", 1);
-  use(STATION, rack, player);
+  __click(player, rack);
   equal(shownStage(rack), 3, "late in the job");
   equal(player.inventory.count("minecraft:leather"), 0, "not finished yet");
 });
@@ -6384,6 +6977,22 @@ test("nursing trough: babies in reach drink a portion each pass; three drinks gr
   noText(player, "babies drinking");
 });
 
+test("1.2.1: a baby at the rim of the loaded area that has had its three drinks takes no more milk", () => {
+  clearWorld();
+  const trough = place("nursing_trough", at(0), { fill: 3 });
+  blockStore.setBlockData(trough, { portions: 12 });
+  const calf = ranch("cow", 2, "female");
+  calf.triggerEvent(`${NS}:become_baby`);
+  const { triggerEvent } = calf;
+  calf.triggerEvent = () => {}; // it does not tick: the event waits
+  for (let pass = 0; pass < 6; pass++) FAC.tickNursingTrough(trough);
+  equal(blockData(trough, {}).portions, 9, "three portions, no more");
+  calf.triggerEvent = triggerEvent;
+  FAC.tickNursingTrough(trough);
+  assert(!isBaby(calf), "grown once it ticks again");
+  equal(blockData(trough, {}).portions, 9, "without another drink");
+});
+
 test("golden dandelion: pauses a Ranching baby like vanilla; paused babies skip the bottle and trough", () => {
   const cow = JSON.parse(readJson("packs/BP/entities/cow.json", "utf8"))["minecraft:entity"];
   const ageable = cow.component_groups[`${NS}:baby`]["minecraft:ageable"];
@@ -6699,6 +7308,7 @@ test("M16 power: a redstone signal on the clutch cuts the line; the lever shows 
   equal(state(clutch, "engaged"), false, "the lever shows it cut");
   equal(POWER.machineSpeed(mill), 0, "cut: the mill stops");
   overworld.redstone.delete("0,64,1");
+  __advance(2); // its lever has just moved: it cannot be read in that tick and the next
   POWER.tickClutch(clutch);
   equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
 });
@@ -6738,23 +7348,27 @@ test("audit: a clutch whose signal was on before its first tick cuts the line at
 });
 
 test("1.2.1: a lever or button on the clutch is answered within half a second, both ways", () => {
-  freshPower();
-  __newPlayer(at(0));
-  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
-  build("water_wheel", P(0, 64, 0), { turn: 0 });
-  const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
-  const shaft = build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
-  const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
-  POWER.machineTurning(mill, true);
-  assert(turns(shaft) && turns(mill), "running");
-  overworld.redstone.set("0,64,1", 15);
-  __advance(POWER_DATA.CLUTCH_TICKS);
-  equal(state(clutch, "engaged"), false, "cut");
-  assert(!turns(shaft) && !turns(mill), "the shaft and the machine behind it stand");
-  overworld.redstone.delete("0,64,1");
-  __advance(POWER_DATA.CLUTCH_TICKS);
-  equal(state(clutch, "engaged"), true, "the button is out again");
-  assert(turns(shaft) && turns(mill), "both go on");
+  // The clutches are read every few ticks: the answer must not hang on when in between the lever is pulled.
+  for (let phase = 0; phase < POWER_DATA.TURN_TICKS; phase++) {
+    freshPower();
+    __newPlayer(at(0));
+    __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+    build("water_wheel", P(0, 64, 0), { turn: 0 });
+    const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
+    const shaft = build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
+    const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+    POWER.machineTurning(mill, true);
+    __advance(phase);
+    assert(turns(shaft) && turns(mill), "running");
+    overworld.redstone.set("0,64,1", 15);
+    __advance(10);
+    equal(state(clutch, "engaged"), false, "cut");
+    assert(!turns(shaft) && !turns(mill), "the shaft and the machine behind it stand");
+    overworld.redstone.delete("0,64,1");
+    __advance(10);
+    equal(state(clutch, "engaged"), true, "the button is out again");
+    assert(turns(shaft) && turns(mill), "both go on");
+  }
 });
 
 test("1.2.1: the clutch's knob sits at the end of its lever, in both positions", () => {
@@ -7729,22 +8343,20 @@ test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "dusty: a little slower");
   for (let n = MAINTENANCE.dustPasses; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed * MAINTENANCE.oilSpeed, "dry and dusty: much slower, never broken");
-  const OIL = COMPONENTS[`${NS}:machine_oil`];
-  const BRUSH = COMPONENTS[`${NS}:machine_brush`];
   hold(player, `${NS}:machine_oil`, 2);
-  OIL.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   equal(MAINT.wearOf(machine).oil, 0, "oiled");
   equal(player.inventory.count(`${NS}:machine_oil`), 1, "one oil used");
   equal(player.inventory.count("minecraft:glass_bottle"), 1, "the bottle back");
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "only the dust left");
-  OIL.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   refused(player, "no oil wanted yet");
   hold(player, `${NS}:machine_brush`);
-  BRUSH.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   equal(POWER.machineSpeed(machine), 1, "brushed clean");
-  BRUSH.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   refused(player, "nothing to brush");
-  BRUSH.onUseOn({ source: player, block: overworld.getBlock(P(0, 64, 0)) });
+  __click(player, overworld.getBlock(P(0, 64, 0)));
   refused(player, "the water wheel is no machine");
   noText(player, "upkeep");
 });
@@ -7792,6 +8404,287 @@ test("M21 upkeep: can be turned off, and a broken machine forgets its wear", () 
   for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
   __place(overworld, machine.location, `${NS}:bottler`, { "minecraft:cardinal_direction": "north", [`${NS}:turn`]: 0, [`${NS}:busy`]: false });
   equal(MAINT.wearOf(overworld.getBlock(machine.location)).oil, 0, "another machine in its place starts fresh");
+});
+
+// --- 1.2.1 blocks and machines on the real server --------------------------------------------
+
+/** Every block of the pack that has a use of its own, so that it takes every click. */
+const TAKES_CLICKS = ["trough", "water_trough", "auto_waterer", "nursing_trough", "compost_bin", "food_waste_bin", "hay_rack", "pasture_post", "hitching_post",
+  "milking_rack", "milking_stall", "nest_box", "incubator", "butcher_rack", "carcass_hook_rack", "smokehouse", "aging_cellar", "rug", "belt_pulley", "steam_boiler", "treadmill", "biogas_digester"];
+const BLOCK_FILES = readdirSync(new URL("../../packs/BP/blocks/", import.meta.url)).map((file) => JSON.parse(readFileSync(new URL(`../../packs/BP/blocks/${file}`, import.meta.url), "utf8")));
+const setAir = (block) => () => block.setType("minecraft:air");
+
+test("1.2.1: only a block with a use of its own takes clicks; a shaft or a machine goes against any other", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  for (const { "minecraft:block": def } of BLOCK_FILES) {
+    const id = def.description.identifier.slice(NS.length + 1);
+    if (TAKES_CLICKS.includes(id) || id.startsWith("placed_") || id.endsWith("cheese_wheel")) continue;
+    const component = Object.keys(def.components).find((key) => !key.startsWith("minecraft:"));
+    if (component === `${NS}:station` || component === `${NS}:auto_station` || component === `${NS}:placed_food`) continue;
+    assert(!COMPONENTS[component]?.onPlayerInteract, `${id} takes clicks it has no use for`);
+  }
+  const wheel = power("windmill", P(0, 64, 0), { turn: 0 });
+  hold(player, `${NS}:shaft`, 2);
+  equal(__click(player, wheel, { face: "South" }), "placed", "a shaft against a windmill");
+  equal(overworld.getBlock(P(0, 64, 1)).typeId, `${NS}:shaft`, "and there it is");
+  hold(player, `${NS}:powered_churn`);
+  equal(__click(player, overworld.getBlock(P(0, 64, 1)), { face: "South" }), "placed", "a machine against the shaft");
+  noText(player, "placing");
+});
+
+test("1.2.1: a click still puts a block the clock has lost back on it, one try a press", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  const registered = () => world.getDynamicPropertyIds().some((key) => String(world.getDynamicProperty(key)).includes("overworld|0,64,0"));
+  const mill = __place(overworld, P(0, 64, 0), `${NS}:windmill`, { [`${NS}:turn`]: 0 }); // never seen: a save with a full registry
+  equal(registered(), false, "not on the clock");
+  hold(player, "minecraft:stick");
+  __click(player, mill, { held: true });
+  equal(registered(), false, "one click a press");
+  __click(player, mill);
+  equal(registered(), true, "on it now");
+  equal(player.sounds.length, 0, "no refusal");
+  clearWorld();
+  __click(player, mill, { after: setAir(mill) });
+  equal(registered(), false, "not a block that went in the same tick");
+});
+
+test("1.2.1: oil and the brush work on every machine, those that answer clicks themselves too", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  for (const id of MACH_DATA.MACHINE_IDS.map((name) => `${NS}:${name}`)) {
+    const machine = __place(overworld, P(0, 64, 0), id);
+    MAINT.noteWork(machine);
+    hold(player, `${NS}:machine_oil`, 2);
+    __click(player, machine);
+    equal(MAINT.wearOf(machine).oil, 0, `${id} oiled`);
+    equal(player.inventory.count(`${NS}:machine_oil`), 1, `${id}: one oil used`);
+    __click(player, machine, { held: true });
+    equal(player.sounds.length, 0, `${id}: a button kept down is one use`);
+    MAINT.noteWork(machine);
+    __click(player, machine, { after: () => hold(player, "minecraft:diamond") });
+    equal(player.inventory.count("minecraft:diamond"), 1, `${id}: what came into the hand since is not used up`);
+    hold(player, `${NS}:machine_brush`);
+    __click(player, machine);
+    equal(MAINT.wearOf(machine).dust, 0, `${id} brushed`);
+    for (let i = 0; i < player.inventory.size; i++) player.inventory.setItem(i, undefined);
+  }
+  // Another add-on's machine never wears: a click on it stays its own.
+  let opened = 0;
+  mc.__foreignBlock("other:press", { onPlayerInteract: () => opened++ });
+  POWER.registerMachine("other:press", { demand: 1, foreign: true });
+  hold(player, `${NS}:machine_oil`);
+  __click(player, __place(overworld, P(0, 64, 0), "other:press"));
+  equal(opened, 1, "the press is opened");
+  __click(player, __place(overworld, P(0, 64, 0), "minecraft:stone"));
+  refused(player, "stone is no machine");
+});
+
+test("1.2.1: fertilizer grows Cookery's crops, which answer clicks themselves; a ripe one is harvested", () => {
+  clearWorld();
+  const GROWTH = "kaleidoscope_cookery:growth";
+  const LOCATION = "kaleidoscope_cookery:location";
+  mc.__defineState(GROWTH, [0, 1, 2, 3, 4, 5, 6, 7]);
+  const player = __newPlayer(at(0));
+  let clicked = 0;
+  for (const id of ["tomato_seed", "rice"]) mc.__foreignBlock(`kaleidoscope_cookery:${id}`, { onPlayerInteract: () => clicked++ });
+  const left = () => player.inventory.count(`${NS}:fertilizer`);
+  hold(player, `${NS}:fertilizer`, 8);
+  const tomato = __place(overworld, at(1), "kaleidoscope_cookery:tomato_seed", { [GROWTH]: 0 });
+  __click(player, tomato);
+  equal(tomato.permutation.getState(GROWTH), 2, "two stages on");
+  equal(left(), 7, "one used");
+  __click(player, tomato, { held: true });
+  equal(tomato.permutation.getState(GROWTH), 2, "a button kept down is one use");
+  __click(player, tomato, { after: setAir(tomato) });
+  equal(left(), 7, "broken in the same tick: none used");
+  __place(overworld, at(1), "kaleidoscope_cookery:tomato_seed", { [GROWTH]: 7 });
+  equal(clicked, 0, "no harvest yet");
+  __click(player, tomato);
+  equal(clicked, 1, "ripe: Cookery's harvest");
+  equal(left(), 7, "and no fertilizer");
+  // The tea tree is ripe at 5, though the state runs to 7 on the other crops.
+  mc.__foreignBlock("kaleidoscope_cookery:tea_tree", { onPlayerInteract: () => clicked++ }, { [GROWTH]: [0, 1, 2, 3, 4, 5] });
+  const tea = __place(overworld, at(2), "kaleidoscope_cookery:tea_tree", { [GROWTH]: 4 });
+  __click(player, tea);
+  equal(tea.permutation.getState(GROWTH), 5, "one stage from ripe: ripe, not back to a seedling");
+  __click(player, tea);
+  equal(clicked, 2, "and then picked");
+  equal(left(), 6, "one used on it");
+  // Rice stands in three sections that grow as one; any of them may be clicked.
+  const rice = [0, 1, 2].map((n) => __place(overworld, P(3, 64 + n, 0), "kaleidoscope_cookery:rice", { [GROWTH]: 1, [LOCATION]: n }));
+  __click(player, rice[1]);
+  equal(rice.map((b) => `${b.permutation.getState(LOCATION)}:${b.permutation.getState(GROWTH)}`).join(" "), "0:3 1:3 2:3", "all three sections");
+  equal(left(), 5, "for one fertilizer");
+  noText(player, "fertilizer");
+});
+
+test("1.2.1: a fertilized pitcher crop grows its upper half, and not where there is no room", () => {
+  clearWorld();
+  mc.__defineState("growth", [0, 1, 2, 3, 4, 5, 6, 7]);
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:fertilizer`, 8);
+  const PITCHER = "minecraft:pitcher_crop";
+  const low = __place(overworld, P(1, 64, 0), PITCHER, { growth: 0, upper_block_bit: false });
+  const up = overworld.getBlock(P(1, 65, 0));
+  const look = () => [low, up].map((b) => (b.typeId === PITCHER ? `${b.permutation.getState("growth")}${b.permutation.getState("upper_block_bit") ? "u" : ""}` : b.typeId)).join(" ");
+  __click(player, low);
+  equal(look(), "2 minecraft:air", "still one block");
+  up.setType("minecraft:stone");
+  __click(player, low);
+  equal(look(), "2 minecraft:stone", "no room");
+  equal(player.inventory.count(`${NS}:fertilizer`), 7, "none used on it");
+  refused(player, "no room to grow");
+  up.setType("minecraft:air");
+  __click(player, low);
+  equal(look(), "4 4u", "both halves");
+  low.setPermutation(low.permutation.withState("growth", 3));
+  up.setPermutation(up.permutation.withState("growth", 3));
+  __click(player, up);
+  equal(look(), "4 4u", "from the upper half too");
+  equal(player.inventory.count(`${NS}:fertilizer`), 5, "one each");
+});
+
+test("1.2.1: the waste bin hands back the bowl or bottle of vanilla foods, which show scripts no food component", () => {
+  for (const [food, left] of [["mushroom_stew", "bowl"], ["rabbit_stew", "bowl"], ["beetroot_soup", "bowl"], ["suspicious_stew", "bowl"], ["honey_bottle", "glass_bottle"], ["bread", undefined]]) {
+    clearWorld();
+    const player = __newPlayer(at(0));
+    hold(player, `minecraft:${food}`, 1);
+    __click(player, binAt());
+    equal(player.inventory.slots.filter(Boolean).map((s) => s.typeId).join(), left ? `minecraft:${left}` : "", food);
+  }
+});
+
+test("1.2.1: a piston breaks alfalfa and manure for their loot, as it does wheat", () => {
+  for (const id of ["alfalfa_crop", "manure"]) {
+    const { components } = BLOCK_FILES.map((file) => file["minecraft:block"]).find((def) => def.description.identifier === `${NS}:${id}`);
+    equal(components["minecraft:movable"]?.movement_type, "popped", id);
+  }
+});
+
+test("1.2.1: the clutch answers a torch, a daylight sensor and a signal through a block, and holds while it cannot be read", () => {
+  freshPower();
+  __newPlayer(at(0));
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  build("water_wheel", P(0, 64, 0), { turn: 0 });
+  const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
+  build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
+  const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  POWER.machineTurning(mill, true);
+  for (const from of ["torch", "daylight sensor", "a solid block"]) {
+    overworld.redstone.set("0,64,1", { power: 15, from });
+    for (let n = 0; n < POWER_DATA.TURN_TICKS && state(clutch, "engaged"); n++) __advance(1);
+    equal(state(clutch, "engaged"), false, `cut by ${from}`);
+    // Its lever has just moved: whatever looks at it in the next ticks must not take the blank for no signal.
+    for (let n = 0; n < 8; n++) {
+      if (n % 2) runBlockClock();
+      POWER.invalidate(); // a block of the line placed or broken
+      equal(POWER.machineSpeed(mill), 0, `stays cut by ${from}, ${n} ticks on`);
+      equal(state(clutch, "engaged"), false, `and shows it, ${n} ticks on`);
+      __advance(1);
+    }
+    overworld.redstone.delete("0,64,1");
+    __advance(POWER_DATA.TURN_TICKS * 2);
+    equal(state(clutch, "engaged"), true, `joined again after ${from}`);
+  }
+  // The signal is followed with the parts' motion switched off as well.
+  world.setDynamicProperty("kr:cfg:block_fx", false);
+  overworld.redstone.set("0,64,1", 15);
+  __advance(POWER_DATA.TURN_TICKS);
+  equal(state(clutch, "engaged"), false, "cut with the effects off");
+});
+
+test("1.2.1: a dusty or short machine loses only its share of speed, not the rest of the pass", () => {
+  /** Finished batches after `passes` clock passes at `factor` speed. */
+  const work = (id, passes, wear) => {
+    const { machine, above } = plant(id);
+    const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+    let done = 0;
+    const count = () => below.slots.filter(Boolean).reduce((n, s) => n + s.amount, 0);
+    for (let n = 0; n < passes + 1; n++) {
+      if (id === "carcass_cutter") above.addItem(carcassFrom("chicken", "female"));
+      else above.addItem(new ItemStack("minecraft:hay_block", 64));
+      world.setDynamicProperty(`${NS}:wear:minecraft:overworld:0,64,1`, JSON.stringify({ type: machine.typeId, oil: 0, dust: 0, ...wear }));
+      const before = count();
+      (id === "carcass_cutter" ? MEAT.tickCutter : MACH.tickMachine)(machine);
+      if (count() > before) done++;
+      below.slots.fill(undefined);
+    }
+    return done;
+  };
+  const DUSTY = { dust: MAINTENANCE.dustPasses };
+  equal(work("powered_chaff_cutter", 12, {}), 12, "clean: a batch a pass");
+  equal(work("powered_chaff_cutter", 12, DUSTY), 12 * MAINTENANCE.dustSpeed, "dusty: three quarters of that, not half");
+  equal(work("powered_chaff_cutter", 12, { oil: MAINTENANCE.oilPasses }), 12 * MAINTENANCE.oilSpeed, "dry: half");
+  equal(work("carcass_cutter", 24, {}), 12, "the carcass cutter: two passes each");
+  equal(work("carcass_cutter", 24, DUSTY), 9, "dusty: three quarters");
+  // A sixth of a pass six times is a whole one, whatever the rounding.
+  const batch = { passes: 1, progress: 0 };
+  for (let n = 0; n < 5; n++) MACH.workBatch(batch, 1 / 6);
+  assert(batch.progress < 1, "not yet");
+  MACH.workBatch(batch, 1 / 6);
+  equal(batch.progress, 1, "done");
+  equal(MACH.workBatch({ passes: 2, progress: 2 }, 1), 0, "a finished batch waiting for room saves nothing up");
+});
+
+test("1.2.1: what is held when a block goes in the same tick as the click stays in the hand", () => {
+  const CLICKS = [["smokehouse", "raw_sausage", 8], ["smokehouse", "minecraft:oak_log", 4], ["steam_boiler", "minecraft:coal", 8], ["biogas_digester", "manure_item", 8], ["belt_pulley", "drive_belt", 1],
+    ["carcass_hook_rack", "cow_carcass", 1], ["butcher_rack", "cow_carcass", 1], ["food_waste_bin", "minecraft:bread", 8], ["incubator", "fertilized_duck_egg", 4], ["nest_box", "fertilized_duck_egg", 4],
+    ["trough", "minecraft:wheat", 10], ["nursing_trough", "cow_milk", 6], ["compost_bin", "manure_item", 4], ["hay_rack", "forage", 8], ["water_trough", "minecraft:water_bucket", 1], ["rug", "minecraft:red_dye", 2]];
+  for (const [id, item, amount] of CLICKS) for (const sneak of [false, true]) for (const when of ["before", "after"]) for (const to of ["minecraft:air", "minecraft:stone"]) {
+    clearWorld();
+    const player = __newPlayer(at(0, 3));
+    player.isSneaking = sneak;
+    const type = item.includes(":") ? item : `${NS}:${item}`;
+    hold(player, type, amount);
+    const max = player.inventory.count(type);
+    const file = BLOCK_FILES.map((f) => f["minecraft:block"]).find((def) => def.description.identifier === `${NS}:${id}`);
+    const first = Object.fromEntries(Object.entries(file.description.states ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v.values.min]));
+    const block = __place(overworld, P(1, 64, 0), `${NS}:${id}`, first);
+    const why = `${id}, ${item}${sneak ? ", sneaking" : ""}: gone ${when} the block hears of it, now ${to}`;
+    // Handled at once and then broken, the block gives back what went in (its own break event): not tested here.
+    if (when === "after" && !["smokehouse", "steam_boiler", "biogas_digester", "belt_pulley"].includes(id)) continue;
+    __click(player, block, { [when]: () => block.setType(to) });
+    equal(player.inventory.count(type), max, why);
+  }
+  // The last slice, eaten by two players in one tick: one slice.
+  clearWorld();
+  const [a, b] = [__newPlayer(at(0, 3)), __newPlayer(at(0, -3))];
+  for (const player of [a, b]) hold(player, "minecraft:iron_sword");
+  const wheel = __place(overworld, P(1, 64, 0), `${NS}:cheese_wheel`, { [`${NS}:cut`]: 3 });
+  __click(a, wheel, { after: () => COMPONENTS[`${NS}:cheese_wheel`].onPlayerInteract({ block: wheel, player: b, dimension: overworld }) });
+  equal([a, b].flatMap((player) => player.inventory.slots.filter(Boolean)).filter((s) => !s.typeId.endsWith("sword")).reduce((n, s) => n + s.amount, 0) + overworld.items.length, 1, "one slice between them");
+});
+
+test("1.2.1: the shearing station takes one fleece from a sheep whose shearing waits at the rim of the loaded area", () => {
+  const { machine } = plant("shearing_station");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+  const sheep = ranch("sheep", 1, "female", 1);
+  const pass = () => (__advance(5), TEXTILE.tickShearingStation(machine));
+  sheep.ticking = false; // blocks are clocked out there, animals stand still
+  equal(pass(), 1, "sheared");
+  const wool = below.count("minecraft:white_wool");
+  for (let n = 0; n < 5; n++) equal(pass(), 0, "still waiting: not again");
+  equal(below.count("minecraft:white_wool"), wool, "one fleece");
+  sheep.__resume();
+  assert(sheep.hasComponent("minecraft:is_sheared"), "the shearing arrives");
+  equal(pass(), 0, "bare");
+  const regrow = () => sheep.triggerEvent(`${NS}:regrow_wool`);
+  regrow();
+  equal(pass(), 1, "grown back the same day: shorn again");
+  __advance(5);
+  regrow();
+  equal(pass(), 1, "and again, close by");
+});
+
+test("1.2.1: the API example loads clean: an entity format the game has, and a use time for its food", () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+  equal(read("examples/api-example/BP/entities/alpaca.json").format_version, read("packs/BP/entities/alpaca.json").format_version, "the entity format our own use");
+  for (const file of readdirSync(new URL("../../examples/api-example/BP/items/", import.meta.url))) {
+    const { components } = read(`examples/api-example/BP/items/${file}`)["minecraft:item"];
+    if (components["minecraft:food"]) assert(components["minecraft:use_modifiers"]?.use_duration > 0, `${file}: food needs minecraft:use_modifiers`);
+  }
 });
 
 test("M21 API: other add-ons' power sources and machines join the networks; query_power reads them", () => {

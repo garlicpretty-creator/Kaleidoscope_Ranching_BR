@@ -57,7 +57,10 @@
         ]
       },
       "minecraft:loot": "loot_tables/kaleidoscope_ranching/alfalfa_young.json",
-      "kaleidoscope_ranching:alfalfa_crop": {}
+      "kaleidoscope_ranching:alfalfa_crop": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      }
     },
     "permutations": [
       {

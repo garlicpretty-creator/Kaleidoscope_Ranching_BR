@@ -8,6 +8,17 @@
 
 修正錯誤、調整數值。沒有新方塊或新物品，ID 不變，1.2.0 的世界可以直接升級。升級前請先備份。
 
+### 最重要的修正
+
+這些問題 1.2.0 都有。
+
+- 動物睡過第一晚後就再也走不動。現在會正常走動；世界裡已經僵住的動物，載入後也會恢復。
+- 在原有的世界加裝樂牧後，你養的牛、羊、豬、雞、兔走遠再回來就消失。現在加裝時世界裡已有的這些動物都會留下。先前已經消失的找不回來。
+- 野生動物越積越多。現在由遊戲自己生成樂牧的動物，會計入動物數量上限，野外的數量和原版差不多。已經多出來的不會再增加，但不會立刻消失。
+- 水牛和氂牛會永久卡在圍欄角落，不吃、不喝、也不跟著食物走。現在不會了；已經卡住的，更新後會自己走出來。
+- 搖過牧鈴的動物，之後不再跟著食物走。現在會跟；受影響的動物載入後也會恢復。
+- 潤滑油和機器清潔刷點機器沒有反應，現在有用了。
+
 ### 會感覺到的改變
 
 - 最低遊戲版本改成 1.26.20：更舊的版本跑不了樂牧的腳本。
@@ -52,9 +63,13 @@
 - 煙燻房和沼氣池的配方寫錯了磚塊的 ID，在生存模式合不出來；現在可以做了。
 - 每種方塊放超過 512 個時，最早的會無聲停工。現在上限是 4096；真的滿了，新放的方塊會發出低音且不運作，不影響舊的。
 - 動力方塊被炸掉或被指令移除後，不再繼續供電。
-- 活塞不能再推動機器和其他樂牧方塊，避免方塊和存的資料分開。
+- 活塞不能再推動機器和其他樂牧方塊，避免方塊和存的資料分開；苜蓿和糞便會像小麥一樣被推掉並掉落。
+- 傳動軸、齒輪箱、管子和機器可以直接點著另一台機器或傳動方塊放上去；本身點了有作用的方塊除外（例如鍋爐、皮帶輪）。
+- 積灰或動力不足的機器只照比例變慢。原本一次就完成的加工，積灰時會掉到一半速度，而不是四分之三。
+- 使用方塊的同一瞬間方塊被破壞或炸掉，手上的東西不會再消失。
+- 剪毛站離玩家很遠時，不會再每一輪都從同一隻羊身上剪出毛。
 - 屠體分切機切到一半打掉，會還回整隻屠體，不再掉出全部肉塊；也能處理其他附加包的屠體。
-- 離合器半秒內就會回應紅石訊號，按鈕也有用；放下時已經有訊號，會立刻斷開。
+- 離合器半秒內就會回應紅石訊號，按鈕、紅石火把、日光偵測器和隔著方塊傳來的訊號也有用；放下時已經有訊號，會立刻斷開。
 - 放下第 65 個動力方塊、網路超過上限時，會發出低音並冒煙。
 - 刮糞板能越過草、地毯、雪層和火把。
 - 蒸汽鍋爐沒有水時加燃料，會嘶一聲冒小煙，不再像點著了火。
@@ -68,7 +83,21 @@
 
 ### 修正：動物
 
-- 牛、綿羊、山羊、豬、雞、兔現在會計入遊戲的動物數量上限，避免野生動物一直生成、越積越多。已經多出來的不會立刻消失，玩家走遠後才會慢慢減少。
+- 用原版生成蛋放出的動物、村莊圍欄裡的動物，走遠後不會再消失。
+- 馴服的狼用牧笛可以變成牧羊犬了，原本一直做不到。牠只聽馴服牠的人；更新前馴服的狼，歸第一個拿牧笛點牠的人。
+- 雞、鴨、鵝、鵪鶉、火雞從高處落下不會受傷。
+- 搖牧鈴時，17 到 32 格外的動物也會走過來；原本牠們會站在原地不動。
+- 用套索牽過的動物，走遠後不會再消失。
+- 更新前餵過、摸過、刷過或擠過奶的動物，載入後會留下來，不再自然消失。
+- 牧鈴召集時剪了羊駝的毛，召集會照常結束。
+- 你離開兩天以上再回來，照顧得好的動物不會再因此生病。
+- 拿原版桶子點生病的牛和山羊，不再擠得出奶。
+- 你在早上前走遠、但區塊仍載入時，睡著的動物也會醒來。
+- 拴畜樁、擠奶架、多欄擠奶架、踏車上面放木桶或其他完整方塊時，拴著的動物不會再掙脫；被打到或旁邊爆炸也不會。
+- 牽繩最遠 10 格（圖鑑原本寫 12 格）。用拴畜樁時，太遠的動物會繼續由你牽著，不影響其他動物。
+- 氂牛第一次使用馱袋就能裝上，不必點兩次。
+- 山羊自己跳下來、沒有受傷時，不再扣好感度，也不會吵醒牠。
+- 動物還沒吃東西時先撫摸或刷毛，牠還是會走去飼槽。
 - 重新載入世界後，被吵醒過的動物不再一直睡不著；睡著的動物照樣會被驚醒。
 - 動物死亡時掉落挽具、犁和披毯。
 - 親手照顧過、擠過奶或裝了裝備的動物不會再自然消失。
@@ -90,18 +119,20 @@
 
 ### 修正：畜欄設施
 
+- 幼獸飲水槽在載入範圍邊緣時，不再白白耗掉奶。
 - 只靠草場界樁養的畜欄也會檢查清潔，動物可以滿足四項需求。
 - 清掉糞便後，當天就算乾淨，不必等到隔天。
 - 打掉飼槽時，會掉出等量的同類飼料（例如蔬菜類掉廚餘，混合飼料多半掉顆粒）。
 - 堆肥槽發酵完看得出來；完成後打掉，掉的是肥料。
 - 孵化器有蛋殼時先拿蛋殼；要空手才會取回還沒孵的蛋，不會再一次全部拿出來。
-- 廚餘桶會還回瓶子、碗和角杯。
+- 廚餘桶會還回瓶子、碗和角杯，原版的湯、燉菜和蜂蜜瓶也一樣。
 - 空的飼料袋會裝你身上最多的那類飼料。
 - 畜欄門的上半部會朝向正確的方向。
 - 畜欄門開關有聲音；被炸掉一半時，另一半不會再留在原地。
 - 飼槽和水槽看得出剩多少；鹽磚會越舔越小。
 - 水槽已滿時不會再倒掉整桶水。
 - 草場界樁的範圍還沒全部載入時會晚一點再數草，不會讓動物餓一整天。
+- 肥料對廚房的作物有用了（番茄、辣椒、生菜、茶樹、稻米）；用在豬籠草作物上會連上半部一起長，上方沒有空間時不會消耗。
 - 肥料可以催熟只差一階段的地獄疙瘩和可可豆，也不會再浪費在仙人掌、甘蔗和已經成熟的甜莓灌木叢上。
 - 打掉氂牛的糞便後，別的動物在同一格留下的糞便不會再變成乾氂牛糞。
 - 乳清倒進飼槽、飼料袋或自動餵食器時，還回玻璃瓶。
@@ -135,17 +166,31 @@
 - 圖鑑補上許多材料的用途，並寫明加工奶類時玻璃瓶會用掉。
 - 創造模式打草不再掉苜蓿種子。
 - 簡體中文裡的原版物品改用簡中版遊戲的名稱（炼药锅、甜浆果、拴绳等）；奶油改叫「黄油」，不再和「淡奶油」混在一起。
-- 給模組作者：查詢出錯時也帶回 `ref`；註冊只接受腳本送出的事件。見 [API 文件](API.md)。
+- 給模組作者：查詢出錯時也帶回 `ref`；註冊只接受腳本送出的事件；API 範例包載入時不再有錯誤訊息。見 [API 文件](API.md)。
 
 ### 已知限制
 
 - 《森羅物語：廚房》v1.6.10 的石磨仍不認樂牧的牛、羊、山羊。
+- 如果另一個附加包也改了原版牛、羊、豬、雞、兔的生成規則，野生動物仍可能變多。
+- 更新前就換成樂牧版本、但從沒餵過或照顧過的動物，走遠後仍可能消失。更新後用牽繩牽一下或刷一次毛，牠們就會留下。
+- 用 `/summon` 叫出的原版動物，沒有取名又不在圍欄旁時，走遠後可能消失。
 
 ---
 
 ## English
 
 Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 worlds upgrade directly. Back up your world first.
+
+### The most important fixes
+
+All of these are in 1.2.0.
+
+- After its first night an animal could never walk again. Now they walk, and animals already frozen in your world recover when they load.
+- After adding Ranching to an existing world, the cows, sheep, goats, pigs, chickens and rabbits you kept vanished once you went away. Now all of these already in the world stay. Animals already lost do not come back.
+- Wild animals kept piling up. The game now spawns Ranching's animals itself, so they count toward its animal cap and the wild numbers are about the same as in vanilla. Extra ones already in a world stop growing in number, but do not vanish at once.
+- Buffalo and yaks got stuck in fence corners for good and no longer ate, drank or followed food. They no longer do, and those already stuck walk out by themselves.
+- Animals called with the cowbell no longer followed food afterwards. Now they do, and affected animals recover when they load.
+- Machine Oil and the Machine Brush did nothing on machines. Now they work.
 
 ### Changes you will notice
 
@@ -191,9 +236,13 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - The Smokehouse and the Biogas Digester named a brick block that does not exist, so they could not be crafted in survival. Now they can.
 - Past 512 blocks of one kind, the oldest silently stopped working. The limit is now 4096; if it is ever reached, the new block plays a low note and stays idle, and the old ones keep running.
 - Power blocks destroyed by an explosion or a command no longer keep supplying power.
-- Pistons can no longer move machines and other Ranching blocks away from their stored data.
+- Pistons can no longer move machines and other Ranching blocks away from their stored data. Alfalfa and manure piles break and drop, as wheat does.
+- Shafts, gearboxes, pipes and machines can be placed right against another machine or power part, except one that does something itself when used, such as a boiler or a belt pulley.
+- A dusty machine, or one short of power, slows only by its share. Work done in a single pass used to drop to half speed when dusty instead of three quarters.
+- When a block is broken or blown up at the very moment you use it, what you hold is no longer lost.
+- A shearing station far from every player no longer takes wool from the same sheep on every pass.
 - A carcass cutter broken mid-cut gives the carcass back instead of every cut. It also takes carcasses from other add-ons.
-- A clutch answers redstone within half a second, so buttons work too; one placed with a signal already on it cuts the line at once.
+- A clutch answers redstone within half a second, so buttons work too, and so do redstone torches, daylight detectors and signals through a block; one placed with a signal already on it cuts the line at once.
 - When the 65th power block overloads a network, it plays a low note and smokes.
 - The manure scraper passes over grass, carpets, snow layers and torches.
 - Fuelling a steam boiler that has no water fizzles instead of looking lit.
@@ -207,7 +256,21 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 ### Fixed: animals
 
-- Cows, sheep, goats, pigs, chickens and rabbits now count toward the game's animal cap, so wild animals should not keep piling up. Extra ones already in a world go away gradually, while you are far from them.
+- Animals from vanilla spawn eggs and those in village pens no longer vanish when you go away.
+- A wolf you tamed can become a sheepdog with the Herding Horn; it never worked before. It obeys only its tamer. A wolf tamed before this version goes to the first player who uses the horn on it.
+- Chickens, ducks, geese, quails and turkeys take no fall damage.
+- Animals 17 to 32 blocks away come to the cowbell too; they used to stand still.
+- Animals caught with the Lasso no longer vanish when you go away.
+- Animals you fed, petted, brushed or milked before this update are kept once they load, and no longer vanish.
+- Shearing an alpaca during a cowbell call no longer makes the call go on after its minute.
+- Well-kept animals no longer fall ill because you were away for two days or more.
+- A plain bucket no longer milks a sick cow or goat.
+- Animals you left asleep wake up in the morning even if you are far away and their land stays loaded.
+- Animals tied to a Hitching Post, Milking Rack, Milking Stall or Treadmill stay tied with a barrel or another full block on top, and when the post is hit or something explodes beside it.
+- Leads reach 10 blocks (the guidebook said 12). A Hitching Post leaves animals farther away on your lead and still ties the others.
+- A Pack Bag goes on a yak at the first use, not the second.
+- Goats no longer lose affection or wake up from their own harmless jumps.
+- Petting or brushing an animal before it has eaten no longer stops it from walking to the trough.
 - After a world reload, animals that had been woken no longer stay awake for good, and sleeping ones can be startled again.
 - Animals drop their harness, plow and blanket when they die.
 - Animals you have cared for by hand, milked or put gear on never despawn.
@@ -229,18 +292,20 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 
 ### Fixed: pens and facilities
 
+- A Nursing Trough at the edge of the loaded area no longer wastes milk.
 - A pen fed only by a Pasture Post is checked for manure too, so its animals can meet all four needs.
 - A pen you clear of manure counts as clean the same day, not the next.
 - A broken Feed Trough drops as much feed of the same class (food scraps for vegetables, mostly pellets for mixed feed).
 - A finished Compost Bin looks finished, and gives fertilizer when broken.
 - An Incubator gives its eggshells first, and unhatched eggs only to an empty hand, instead of everything at once.
-- The Food Scrap Bin hands back bottles, bowls and horn cups.
+- The Food Scrap Bin hands back bottles, bowls and horn cups, also from vanilla soups, stews and honey bottles.
 - An empty Feed Bag takes the class of feed you carry most of.
 - The upper half of a pen gate faces the right way.
 - The pen gate is heard opening and closing, and blowing up one half no longer leaves the other.
 - Troughs and water troughs show how much is left, and a salt lick wears down as it is used.
 - A full water trough no longer wastes a water bucket.
 - A Pasture Post whose area is not fully loaded waits to count its grass, instead of leaving the herd unfed all day.
+- Fertilizer works on Cookery's crops (tomato, chili, lettuce, tea, rice). A pitcher crop grows its upper half too, and none is used if there is no room above.
 - Fertilizer finishes nether wart and cocoa one stage from ripe, and is no longer wasted on cactus, sugar cane or a ripe sweet berry bush.
 - Manure dropped where a yak's pile was broken no longer turns into dried yak dung.
 - Whey poured into a trough, feed bag or auto feeder gives its glass bottle back.
@@ -274,8 +339,11 @@ Bug fixes and balance. No new blocks or items and no changed IDs, so 1.2.0 world
 - The guidebook lists many missing uses of ingredients and says that milk bottles are used up in processing.
 - Breaking grass in creative no longer drops alfalfa seeds.
 - Simplified Chinese calls vanilla items what the game itself does, and no longer mixes up butter and cream.
-- For add-on authors: failed queries now return their `ref`, and registrations are accepted only from scripts. See the [API document](API.md).
+- For add-on authors: failed queries now return their `ref`, registrations are accepted only from scripts, and the API example pack loads without errors. See the [API document](API.md).
 
-### Known limitation
+### Known limitations
 
 - The millstone of *Kaleidoscope Cookery* v1.6.10 still does not accept Ranching cows, sheep and goats.
+- If another add-on also changes the spawn rules of vanilla cows, sheep, goats, pigs, chickens or rabbits, wild animals may still pile up.
+- Animals that became Ranching ones before this update, and that you never fed or cared for, may still vanish when you go away. Lead or brush each one once after updating and it stays.
+- Vanilla animals made with `/summon` may vanish when you go away, unless they are named or stand near a fence.
