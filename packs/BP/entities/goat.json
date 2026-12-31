@@ -519,6 +519,22 @@
           }
         ]
       },
+      "kaleidoscope_ranching:natural_spawn": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 95,
+                "trigger": "kaleidoscope_ranching:grow_up"
+              },
+              {
+                "weight": 5,
+                "trigger": "kaleidoscope_ranching:become_baby"
+              }
+            ]
+          }
+        ]
+      },
       "kaleidoscope_ranching:make_persistent": {
         "sequence": [
           {

@@ -1270,18 +1270,27 @@ for (const item of ITEMS) {
   }
 }
 
-// ## Every animal is in the game's "animal" population pool, or the spawn cap ignores it. Animals
-// ## swapped in for a vanilla one must not also spawn by themselves.
-for (const animal of ANIMALS) {
-  const path = join(bp, "spawn_rules", `${animal.id}.json`);
-  if (!existsSync(path)) {
-    fail(`spawn_rules/${animal.id}.json is missing: the animal cap would not count it`);
-    continue;
-  }
+// ## The game spawns every Ranching animal itself, from its "animal" population pool: an animal
+// ## swapped in by script does not count towards the animal cap, whatever its rules. So the vanilla
+// ## animal it replaces must have a rule here that never spawns it (no conditions).
+function spawnRules(file, identifier) {
+  const path = join(bp, "spawn_rules", `${file}.json`);
+  if (!existsSync(path)) return fail(`spawn_rules/${file}.json is missing: ${identifier} would not keep to the animal cap`);
   const rules = readJson(path)["minecraft:spawn_rules"];
-  if (rules.description.identifier !== `kaleidoscope_ranching:${animal.id}`) fail(`spawn_rules/${animal.id}.json: wrong identifier`);
-  if (rules.description.population_control !== "animal") fail(`spawn_rules/${animal.id}.json: population_control must be "animal"`);
-  if (Boolean(rules.conditions?.length) === Boolean(animal.replaces)) fail(`spawn_rules/${animal.id}.json: only animals with no vanilla counterpart spawn by themselves`);
+  if (rules.description.identifier !== identifier) fail(`spawn_rules/${file}.json: wrong identifier`);
+  if (rules.description.population_control !== "animal") fail(`spawn_rules/${file}.json: population_control must be "animal"`);
+  return rules.conditions ?? [];
+}
+for (const animal of ANIMALS) {
+  const conditions = spawnRules(animal.id, `kaleidoscope_ranching:${animal.id}`);
+  if (conditions?.length === 0) fail(`spawn_rules/${animal.id}.json: no conditions, so it would never spawn`);
+  if (!animal.replaces) continue;
+  const { events } = readJson(join(bp, "entities", `${animal.id}.json`))["minecraft:entity"];
+  for (const condition of conditions ?? []) {
+    if (!events[condition["minecraft:herd"].event]) fail(`spawn_rules/${animal.id}.json: the herd needs an event the animal has, for its young ones, colours and coats`);
+  }
+  const vanilla = animal.replaces.replace("minecraft:", "vanilla_");
+  if (spawnRules(vanilla, animal.replaces)?.length) fail(`spawn_rules/${vanilla}.json: conditions would spawn ${animal.replaces}, which conversion.js then swaps outside the animal cap`);
 }
 
 if (errors.length) {

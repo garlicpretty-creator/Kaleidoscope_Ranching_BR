@@ -21,13 +21,14 @@ const rid = (id) => (id.includes(":") ? id : `${NS}:${id}`);
 const g = (name) => `${NS}:${name}`;
 
 // Species built in M1. M4 adds duck, goose, buffalo and yak here.
+// wildBabies: percent of naturally spawned ones that are young, as in vanilla (naturalSpawn below).
 const TUNING = {
-  cow: { family: "cow", health: 10, speed: 0.25, box: [0.9, 1.3], mass: 1.0, bucketMilk: true },
-  sheep: { family: "sheep", health: 8, speed: 0.25, box: [0.9, 1.3], mass: 0.75, wool: true },
-  goat: { family: "goat", health: 10, speed: 0.2, box: [0.9, 1.3], mass: 0.75, bucketMilk: true, goat: true },
-  pig: { family: "pig", health: 10, speed: 0.25, box: [0.9, 0.9], mass: 0.75, saddle: true },
-  chicken: { family: "chicken", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true },
-  rabbit: { family: "rabbit", health: 3, speed: 0.3, box: [0.4, 0.5], mass: 0.4, variants: 6 },
+  cow: { family: "cow", health: 10, speed: 0.25, box: [0.9, 1.3], mass: 1.0, bucketMilk: true, wildBabies: 5 },
+  sheep: { family: "sheep", health: 8, speed: 0.25, box: [0.9, 1.3], mass: 0.75, wool: true, wildBabies: 5 },
+  goat: { family: "goat", health: 10, speed: 0.2, box: [0.9, 1.3], mass: 0.75, bucketMilk: true, goat: true, wildBabies: 5 },
+  pig: { family: "pig", health: 10, speed: 0.25, box: [0.9, 0.9], mass: 0.75, saddle: true, wildBabies: 5 },
+  chicken: { family: "chicken", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true, wildBabies: 5 },
+  rabbit: { family: "rabbit", health: 3, speed: 0.3, box: [0.4, 0.5], mass: 0.4, variants: 6, wildBabies: 25 },
   // M4. No vanilla counterpart, so they also get spawn rules (SPAWN below).
   duck: { family: "duck", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true, swims: true },
   goose: { family: "goose", health: 8, speed: 0.25, box: [0.7, 1.0], mass: 0.6, noFallDamage: true, swims: true, guard: true },
@@ -68,7 +69,93 @@ const SPAWN = {
   ],
 };
 
+// The animals that replace a vanilla one spawn by themselves, with the vanilla animal's own rules
+// (the newest spawn_rules of each up to vanilla 1.26.71: cow, sheep, pig, chicken and goat
+// 1.21.40, rabbit 1.26.50), and the vanilla animal gets a rule without conditions, which never
+// spawns anything.
+// ## The game only counts animals it spawned itself towards the animal cap. An animal spawned by
+// ## script never counts, whatever its type or rules, so swapping every wild vanilla animal for a
+// ## Ranching one freed its place at once and the wild animals piled up. systems/conversion.js now
+// ## only sees spawn eggs, commands, structures, other packs and older worlds.
+const inBiome = (...tags) => (tags.length === 1 ? { test: "has_biome_tag", value: tags[0] } : { any_of: tags.map((tag) => inBiome(tag)) });
+const GRASS = ["minecraft:grass_block"];
+const RABBIT_GROUND = ["minecraft:grass", "minecraft:snow", "minecraft:sand", "minecraft:snow_layer"];
+const VANILLA_SPAWN = {
+  cow: [{ biomes: inBiome("animal"), blocks: GRASS, weight: 8, herd: [2, 3] }],
+  sheep: [
+    { biomes: inBiome("animal"), blocks: GRASS, weight: 12, herd: [2, 3] },
+    { biomes: inBiome("meadow", "cherry_grove"), blocks: GRASS, weight: 2, herd: [2, 4] },
+  ],
+  goat: [
+    {
+      biomes: inBiome("snowy_slopes", "jagged_peaks", "frozen_peaks"),
+      blocks: [
+        "stone", "granite", "polished_granite", "diorite", "polished_diorite", "andesite", "polished_andesite",
+        "snow", "powder_snow", "snow_layer", "packed_ice", "gravel",
+      ].map((id) => `minecraft:${id}`),
+      weight: 5,
+      herd: [1, 3],
+    },
+  ],
+  pig: [{ biomes: inBiome("animal", "cherry_grove"), blocks: GRASS, weight: 10, herd: [1, 3] }],
+  chicken: [{ biomes: inBiome("animal"), blocks: GRASS, ...CHICKEN }],
+  rabbit: [
+    {
+      biomes: {
+        any_of: [
+          { all_of: [inBiome("taiga"), { test: "has_biome_tag", operator: "!=", value: "mega" }] },
+          { test: "is_snow_covered", value: true },
+          inBiome("desert"),
+        ],
+      },
+      blocks: RABBIT_GROUND,
+      weight: 4,
+      herd: [2, 3],
+    },
+    { biomes: inBiome("flower_forest", "snowy_slopes"), blocks: RABBIT_GROUND, weight: 4, herd: [2, 3] },
+    { biomes: inBiome("grove"), blocks: RABBIT_GROUND, weight: 8, herd: [2, 3] },
+    { biomes: inBiome("meadow", "cherry_grove"), blocks: RABBIT_GROUND, weight: 2, herd: [2, 6] },
+    { biomes: inBiome("dappled_forest"), blocks: ["minecraft:grass"], weight: 4, herd: [2, 4] },
+  ],
+};
+
 const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+// What a wild animal of its own accord is born with, as the vanilla entity decides it in its
+// spawn event: now and then a young one, a fleece colour by climate, a coat by biome. Run by the
+// spawn rules only (the herd's `event`), so an animal spawned by script (a birth, a crate, a
+// conversion) keeps the look the script gives it.
+const COLORS = { white: 0, pink: 6, gray: 7, light_gray: 8, brown: 12, black: 15 };
+const FLEECES = {
+  temperate: { white: 81836, black: 5000, light_gray: 5000, gray: 5000, brown: 3000, pink: 164 },
+  cold: { black: 81836, light_gray: 5000, gray: 5000, white: 5000, brown: 3000, pink: 164 },
+  warm: { brown: 81836, gray: 5000, light_gray: 5000, white: 5000, black: 3000, pink: 164 },
+};
+const COATS = { brown: 0, white: 1, black: 2, splotched: 3, desert: 4, salt: 5 };
+
+function naturalSpawn(t) {
+  const steps = [
+    { randomize: [{ weight: 100 - t.wildBabies, trigger: g("grow_up") }, { weight: t.wildBabies, trigger: g("become_baby") }] },
+  ];
+  const cold = inBiome("spawns_cold_variant_farm_animals");
+  const warm = inBiome("spawns_warm_variant_farm_animals");
+  if (t.wool) {
+    const fleece = (filters, climate) => ({
+      filters,
+      randomize: Object.entries(FLEECES[climate]).map(([color, weight]) => ({ weight, trigger: g(`set_color_${COLORS[color]}`) })),
+    });
+    steps.push(fleece(cold, "cold"), fleece({ all_of: [warm, { none_of: [cold] }] }, "warm"), fleece({ none_of: [cold, warm] }, "temperate"));
+  }
+  if (t.variants) {
+    const coat = (weights) => Object.entries(weights).map(([name, weight]) => ({ weight, trigger: g(`set_variant_${COATS[name]}`) }));
+    steps.push(
+      { randomize: coat({ brown: 50, black: 40, salt: 10 }) },
+      { filters: { test: "is_biome", value: "desert" }, trigger: g(`set_variant_${COATS.desert}`) },
+      { filters: { test: "is_snow_covered", value: true }, randomize: coat({ white: 80, splotched: 20 }) }
+    );
+  }
+  return { sequence: steps };
+}
 
 // A gander drives hostile mobs off: adult males only (babies never pick a target).
 function guardComponents() {
@@ -423,6 +510,7 @@ function buildEntity(animal, t) {
         { add: { component_groups: adultGroups } },
       ],
     },
+    ...(t.wildBabies ? { [g("natural_spawn")]: naturalSpawn(t) } : {}),
     [g("make_persistent")]: {
       sequence: [{ remove: { component_groups: [g("wild")] } }, { add: { component_groups: [g("persistent")] } }],
     },
@@ -520,45 +608,27 @@ for (const animal of ANIMALS) {
 
 const spawnDir = join(root, "packs/BP/spawn_rules");
 mkdirSync(spawnDir, { recursive: true });
-for (const [id, rules] of Object.entries(SPAWN)) {
-  if (!TUNING[id]) continue;
-  writeFileSync(
-    join(spawnDir, `${id}.json`),
-    JSON.stringify(
-      {
-        format_version: "1.8.0",
-        "minecraft:spawn_rules": {
-          description: { identifier: rid(id), population_control: "animal" },
-          conditions: rules.map((rule) => ({
-            "minecraft:spawns_on_surface": {},
-            "minecraft:spawns_on_block_filter": rule.blocks,
-            "minecraft:brightness_filter": { min: 7, max: 15, adjust_for_weather: false },
-            "minecraft:weight": { default: rule.weight },
-            "minecraft:herd": { min_size: rule.herd[0], max_size: rule.herd[1] },
-            ...(rule.density ? { "minecraft:density_limit": { surface: rule.density } } : {}),
-            "minecraft:biome_filter": { any_of: rule.tags.map((tag) => ({ test: "has_biome_tag", value: tag })) },
-          })),
-        },
-      },
-      null,
-      2
-    ) + "\n"
-  );
+function writeSpawnRules(file, identifier, conditions) {
+  const rules = { description: { identifier, population_control: "animal" }, ...(conditions ? { conditions } : {}) };
+  writeFileSync(join(spawnDir, `${file}.json`), JSON.stringify({ format_version: "1.8.0", "minecraft:spawn_rules": rules }, null, 2) + "\n");
 }
-
-// ## Animals that replace a vanilla one spawn as the vanilla animal and are swapped by script
-// ## (systems/conversion.js). Without a rule of their own they belong to no population pool, so
-// ## the game's animal cap would not see them and would keep spawning more. A rule with no
-// ## `conditions` only names the pool and never spawns anything, as vanilla does for the blaze.
+function spawnCondition(rule, event) {
+  return {
+    "minecraft:spawns_on_surface": {},
+    "minecraft:spawns_on_block_filter": rule.blocks,
+    "minecraft:brightness_filter": { min: 7, max: 15, adjust_for_weather: false },
+    "minecraft:weight": { default: rule.weight },
+    "minecraft:herd": { min_size: rule.herd[0], max_size: rule.herd[1], ...(event ? { event } : {}) },
+    ...(rule.density ? { "minecraft:density_limit": { surface: rule.density } } : {}),
+    "minecraft:biome_filter": rule.biomes ?? { any_of: rule.tags.map((tag) => inBiome(tag)) },
+  };
+}
+for (const [id, rules] of Object.entries(SPAWN)) {
+  if (TUNING[id]) writeSpawnRules(id, rid(id), rules.map((rule) => spawnCondition(rule)));
+}
 for (const animal of ANIMALS.filter((entry) => entry.replaces)) {
-  writeFileSync(
-    join(spawnDir, `${animal.id}.json`),
-    JSON.stringify(
-      { format_version: "1.8.0", "minecraft:spawn_rules": { description: { identifier: rid(animal.id), population_control: "animal" } } },
-      null,
-      2
-    ) + "\n"
-  );
+  writeSpawnRules(animal.id, rid(animal.id), VANILLA_SPAWN[animal.id].map((rule) => spawnCondition(rule, g("natural_spawn"))));
+  writeSpawnRules(animal.replaces.replace("minecraft:", "vanilla_"), animal.replaces);
 }
 
 // --- Hitch knot (M4) -------------------------------------------------------------

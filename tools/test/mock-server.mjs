@@ -31,6 +31,32 @@ function writable() {
   if (readOnly) throw new Error("Native function cannot be used in restricted execution: before-events only read");
 }
 
+// Spawn rules by entity: vanilla's own (any condition will do), then the pack's, which take the
+// place of a vanilla one with the same identifier, as in the engine.
+const SPAWN_RULES = new Map(
+  ["cow", "sheep", "goat", "pig", "chicken", "rabbit"].map((id) => [
+    `minecraft:${id}`,
+    [{ "minecraft:weight": { default: 8 }, "minecraft:herd": { min_size: 2, max_size: 3 }, "minecraft:biome_filter": { test: "has_biome_tag", value: "animal" } }],
+  ])
+);
+for (const file of readdirSync(join(root, "packs/BP/spawn_rules"))) {
+  const rules = JSON.parse(readFileSync(join(root, "packs/BP/spawn_rules", file), "utf8"))["minecraft:spawn_rules"];
+  SPAWN_RULES.set(rules.description.identifier, rules.conditions ?? []);
+}
+
+/** The engine's answer to a filter for something at `place` ({ tags, biome, snow }). A test unknown here throws. */
+function passes(filter, place) {
+  if (filter.any_of) return filter.any_of.some((f) => passes(f, place));
+  if (filter.all_of) return filter.all_of.every((f) => passes(f, place));
+  if (filter.none_of) return !filter.none_of.some((f) => passes(f, place));
+  const found = {
+    has_biome_tag: () => (place.tags ?? []).includes(filter.value),
+    is_biome: () => place.biome === filter.value,
+    is_snow_covered: () => Boolean(place.snow) === (filter.value ?? true),
+  }[filter.test]();
+  return ["!=", "not"].includes(filter.operator) ? !found : found;
+}
+
 // --- Events ---------------------------------------------------------------
 
 class Signal {
@@ -330,6 +356,7 @@ export class Entity {
     else this.applyResponse(response);
   }
   applyResponse(response) {
+    if (response.filters && !passes(response.filters, this.place ?? {})) return;
     if (response.sequence) for (const step of response.sequence) this.applyResponse(step);
     if (response.randomize) {
       const total = response.randomize.reduce((sum, option) => sum + (option.weight ?? 1), 0);
@@ -600,12 +627,57 @@ class Dimension {
     world.afterEvents.entitySpawn.fire({ entity, cause: "Spawned" });
     return entity;
   }
+  /**
+   * Test helper: one try of the game's own mob spawning at `place` ({ tags, biome, snow }), as
+   * measured on a dedicated server (1.26.71):
+   * ## Only animals the game spawned itself count towards the cap; one a script spawned never does,
+   * ## whatever its type or spawn rules.
+   * ## A herd's `event` runs on top of minecraft:entity_spawned, after it. Scripts see all of it as
+   * ## an ordinary entitySpawn with the cause "Spawned".
+   * Returns the herd ([] at the cap or where nothing spawns).
+   */
+  __spawnNaturally(place, location, cap = Infinity) {
+    if (this.entities.filter((entity) => entity.natural).length >= cap) return [];
+    const options = [...SPAWN_RULES].flatMap(([typeId, conditions]) =>
+      conditions.filter((c) => passes(c["minecraft:biome_filter"], place)).map((c) => ({ typeId, weight: c["minecraft:weight"].default, herd: c["minecraft:herd"] }))
+    );
+    let roll = world.__random() * options.reduce((sum, option) => sum + option.weight, 0);
+    const pick = options.find((option) => (roll -= option.weight) < 0);
+    if (!pick) return [];
+    const size = pick.herd.min_size + Math.floor(world.__random() * (pick.herd.max_size - pick.herd.min_size + 1));
+    return Array.from({ length: size }, () => {
+      const entity = new Entity(this, pick.typeId, location);
+      entity.natural = true;
+      entity.place = place;
+      this.entities.push(entity);
+      const events = entity.def?.events;
+      if (events?.["minecraft:entity_spawned"]) entity.applyResponse(events["minecraft:entity_spawned"]);
+      if (events && pick.herd.event) entity.triggerEvent(pick.herd.event);
+      world.afterEvents.entitySpawn.fire({ entity, cause: "Spawned" });
+      return entity;
+    });
+  }
+  /** Test helper: a player uses a vanilla spawn egg on a block. The animal comes first, also as "Spawned";
+   *  the event then has no `itemStack` if it was the last egg, only `beforeItemStack`. */
+  __useSpawnEgg(player, typeId, location, left = 0) {
+    const egg = (amount) => (amount > 0 ? new ItemStack(`${typeId}_spawn_egg`, amount) : undefined);
+    const entity = this.__spawnVanilla(typeId, { x: location.x, y: location.y + 1, z: location.z });
+    world.afterEvents.playerInteractWithBlock.fire({ player, block: this.getBlock(location), beforeItemStack: egg(left + 1), itemStack: egg(left) });
+    return entity;
+  }
   /** Test helper: a vanilla animal with the given vanilla components. */
   __spawnVanilla(typeId, location, components = {}, cause = "Spawned") {
     const entity = new Entity(this, typeId, location);
     for (const [key, value] of Object.entries(components)) entity.extraComponents.set(key, value);
     this.entities.push(entity);
     world.afterEvents.entitySpawn.fire({ entity, cause });
+    return entity;
+  }
+  /** Test helper: a vanilla animal read from the save or placed with a structure: entityLoad, and no entitySpawn. */
+  __loadVanilla(typeId, location) {
+    const entity = new Entity(this, typeId, location);
+    this.entities.push(entity);
+    world.afterEvents.entityLoad.fire({ entity });
     return entity;
   }
   getEntities({ type, location, maxDistance, families } = {}) {
@@ -678,6 +750,7 @@ export const world = {
     entityLoad: new Signal(),
     entityDie: new Signal(),
     entityRemove: new Signal(),
+    playerInteractWithBlock: new Signal(),
     projectileHitBlock: new Signal(),
     projectileHitEntity: new Signal(),
     worldLoad: new Signal(),

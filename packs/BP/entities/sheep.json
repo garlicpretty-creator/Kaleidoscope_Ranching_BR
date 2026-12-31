@@ -507,6 +507,138 @@
           }
         ]
       },
+      "kaleidoscope_ranching:natural_spawn": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 95,
+                "trigger": "kaleidoscope_ranching:grow_up"
+              },
+              {
+                "weight": 5,
+                "trigger": "kaleidoscope_ranching:become_baby"
+              }
+            ]
+          },
+          {
+            "filters": {
+              "test": "has_biome_tag",
+              "value": "spawns_cold_variant_farm_animals"
+            },
+            "randomize": [
+              {
+                "weight": 81836,
+                "trigger": "kaleidoscope_ranching:set_color_15"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_8"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_7"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_0"
+              },
+              {
+                "weight": 3000,
+                "trigger": "kaleidoscope_ranching:set_color_12"
+              },
+              {
+                "weight": 164,
+                "trigger": "kaleidoscope_ranching:set_color_6"
+              }
+            ]
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "value": "spawns_warm_variant_farm_animals"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "value": "spawns_cold_variant_farm_animals"
+                    }
+                  ]
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 81836,
+                "trigger": "kaleidoscope_ranching:set_color_12"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_7"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_8"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_0"
+              },
+              {
+                "weight": 3000,
+                "trigger": "kaleidoscope_ranching:set_color_15"
+              },
+              {
+                "weight": 164,
+                "trigger": "kaleidoscope_ranching:set_color_6"
+              }
+            ]
+          },
+          {
+            "filters": {
+              "none_of": [
+                {
+                  "test": "has_biome_tag",
+                  "value": "spawns_cold_variant_farm_animals"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "value": "spawns_warm_variant_farm_animals"
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 81836,
+                "trigger": "kaleidoscope_ranching:set_color_0"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_15"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_8"
+              },
+              {
+                "weight": 5000,
+                "trigger": "kaleidoscope_ranching:set_color_7"
+              },
+              {
+                "weight": 3000,
+                "trigger": "kaleidoscope_ranching:set_color_12"
+              },
+              {
+                "weight": 164,
+                "trigger": "kaleidoscope_ranching:set_color_6"
+              }
+            ]
+          }
+        ]
+      },
       "kaleidoscope_ranching:make_persistent": {
         "sequence": [
           {

@@ -139,6 +139,115 @@ test("about half of converted animals are male", () => {
   assert(males > 70 && males < 130, `males out of 200: ${males}`);
 });
 
+// 1.2.1: what a dedicated server showed. The game counts only the animals it spawned itself towards
+// its animal cap (tools/test/mock-server.mjs __spawnNaturally).
+const PLAINS = { tags: ["animal", "plains"], biome: "plains" };
+const ranching = () => overworld.entities.filter((e) => e.typeId.startsWith("kaleidoscope_ranching:"));
+const staysHere = (e) => e.hasComponent("minecraft:persistent") && !e.hasComponent("minecraft:despawn");
+
+test("1.2.1: wild animals keep to the game's animal cap", () => {
+  clearWorld();
+  for (let i = 0; i < 300; i++) {
+    overworld.__spawnNaturally(PLAINS, at(i * 8), 20);
+    __advance(1);
+  }
+  const wild = ranching();
+  assert(wild.length >= 20 && wild.length <= 24, `the cap of 20 and the rest of one herd at most: ${wild.length}`);
+  equal(overworld.entities.length, wild.length, "nothing vanilla left");
+});
+
+test("1.2.1: the game spawns every Ranching animal itself where the vanilla one lived, and no vanilla one", () => {
+  const PEAKS = { tags: ["frozen_peaks", "mountains"], biome: "frozen_peaks", snow: true };
+  const DESERT = { tags: ["desert"], biome: "desert" };
+  const seen = new Set();
+  clearWorld();
+  for (const place of [PLAINS, PEAKS, DESERT]) {
+    for (let i = 0; i < 300; i++) for (const animal of overworld.__spawnNaturally(place, at(i * 8))) seen.add(animal.typeId);
+  }
+  for (const id of ["cow", "sheep", "goat", "pig", "chicken", "rabbit"]) {
+    assert(seen.has(`kaleidoscope_ranching:${id}`), `wild ${id}`);
+    assert(!seen.has(`minecraft:${id}`), `no vanilla ${id}`);
+  }
+});
+
+test("1.2.1: wild animals have vanilla's young ones, fleeces and coats, and may still despawn", () => {
+  const herd = (place, id, tries = 1500) => {
+    clearWorld();
+    for (let i = 0; i < tries; i++) overworld.__spawnNaturally(place, at(i * 8));
+    __advance(1);
+    return overworld.getEntities({ type: `kaleidoscope_ranching:${id}` });
+  };
+  const share = (list, pass) => list.filter(pass).length / list.length;
+  const between = (value, low, high, what) => assert(value > low && value < high, `${what}: ${value.toFixed(3)}`);
+  const fleece = (sheep) => sheep.getComponent("minecraft:color").value;
+  const coat = (rabbit) => rabbit.getComponent("minecraft:variant").value;
+  const white = herd(PLAINS, "sheep");
+  between(share(white, (s) => fleece(s) === 0), 0.76, 0.88, "white sheep on the plains");
+  assert(white.every((s) => s.getProperty("kaleidoscope_ranching:wool_color") === fleece(s)), "drawn in the colour it has");
+  between(share(white, isBaby), 0.02, 0.08, "lambs");
+  assert(white.every((s) => isBaby(s) !== s.hasComponent("minecraft:experience_reward")), "young or grown, not both");
+  between(share(white, (s) => s.getProperty(SEX) === "male"), 0.44, 0.56, "rams");
+  assert(white.every((s) => s.hasComponent("minecraft:despawn") && !s.hasComponent("minecraft:persistent")), "wild, lambs too");
+  between(share(herd({ tags: ["animal", "spawns_cold_variant_farm_animals"] }, "sheep"), (s) => fleece(s) === 15), 0.76, 0.88, "black sheep in the cold");
+  between(share(herd({ tags: ["animal", "spawns_warm_variant_farm_animals"] }, "sheep"), (s) => fleece(s) === 12), 0.76, 0.88, "brown sheep in the heat");
+  const taiga = herd({ tags: ["animal", "taiga"] }, "rabbit");
+  between(share(taiga, isBaby), 0.18, 0.32, "young rabbits");
+  assert(taiga.every((r) => [0, 2, 5].includes(coat(r))), "brown, black or salt in the woods");
+  assert(herd({ tags: ["desert"], biome: "desert" }, "rabbit", 100).every((r) => coat(r) === 4), "sand-coloured in the desert");
+  assert(herd({ tags: ["taiga"], snow: true }, "rabbit", 100).every((r) => [1, 3].includes(coat(r))), "white or splotched in the snow");
+});
+
+test("1.2.1: a Ranching animal spawned by script keeps the plain look; only wild herds are mixed", () => {
+  clearWorld();
+  for (let i = 0; i < 100; i++) {
+    assert(!isBaby(ranch("rabbit", i)), "grown");
+    equal(ranch("sheep", i).getComponent("minecraft:color").value, 0, "white until the script says otherwise");
+  }
+});
+
+test("1.2.1: animals already in the world when Ranching is added stay", () => {
+  clearWorld();
+  overworld.__loadVanilla("minecraft:cow", at(0));
+  __advance(1);
+  const kept = ranching();
+  equal(kept.length, 1, "converted once");
+  assert(staysHere(kept[0]), "a pen's cow does not despawn");
+});
+
+test("1.2.1: a village's animals stay: they come with its pens, as \"Spawned\"", () => {
+  clearWorld();
+  overworld.setBlockType(at(2, 1), "minecraft:oak_fence");
+  overworld.setBlockType(at(60), "minecraft:sandstone_wall");
+  overworld.__spawnVanilla("minecraft:cow", at(0));
+  overworld.__spawnVanilla("minecraft:cow", { ...at(0), y: 65 });
+  overworld.__spawnVanilla("minecraft:pig", at(61));
+  overworld.__spawnVanilla("minecraft:sheep", at(30));
+  __advance(1);
+  equal(ranching().filter(staysHere).length, 3, "those in the pens");
+  assert(!staysHere(overworld.getEntities({ type: "kaleidoscope_ranching:sheep" })[0]), "not the one in the open");
+});
+
+test("1.2.1: an animal from a vanilla spawn egg stays, by hand or by dispenser; one another pack lets spawn in the wild does not", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  overworld.__useSpawnEgg(player, "minecraft:cow", at(4)); // the last egg of the stack
+  overworld.__useSpawnEgg(player, "minecraft:pig", at(-4), 5);
+  __advance(1);
+  overworld.setBlockType(at(40), "minecraft:dispenser");
+  overworld.__spawnVanilla("minecraft:sheep", { x: 41.5, y: 64.5, z: 0.5 });
+  __advance(1);
+  assert(ranching().length === 3 && ranching().every(staysHere), "eggs");
+  clearWorld();
+  overworld.__useSpawnEgg(player, "minecraft:cow", at(4));
+  overworld.__spawnVanilla("minecraft:cow", at(24));
+  overworld.__spawnVanilla("minecraft:rabbit", at(30), { "minecraft:is_baby": {} });
+  __advance(20);
+  overworld.__spawnVanilla("minecraft:cow", at(5));
+  __advance(1);
+  equal(ranching().filter(staysHere).length, 1, "only the egg's; not one far off, nor one long after");
+  equal(ranching().length, 4, "all converted");
+});
+
 // --- M1: breeding ---------------------------------------------------------
 
 test("a male and a female in love conceive; the female gives birth after three days", () => {
