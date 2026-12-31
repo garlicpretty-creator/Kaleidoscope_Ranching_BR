@@ -15,7 +15,7 @@
 - 動物睡過第一晚後就再也走不動。現在會正常走動；世界裡已經僵住的動物，載入後也會恢復。
 - 在原有的世界加裝樂牧後，你養的牛、羊、豬、雞、兔走遠再回來就消失。現在加裝時世界裡已有的這些動物都會留下。先前已經消失的找不回來。
 - 野生動物越積越多。現在由遊戲自己生成樂牧的動物，會計入動物數量上限，野外的數量和原版差不多。已經多出來的不會再增加，但不會立刻消失。
-- 水牛和氂牛會永久卡在圍欄角落，不吃、不喝、也不跟著食物走。現在不會了；已經卡住的，更新後會自己走出來。
+- 水牛和氂牛會永久卡在圍欄角落，走不到遠一點的飼槽和水槽，也不跟著食物走。現在不會了；已經卡住的，更新後會自己走出來。
 - 搖過牧鈴的動物，之後不再跟著食物走。現在會跟；受影響的動物載入後也會恢復。
 - 潤滑油和機器清潔刷點機器沒有反應，現在有用了。
 
@@ -188,7 +188,7 @@ All of these are in 1.2.0.
 - After its first night an animal could never walk again. Now they walk, and animals already frozen in your world recover when they load.
 - After adding Ranching to an existing world, the cows, sheep, goats, pigs, chickens and rabbits you kept vanished once you went away. Now all of these already in the world stay. Animals already lost do not come back.
 - Wild animals kept piling up. The game now spawns Ranching's animals itself, so they count toward its animal cap and the wild numbers are about the same as in vanilla. Extra ones already in a world stop growing in number, but do not vanish at once.
-- Buffalo and yaks got stuck in fence corners for good and no longer ate, drank or followed food. They no longer do, and those already stuck walk out by themselves.
+- Buffalo and yaks got stuck in fence corners for good: they could not walk to a trough farther off or follow food. They no longer do, and those already stuck walk out by themselves.
 - Animals called with the cowbell no longer followed food afterwards. Now they do, and affected animals recover when they load.
 - Machine Oil and the Machine Brush did nothing on machines. Now they work.
 
