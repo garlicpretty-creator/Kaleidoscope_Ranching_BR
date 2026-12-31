@@ -39,6 +39,7 @@ import { blockFxEnabled } from "../core/blockFrames.js";
 import { isBaby, speciesOf } from "../core/animal.js";
 import { notifyCared } from "../core/husbandry.js";
 import { rid } from "../core/ids.js";
+import { nextTick } from "../core/interact.js";
 import { consumeMainHand, give, giveStack, isCreative, mainHand } from "../core/inventory.js";
 import { isMarkedToday, mark } from "../care/state.js";
 import { NURSING_FEEDS_TO_GROW } from "../data/animals.js";
@@ -299,7 +300,7 @@ function spillHooks(dimension, location, typeId) {
 
 export const hookRackComponent = {
   onPlayerInteract({ block, player }) {
-    if (player) useHookRack(block, player);
+    if (player && block.typeId === HOOK_RACK) useHookRack(block, player); // ## gone in the same tick otherwise
   },
   onPlayerBreak(event) {
     runs.delete(rackKey(event.block));
@@ -367,7 +368,7 @@ export function tickMilkingStall(block) {
 
 export const milkingStallComponent = clockBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => tieOrUntie(block, player));
+    if (player) nextTick(block, player, tieOrUntie);
   },
   onPlayerBreak(event) {
     free(dimensionOf(event), event.block.location, brokenType(event));

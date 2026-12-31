@@ -109,6 +109,6 @@ export function dyeRug(block, player) {
 
 export const rugComponent = {
   onPlayerInteract({ block, player }) {
-    if (player) dyeRug(block, player);
+    if (player && block.typeId === rid("rug")) dyeRug(block, player); // ## gone in the same tick otherwise
   },
 };

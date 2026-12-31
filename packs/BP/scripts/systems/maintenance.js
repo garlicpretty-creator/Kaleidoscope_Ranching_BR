@@ -16,6 +16,7 @@ import { system, world } from "@minecraft/server";
 import { blockFxEnabled } from "../core/blockFrames.js";
 import { cue, refuse, seenBy } from "../core/feedback.js";
 import { dp, rid } from "../core/ids.js";
+import { registerBlockInteraction } from "../core/interact.js";
 import { consumeMainHand, damageMainHand, give, isCreative } from "../core/inventory.js";
 import { MAINTENANCE } from "../data/machines.js";
 
@@ -100,16 +101,17 @@ let started = false;
 export function startMaintenance(isMachine) {
   if (started) return;
   started = true;
-  const onMachine = (act) => ({
-    onUseOn({ source, block }) {
-      if (!source || !block) return;
-      if (!isMachine(block)) return refuse(source);
-      act(block, source);
-    },
+  const tools = { [MACHINE_OIL]: oilMachine, [MACHINE_BRUSH]: brushMachine };
+  // ## On a machine the click is taken before the block sees it: one that answers clicks itself (the
+  // ## aging cellar) would keep it. onUseOn is left with the other blocks.
+  registerBlockInteraction({
+    id: "maintenance",
+    match: ({ block, item }) => !!tools[item?.typeId] && isMachine(block),
+    handle: ({ player, block, item }) => tools[item.typeId](block, player),
   });
+  const elsewhere = { onUseOn: ({ source }) => refuse(source) };
   system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
-    itemComponentRegistry?.registerCustomComponent(MACHINE_OIL, onMachine(oilMachine));
-    itemComponentRegistry?.registerCustomComponent(MACHINE_BRUSH, onMachine(brushMachine));
+    for (const id of Object.keys(tools)) itemComponentRegistry?.registerCustomComponent(id, elsewhere);
   });
   // /scriptevent kaleidoscope_ranching:config maintenance off
   system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {

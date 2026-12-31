@@ -204,6 +204,8 @@ def facing():
 
 # Pistons would carry the block away from its stored data and clock entry (as in tools/gen_blocks.mjs).
 FIXED = {"minecraft:movable": {"movement_type": "immovable"}}
+# The crop and the manure pile hold nothing: a piston breaks them for their loot, as it does wheat.
+POPPED = {"minecraft:movable": {"movement_type": "popped"}}
 
 def state(name, lo, hi):
     return {f"{NS}:{name}": {"values": {"min": lo, "max": hi}}}
@@ -354,7 +356,7 @@ def block_defs():
                 {"allowed_faces": ["up"], "block_filter": ["minecraft:farmland"]}]},
             "minecraft:loot": f"loot_tables/{NS}/alfalfa_young.json",
             "minecraft:random_offset": None,
-            f"{NS}:alfalfa_crop": {},
+            f"{NS}:alfalfa_crop": {}, **POPPED,
         },
         permutations=[
             {"condition": f"{q('growth')} == {g}",
@@ -376,7 +378,7 @@ def block_defs():
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.2},
             "minecraft:light_dampening": 0, "minecraft:map_color": "#5a3e22",
             "minecraft:loot": f"loot_tables/{NS}/manure.json",
-            "minecraft:placement_filter": {"conditions": [{"allowed_faces": ["up"]}]},
+            "minecraft:placement_filter": {"conditions": [{"allowed_faces": ["up"]}]}, **POPPED,
         },
     )
     return B

@@ -316,9 +316,9 @@ export const nestBoxComponent = {
   },
 
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    if (!player || block.typeId !== rid("nest_box")) return; // ## gone in the same tick
     trackBlock(block);
-    // ## Bedrock may fire this as well as the candler's onUseOn: the candler only lights the eggs.
+    // ## The game gives the click to the block, not to the candler's onUseOn: the candler only lights the eggs.
     if (holdsCandler(player)) return void candle(block);
     const data = settleNest(block);
     const item = mainHand(player)?.getItem();
@@ -413,7 +413,7 @@ export const incubatorComponent = {
   },
 
   onPlayerInteract({ block, player }) {
-    if (!player) return;
+    if (!player || block.typeId !== rid("incubator")) return; // ## as above
     trackBlock(block);
     if (holdsCandler(player)) return void candle(block); // as in the nest box
     const data = settleIncubator(block);

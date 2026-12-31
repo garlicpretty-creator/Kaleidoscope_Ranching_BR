@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 
 import * as mc from "@minecraft/server";
 
-const { world, system, ItemStack, __advance, __interact, __newPlayer, __skipTime, __place } = mc;
+const { world, system, ItemStack, __advance, __click, __interact, __newPlayer, __skipTime, __place } = mc;
 const overworld = world.getDimension("overworld");
 
 const results = [];
@@ -54,6 +54,7 @@ function clearWorld() {
   overworld.blocks = new Map();
   overworld.containers = new Map();
   overworld.redstone = new Map();
+  overworld.blanked = new Map();
 }
 function ranch(type, x, sex, z = 0) {
   const entity = overworld.spawnEntity(`kaleidoscope_ranching:${type}`, at(x, z));
@@ -62,7 +63,7 @@ function ranch(type, x, sex, z = 0) {
 }
 
 await import("../../packs/BP/scripts/main.js");
-const COMPONENTS = {};
+const COMPONENTS = mc.__components;
 system.beforeEvents.startup.fire({
   blockComponentRegistry: { registerCustomComponent: (name, component) => (COMPONENTS[name] = component) },
   itemComponentRegistry: { registerCustomComponent: (name, component) => (COMPONENTS[name] = component) },
@@ -808,12 +809,12 @@ test("audit: fertilizer grows alfalfa but does not finish a compost bin or a sta
   hold(player, `${NS}:fertilizer`, 3);
   const bin = place("compost_bin", at(0), { stage: 0, manure: 0 });
   const churn = place("butter_churn", at(2), { stage: 1, busy: false });
-  for (const block of [bin, churn]) fertilizerComponent.onUseOn({ source: player, block });
+  for (const block of [bin, churn]) __click(player, block);
   equal(state(bin, "stage"), 0, "the bin stays empty");
   equal(state(churn, "stage"), 1, "the churn too");
   equal(player.inventory.count(`${NS}:fertilizer`), 3, "none used up");
   const crop = place("alfalfa_crop", at(4), { growth: 0 });
-  fertilizerComponent.onUseOn({ source: player, block: crop });
+  __click(player, crop);
   equal(state(crop, "growth"), 2, "the crop grows");
   equal(player.inventory.count(`${NS}:fertilizer`), 2, "one used");
 });
@@ -3137,8 +3138,8 @@ test("the hitching post ties led animals and hands them back", () => {
 
 test("the herding horn on a hitching post only sets the rally point: tied animals stay tied", () => {
   const HORN = COMPONENTS["kaleidoscope_ranching:herding_horn"];
-  // Bedrock may report the click to the block, to the item, or to both.
-  for (const [byBlock, byItem] of [[true, true], [true, false], [false, true]]) {
+  // The post takes the click (the horn's onUseOn is not called); the horn's onUse may come with it.
+  for (const byUse of [true, false]) {
     clearWorld();
     const player = __newPlayer(at(0));
     const post = place("hitching_post", at(0), {});
@@ -3149,11 +3150,9 @@ test("the herding horn on a hitching post only sets the rally point: tied animal
     const knot = cow.getComponent("minecraft:leashable").leashHolder;
     hold(player, "kaleidoscope_ranching:herding_horn");
     overworld.sounds = [];
-    if (byItem) HORN.onUseOn({ source: player, block: post });
-    HORN.onUse({ source: player });
-    if (byBlock) POST.onPlayerInteract({ block: post, player });
-    __advance(2);
-    const why = `${byBlock ? "block" : ""} ${byItem ? "item" : ""}`;
+    __click(player, post, { before: () => byUse && HORN.onUse({ source: player }) });
+    __advance(1);
+    const why = byUse ? "with onUse" : "block only";
     equal(cow.getComponent("minecraft:leashable").leashHolder, knot, `still tied (${why})`);
     assert(player.getDynamicProperty("kaleidoscope_ranching:rally"), `rally point set (${why})`);
     equal(overworld.sounds.filter((s) => s.id === "random.orb").length, 1, `one sound (${why})`);
@@ -4350,7 +4349,6 @@ test("M9: a hatched egg leaves an eggshell", () => {
 
 // --- 1.1 Eggs show how far along they are (no text: see core/feedback.js) --------------------
 
-const CANDLER = COMPONENTS["kaleidoscope_ranching:egg_candler"];
 /** [eggs, cracks, ready, candled] as the block shows them (systems/nest.js: how the eggs look). */
 const eggLook = (block) => ["eggs", "cracks", "ready", "candled"].map((s) => block.permutation.getState(`kaleidoscope_ranching:${s}`));
 const lamp = (block) => block.permutation.getState("kaleidoscope_ranching:busy");
@@ -4452,13 +4450,13 @@ test("1.1: the candler lights the eggs for a few seconds and puts no text on scr
   const nest = nestAt();
   NEST.onPlace({ block: nest, dimension: overworld });
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: nest });
+  __click(player, nest);
   sameLook(eggLook(nest), [0, 0, 0, 0], "an empty nest: nothing to light");
   blockStore.setBlockData(nest, { eggs: { "minecraft:egg": 2 }, hatching: [] });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(NEST, nest, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: nest });
+  __click(player, nest);
   sameLook(eggLook(nest), [3, 0, 0, 1], "the brooded egg glows; the two stored eggs do not");
   __advance(CANDLE_GLOW_TICKS / 2);
   equal(eggLook(nest)[3], 1, "still glowing");
@@ -4471,7 +4469,7 @@ test("1.1: the candler lights the eggs for a few seconds and puts no text on scr
   use(INCUBATOR, incubator, player);
   use(INCUBATOR, incubator, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: incubator });
+  __click(player, incubator);
   sameLook(eggLook(incubator), [2, 0, 0, true], "the incubator's eggs glow");
   __advance(CANDLE_GLOW_TICKS + 1);
   equal(eggLook(incubator)[3], false, "and stop");
@@ -4514,18 +4512,16 @@ test("1.1: eggs already incubating in a saved world show their stage once the wo
 test("1.1: using the candler on a nest box or incubator lights the eggs and never takes them out", () => {
   clearWorld();
   const player = __newPlayer(at(0));
-  // ## Bedrock may fire the block's interact as well as the candler's onUseOn: both run here.
-  const candleBoth = (component, block) => {
+  const candle = (block) => {
     hold(player, "kaleidoscope_ranching:egg_candler", 1);
-    use(component, block, player);
-    CANDLER.onUseOn({ source: player, block });
+    __click(player, block);
   };
   const incubator = incubatorAt();
   INCUBATOR.onPlace({ block: incubator, dimension: overworld });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 2);
   use(INCUBATOR, incubator, player);
   use(INCUBATOR, incubator, player);
-  candleBoth(INCUBATOR, incubator);
+  candle(incubator);
   sameLook(eggLook(incubator), [2, 0, 0, true], "both eggs stay, and glow");
   equal(blockStore.getBlockData(incubator).eggs.length, 2, "still brooding two");
   equal(player.inventory.count("kaleidoscope_ranching:fertilized_chicken_egg"), 0, "none handed back");
@@ -4535,7 +4531,7 @@ test("1.1: using the candler on a nest box or incubator lights the eggs and neve
   blockStore.setBlockData(nest, { eggs: { "minecraft:egg": 2 }, hatching: [] });
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(NEST, nest, player);
-  candleBoth(NEST, nest);
+  candle(nest);
   sameLook(eggLook(nest), [3, 0, 0, 1], "stored and brooded eggs stay; the brooded one glows");
   equal(player.inventory.count("minecraft:egg"), 0, "stored eggs not collected");
   noText(player, "nothing said");
@@ -4549,7 +4545,7 @@ test("1.1: a glow ends with the last brooded egg and does not light the next one
   hold(player, "kaleidoscope_ranching:fertilized_chicken_egg", 1);
   use(INCUBATOR, incubator, player);
   hold(player, "kaleidoscope_ranching:egg_candler", 1);
-  CANDLER.onUseOn({ source: player, block: incubator });
+  __click(player, incubator);
   player.inventory.setItem(player.selectedSlotIndex, undefined);
   use(INCUBATOR, incubator, player); // takes the egg out
   equal(blockStore.getBlockData(incubator).candled, undefined, "no glow kept without eggs");
@@ -6274,7 +6270,7 @@ test("stages: a station saved mid-job shows its stage after a reload", () => {
   const player = __newPlayer(at(0));
   const rack = stationAt("tanning_rack");
   hold(player, "kaleidoscope_ranching:raw_hide", 1); // a day: 24000 ticks
-  use(STATION, rack, player);
+  __click(player, rack);
   // A save from before stages: the block only knows it is busy; timers of the old session are gone.
   __place(overworld, rack.location, "kaleidoscope_ranching:tanning_rack", { [BUSY]: true });
   __skipTime(10000);
@@ -6285,7 +6281,7 @@ test("stages: a station saved mid-job shows its stage after a reload", () => {
   __place(overworld, rack.location, "kaleidoscope_ranching:tanning_rack", { [BUSY]: true });
   __skipTime(8000);
   hold(player, "minecraft:stick", 1);
-  use(STATION, rack, player);
+  __click(player, rack);
   equal(shownStage(rack), 3, "late in the job");
   equal(player.inventory.count("minecraft:leather"), 0, "not finished yet");
 });
@@ -7005,6 +7001,7 @@ test("M16 power: a redstone signal on the clutch cuts the line; the lever shows 
   equal(state(clutch, "engaged"), false, "the lever shows it cut");
   equal(POWER.machineSpeed(mill), 0, "cut: the mill stops");
   overworld.redstone.delete("0,64,1");
+  __advance(2); // its lever has just moved: it cannot be read in that tick and the next
   POWER.tickClutch(clutch);
   equal(POWER.machineSpeed(mill), 1, "signal gone: power again");
 });
@@ -7044,23 +7041,27 @@ test("audit: a clutch whose signal was on before its first tick cuts the line at
 });
 
 test("1.2.1: a lever or button on the clutch is answered within half a second, both ways", () => {
-  freshPower();
-  __newPlayer(at(0));
-  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
-  build("water_wheel", P(0, 64, 0), { turn: 0 });
-  const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
-  const shaft = build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
-  const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
-  POWER.machineTurning(mill, true);
-  assert(turns(shaft) && turns(mill), "running");
-  overworld.redstone.set("0,64,1", 15);
-  __advance(POWER_DATA.CLUTCH_TICKS);
-  equal(state(clutch, "engaged"), false, "cut");
-  assert(!turns(shaft) && !turns(mill), "the shaft and the machine behind it stand");
-  overworld.redstone.delete("0,64,1");
-  __advance(POWER_DATA.CLUTCH_TICKS);
-  equal(state(clutch, "engaged"), true, "the button is out again");
-  assert(turns(shaft) && turns(mill), "both go on");
+  // The clutches are read every few ticks: the answer must not hang on when in between the lever is pulled.
+  for (let phase = 0; phase < POWER_DATA.TURN_TICKS; phase++) {
+    freshPower();
+    __newPlayer(at(0));
+    __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+    build("water_wheel", P(0, 64, 0), { turn: 0 });
+    const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
+    const shaft = build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
+    const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+    POWER.machineTurning(mill, true);
+    __advance(phase);
+    assert(turns(shaft) && turns(mill), "running");
+    overworld.redstone.set("0,64,1", 15);
+    __advance(10);
+    equal(state(clutch, "engaged"), false, "cut");
+    assert(!turns(shaft) && !turns(mill), "the shaft and the machine behind it stand");
+    overworld.redstone.delete("0,64,1");
+    __advance(10);
+    equal(state(clutch, "engaged"), true, "the button is out again");
+    assert(turns(shaft) && turns(mill), "both go on");
+  }
 });
 
 test("1.2.1: the clutch's knob sits at the end of its lever, in both positions", () => {
@@ -8035,22 +8036,20 @@ test("M21 upkeep: a machine counts its work, wants oil and gathers dust; oil and
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "dusty: a little slower");
   for (let n = MAINTENANCE.dustPasses; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed * MAINTENANCE.oilSpeed, "dry and dusty: much slower, never broken");
-  const OIL = COMPONENTS[`${NS}:machine_oil`];
-  const BRUSH = COMPONENTS[`${NS}:machine_brush`];
   hold(player, `${NS}:machine_oil`, 2);
-  OIL.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   equal(MAINT.wearOf(machine).oil, 0, "oiled");
   equal(player.inventory.count(`${NS}:machine_oil`), 1, "one oil used");
   equal(player.inventory.count("minecraft:glass_bottle"), 1, "the bottle back");
   equal(POWER.machineSpeed(machine), MAINTENANCE.dustSpeed, "only the dust left");
-  OIL.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   refused(player, "no oil wanted yet");
   hold(player, `${NS}:machine_brush`);
-  BRUSH.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   equal(POWER.machineSpeed(machine), 1, "brushed clean");
-  BRUSH.onUseOn({ source: player, block: machine });
+  __click(player, machine);
   refused(player, "nothing to brush");
-  BRUSH.onUseOn({ source: player, block: overworld.getBlock(P(0, 64, 0)) });
+  __click(player, overworld.getBlock(P(0, 64, 0)));
   refused(player, "the water wheel is no machine");
   noText(player, "upkeep");
 });
@@ -8098,6 +8097,287 @@ test("M21 upkeep: can be turned off, and a broken machine forgets its wear", () 
   for (let n = 0; n < MAINTENANCE.oilPasses; n++) MAINT.noteWork(machine);
   __place(overworld, machine.location, `${NS}:bottler`, { "minecraft:cardinal_direction": "north", [`${NS}:turn`]: 0, [`${NS}:busy`]: false });
   equal(MAINT.wearOf(overworld.getBlock(machine.location)).oil, 0, "another machine in its place starts fresh");
+});
+
+// --- 1.2.1 blocks and machines on the real server --------------------------------------------
+
+/** Every block of the pack that has a use of its own, so that it takes every click. */
+const TAKES_CLICKS = ["trough", "water_trough", "auto_waterer", "nursing_trough", "compost_bin", "food_waste_bin", "hay_rack", "pasture_post", "hitching_post",
+  "milking_rack", "milking_stall", "nest_box", "incubator", "butcher_rack", "carcass_hook_rack", "smokehouse", "aging_cellar", "rug", "belt_pulley", "steam_boiler", "treadmill", "biogas_digester"];
+const BLOCK_FILES = readdirSync(new URL("../../packs/BP/blocks/", import.meta.url)).map((file) => JSON.parse(readFileSync(new URL(`../../packs/BP/blocks/${file}`, import.meta.url), "utf8")));
+const setAir = (block) => () => block.setType("minecraft:air");
+
+test("1.2.1: only a block with a use of its own takes clicks; a shaft or a machine goes against any other", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  for (const { "minecraft:block": def } of BLOCK_FILES) {
+    const id = def.description.identifier.slice(NS.length + 1);
+    if (TAKES_CLICKS.includes(id) || id.startsWith("placed_") || id.endsWith("cheese_wheel")) continue;
+    const component = Object.keys(def.components).find((key) => !key.startsWith("minecraft:"));
+    if (component === `${NS}:station` || component === `${NS}:auto_station` || component === `${NS}:placed_food`) continue;
+    assert(!COMPONENTS[component]?.onPlayerInteract, `${id} takes clicks it has no use for`);
+  }
+  const wheel = power("windmill", P(0, 64, 0), { turn: 0 });
+  hold(player, `${NS}:shaft`, 2);
+  equal(__click(player, wheel, { face: "South" }), "placed", "a shaft against a windmill");
+  equal(overworld.getBlock(P(0, 64, 1)).typeId, `${NS}:shaft`, "and there it is");
+  hold(player, `${NS}:powered_churn`);
+  equal(__click(player, overworld.getBlock(P(0, 64, 1)), { face: "South" }), "placed", "a machine against the shaft");
+  noText(player, "placing");
+});
+
+test("1.2.1: a click still puts a block the clock has lost back on it, one try a press", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  const registered = () => world.getDynamicPropertyIds().some((key) => String(world.getDynamicProperty(key)).includes("overworld|0,64,0"));
+  const mill = __place(overworld, P(0, 64, 0), `${NS}:windmill`, { [`${NS}:turn`]: 0 }); // never seen: a save with a full registry
+  equal(registered(), false, "not on the clock");
+  hold(player, "minecraft:stick");
+  __click(player, mill, { held: true });
+  equal(registered(), false, "one click a press");
+  __click(player, mill);
+  equal(registered(), true, "on it now");
+  equal(player.sounds.length, 0, "no refusal");
+  clearWorld();
+  __click(player, mill, { after: setAir(mill) });
+  equal(registered(), false, "not a block that went in the same tick");
+});
+
+test("1.2.1: oil and the brush work on every machine, those that answer clicks themselves too", () => {
+  freshPower();
+  const player = __newPlayer(at(0, 3));
+  for (const id of MACH_DATA.MACHINE_IDS.map((name) => `${NS}:${name}`)) {
+    const machine = __place(overworld, P(0, 64, 0), id);
+    MAINT.noteWork(machine);
+    hold(player, `${NS}:machine_oil`, 2);
+    __click(player, machine);
+    equal(MAINT.wearOf(machine).oil, 0, `${id} oiled`);
+    equal(player.inventory.count(`${NS}:machine_oil`), 1, `${id}: one oil used`);
+    __click(player, machine, { held: true });
+    equal(player.sounds.length, 0, `${id}: a button kept down is one use`);
+    MAINT.noteWork(machine);
+    __click(player, machine, { after: () => hold(player, "minecraft:diamond") });
+    equal(player.inventory.count("minecraft:diamond"), 1, `${id}: what came into the hand since is not used up`);
+    hold(player, `${NS}:machine_brush`);
+    __click(player, machine);
+    equal(MAINT.wearOf(machine).dust, 0, `${id} brushed`);
+    for (let i = 0; i < player.inventory.size; i++) player.inventory.setItem(i, undefined);
+  }
+  // Another add-on's machine never wears: a click on it stays its own.
+  let opened = 0;
+  mc.__foreignBlock("other:press", { onPlayerInteract: () => opened++ });
+  POWER.registerMachine("other:press", { demand: 1, foreign: true });
+  hold(player, `${NS}:machine_oil`);
+  __click(player, __place(overworld, P(0, 64, 0), "other:press"));
+  equal(opened, 1, "the press is opened");
+  __click(player, __place(overworld, P(0, 64, 0), "minecraft:stone"));
+  refused(player, "stone is no machine");
+});
+
+test("1.2.1: fertilizer grows Cookery's crops, which answer clicks themselves; a ripe one is harvested", () => {
+  clearWorld();
+  const GROWTH = "kaleidoscope_cookery:growth";
+  const LOCATION = "kaleidoscope_cookery:location";
+  mc.__defineState(GROWTH, [0, 1, 2, 3, 4, 5, 6, 7]);
+  const player = __newPlayer(at(0));
+  let clicked = 0;
+  for (const id of ["tomato_seed", "rice"]) mc.__foreignBlock(`kaleidoscope_cookery:${id}`, { onPlayerInteract: () => clicked++ });
+  const left = () => player.inventory.count(`${NS}:fertilizer`);
+  hold(player, `${NS}:fertilizer`, 8);
+  const tomato = __place(overworld, at(1), "kaleidoscope_cookery:tomato_seed", { [GROWTH]: 0 });
+  __click(player, tomato);
+  equal(tomato.permutation.getState(GROWTH), 2, "two stages on");
+  equal(left(), 7, "one used");
+  __click(player, tomato, { held: true });
+  equal(tomato.permutation.getState(GROWTH), 2, "a button kept down is one use");
+  __click(player, tomato, { after: setAir(tomato) });
+  equal(left(), 7, "broken in the same tick: none used");
+  __place(overworld, at(1), "kaleidoscope_cookery:tomato_seed", { [GROWTH]: 7 });
+  equal(clicked, 0, "no harvest yet");
+  __click(player, tomato);
+  equal(clicked, 1, "ripe: Cookery's harvest");
+  equal(left(), 7, "and no fertilizer");
+  // The tea tree is ripe at 5, though the state runs to 7 on the other crops.
+  mc.__foreignBlock("kaleidoscope_cookery:tea_tree", { onPlayerInteract: () => clicked++ }, { [GROWTH]: [0, 1, 2, 3, 4, 5] });
+  const tea = __place(overworld, at(2), "kaleidoscope_cookery:tea_tree", { [GROWTH]: 4 });
+  __click(player, tea);
+  equal(tea.permutation.getState(GROWTH), 5, "one stage from ripe: ripe, not back to a seedling");
+  __click(player, tea);
+  equal(clicked, 2, "and then picked");
+  equal(left(), 6, "one used on it");
+  // Rice stands in three sections that grow as one; any of them may be clicked.
+  const rice = [0, 1, 2].map((n) => __place(overworld, P(3, 64 + n, 0), "kaleidoscope_cookery:rice", { [GROWTH]: 1, [LOCATION]: n }));
+  __click(player, rice[1]);
+  equal(rice.map((b) => `${b.permutation.getState(LOCATION)}:${b.permutation.getState(GROWTH)}`).join(" "), "0:3 1:3 2:3", "all three sections");
+  equal(left(), 5, "for one fertilizer");
+  noText(player, "fertilizer");
+});
+
+test("1.2.1: a fertilized pitcher crop grows its upper half, and not where there is no room", () => {
+  clearWorld();
+  mc.__defineState("growth", [0, 1, 2, 3, 4, 5, 6, 7]);
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:fertilizer`, 8);
+  const PITCHER = "minecraft:pitcher_crop";
+  const low = __place(overworld, P(1, 64, 0), PITCHER, { growth: 0, upper_block_bit: false });
+  const up = overworld.getBlock(P(1, 65, 0));
+  const look = () => [low, up].map((b) => (b.typeId === PITCHER ? `${b.permutation.getState("growth")}${b.permutation.getState("upper_block_bit") ? "u" : ""}` : b.typeId)).join(" ");
+  __click(player, low);
+  equal(look(), "2 minecraft:air", "still one block");
+  up.setType("minecraft:stone");
+  __click(player, low);
+  equal(look(), "2 minecraft:stone", "no room");
+  equal(player.inventory.count(`${NS}:fertilizer`), 7, "none used on it");
+  refused(player, "no room to grow");
+  up.setType("minecraft:air");
+  __click(player, low);
+  equal(look(), "4 4u", "both halves");
+  low.setPermutation(low.permutation.withState("growth", 3));
+  up.setPermutation(up.permutation.withState("growth", 3));
+  __click(player, up);
+  equal(look(), "4 4u", "from the upper half too");
+  equal(player.inventory.count(`${NS}:fertilizer`), 5, "one each");
+});
+
+test("1.2.1: the waste bin hands back the bowl or bottle of vanilla foods, which show scripts no food component", () => {
+  for (const [food, left] of [["mushroom_stew", "bowl"], ["rabbit_stew", "bowl"], ["beetroot_soup", "bowl"], ["suspicious_stew", "bowl"], ["honey_bottle", "glass_bottle"], ["bread", undefined]]) {
+    clearWorld();
+    const player = __newPlayer(at(0));
+    hold(player, `minecraft:${food}`, 1);
+    __click(player, binAt());
+    equal(player.inventory.slots.filter(Boolean).map((s) => s.typeId).join(), left ? `minecraft:${left}` : "", food);
+  }
+});
+
+test("1.2.1: a piston breaks alfalfa and manure for their loot, as it does wheat", () => {
+  for (const id of ["alfalfa_crop", "manure"]) {
+    const { components } = BLOCK_FILES.map((file) => file["minecraft:block"]).find((def) => def.description.identifier === `${NS}:${id}`);
+    equal(components["minecraft:movable"]?.movement_type, "popped", id);
+  }
+});
+
+test("1.2.1: the clutch answers a torch, a daylight sensor and a signal through a block, and holds while it cannot be read", () => {
+  freshPower();
+  __newPlayer(at(0));
+  __place(overworld, P(0, 63, 0), "minecraft:flowing_water");
+  build("water_wheel", P(0, 64, 0), { turn: 0 });
+  const mill = power("powered_churn", P(0, 64, 3), { turn: 0, busy: false });
+  build("shaft", P(0, 64, 2), { turn: 0, vertical: false });
+  const clutch = build("clutch", P(0, 64, 1), { turn: 0, engaged: true });
+  POWER.machineTurning(mill, true);
+  for (const from of ["torch", "daylight sensor", "a solid block"]) {
+    overworld.redstone.set("0,64,1", { power: 15, from });
+    for (let n = 0; n < POWER_DATA.TURN_TICKS && state(clutch, "engaged"); n++) __advance(1);
+    equal(state(clutch, "engaged"), false, `cut by ${from}`);
+    // Its lever has just moved: whatever looks at it in the next ticks must not take the blank for no signal.
+    for (let n = 0; n < 8; n++) {
+      if (n % 2) runBlockClock();
+      POWER.invalidate(); // a block of the line placed or broken
+      equal(POWER.machineSpeed(mill), 0, `stays cut by ${from}, ${n} ticks on`);
+      equal(state(clutch, "engaged"), false, `and shows it, ${n} ticks on`);
+      __advance(1);
+    }
+    overworld.redstone.delete("0,64,1");
+    __advance(POWER_DATA.TURN_TICKS * 2);
+    equal(state(clutch, "engaged"), true, `joined again after ${from}`);
+  }
+  // The signal is followed with the parts' motion switched off as well.
+  world.setDynamicProperty("kr:cfg:block_fx", false);
+  overworld.redstone.set("0,64,1", 15);
+  __advance(POWER_DATA.TURN_TICKS);
+  equal(state(clutch, "engaged"), false, "cut with the effects off");
+});
+
+test("1.2.1: a dusty or short machine loses only its share of speed, not the rest of the pass", () => {
+  /** Finished batches after `passes` clock passes at `factor` speed. */
+  const work = (id, passes, wear) => {
+    const { machine, above } = plant(id);
+    const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+    let done = 0;
+    const count = () => below.slots.filter(Boolean).reduce((n, s) => n + s.amount, 0);
+    for (let n = 0; n < passes + 1; n++) {
+      if (id === "carcass_cutter") above.addItem(carcassFrom("chicken", "female"));
+      else above.addItem(new ItemStack("minecraft:hay_block", 64));
+      world.setDynamicProperty(`${NS}:wear:minecraft:overworld:0,64,1`, JSON.stringify({ type: machine.typeId, oil: 0, dust: 0, ...wear }));
+      const before = count();
+      (id === "carcass_cutter" ? MEAT.tickCutter : MACH.tickMachine)(machine);
+      if (count() > before) done++;
+      below.slots.fill(undefined);
+    }
+    return done;
+  };
+  const DUSTY = { dust: MAINTENANCE.dustPasses };
+  equal(work("powered_chaff_cutter", 12, {}), 12, "clean: a batch a pass");
+  equal(work("powered_chaff_cutter", 12, DUSTY), 12 * MAINTENANCE.dustSpeed, "dusty: three quarters of that, not half");
+  equal(work("powered_chaff_cutter", 12, { oil: MAINTENANCE.oilPasses }), 12 * MAINTENANCE.oilSpeed, "dry: half");
+  equal(work("carcass_cutter", 24, {}), 12, "the carcass cutter: two passes each");
+  equal(work("carcass_cutter", 24, DUSTY), 9, "dusty: three quarters");
+  // A sixth of a pass six times is a whole one, whatever the rounding.
+  const batch = { passes: 1, progress: 0 };
+  for (let n = 0; n < 5; n++) MACH.workBatch(batch, 1 / 6);
+  assert(batch.progress < 1, "not yet");
+  MACH.workBatch(batch, 1 / 6);
+  equal(batch.progress, 1, "done");
+  equal(MACH.workBatch({ passes: 2, progress: 2 }, 1), 0, "a finished batch waiting for room saves nothing up");
+});
+
+test("1.2.1: what is held when a block goes in the same tick as the click stays in the hand", () => {
+  const CLICKS = [["smokehouse", "raw_sausage", 8], ["smokehouse", "minecraft:oak_log", 4], ["steam_boiler", "minecraft:coal", 8], ["biogas_digester", "manure_item", 8], ["belt_pulley", "drive_belt", 1],
+    ["carcass_hook_rack", "cow_carcass", 1], ["butcher_rack", "cow_carcass", 1], ["food_waste_bin", "minecraft:bread", 8], ["incubator", "fertilized_duck_egg", 4], ["nest_box", "fertilized_duck_egg", 4],
+    ["trough", "minecraft:wheat", 10], ["nursing_trough", "cow_milk", 6], ["compost_bin", "manure_item", 4], ["hay_rack", "forage", 8], ["water_trough", "minecraft:water_bucket", 1], ["rug", "minecraft:red_dye", 2]];
+  for (const [id, item, amount] of CLICKS) for (const sneak of [false, true]) for (const when of ["before", "after"]) for (const to of ["minecraft:air", "minecraft:stone"]) {
+    clearWorld();
+    const player = __newPlayer(at(0, 3));
+    player.isSneaking = sneak;
+    const type = item.includes(":") ? item : `${NS}:${item}`;
+    hold(player, type, amount);
+    const max = player.inventory.count(type);
+    const file = BLOCK_FILES.map((f) => f["minecraft:block"]).find((def) => def.description.identifier === `${NS}:${id}`);
+    const first = Object.fromEntries(Object.entries(file.description.states ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v.values.min]));
+    const block = __place(overworld, P(1, 64, 0), `${NS}:${id}`, first);
+    const why = `${id}, ${item}${sneak ? ", sneaking" : ""}: gone ${when} the block hears of it, now ${to}`;
+    // Handled at once and then broken, the block gives back what went in (its own break event): not tested here.
+    if (when === "after" && !["smokehouse", "steam_boiler", "biogas_digester", "belt_pulley"].includes(id)) continue;
+    __click(player, block, { [when]: () => block.setType(to) });
+    equal(player.inventory.count(type), max, why);
+  }
+  // The last slice, eaten by two players in one tick: one slice.
+  clearWorld();
+  const [a, b] = [__newPlayer(at(0, 3)), __newPlayer(at(0, -3))];
+  for (const player of [a, b]) hold(player, "minecraft:iron_sword");
+  const wheel = __place(overworld, P(1, 64, 0), `${NS}:cheese_wheel`, { [`${NS}:cut`]: 3 });
+  __click(a, wheel, { after: () => COMPONENTS[`${NS}:cheese_wheel`].onPlayerInteract({ block: wheel, player: b, dimension: overworld }) });
+  equal([a, b].flatMap((player) => player.inventory.slots.filter(Boolean)).filter((s) => !s.typeId.endsWith("sword")).reduce((n, s) => n + s.amount, 0) + overworld.items.length, 1, "one slice between them");
+});
+
+test("1.2.1: the shearing station takes one fleece from a sheep whose shearing waits at the rim of the loaded area", () => {
+  const { machine } = plant("shearing_station");
+  const below = hopperItems(__place(overworld, P(0, 63, 1), "minecraft:chest"));
+  const sheep = ranch("sheep", 1, "female", 1);
+  const pass = () => (__advance(5), TEXTILE.tickShearingStation(machine));
+  sheep.ticking = false; // blocks are clocked out there, animals stand still
+  equal(pass(), 1, "sheared");
+  const wool = below.count("minecraft:white_wool");
+  for (let n = 0; n < 5; n++) equal(pass(), 0, "still waiting: not again");
+  equal(below.count("minecraft:white_wool"), wool, "one fleece");
+  sheep.__resume();
+  assert(sheep.hasComponent("minecraft:is_sheared"), "the shearing arrives");
+  equal(pass(), 0, "bare");
+  const regrow = () => sheep.triggerEvent(`${NS}:regrow_wool`);
+  regrow();
+  equal(pass(), 1, "grown back the same day: shorn again");
+  __advance(5);
+  regrow();
+  equal(pass(), 1, "and again, close by");
+});
+
+test("1.2.1: the API example loads clean: an entity format the game has, and a use time for its food", () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+  equal(read("examples/api-example/BP/entities/alpaca.json").format_version, read("packs/BP/entities/alpaca.json").format_version, "the entity format our own use");
+  for (const file of readdirSync(new URL("../../examples/api-example/BP/items/", import.meta.url))) {
+    const { components } = read(`examples/api-example/BP/items/${file}`)["minecraft:item"];
+    if (components["minecraft:food"]) assert(components["minecraft:use_modifiers"]?.use_duration > 0, `${file}: food needs minecraft:use_modifiers`);
+  }
 });
 
 test("M21 API: other add-ons' power sources and machines join the networks; query_power reads them", () => {

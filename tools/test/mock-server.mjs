@@ -17,6 +17,20 @@ for (const file of readdirSync(join(root, "packs/BP/entities"))) {
   ENTITY_DEFS.set(def.description.identifier, def);
 }
 
+/** The pack's blocks: id → { def, format, handlers (ids of its custom components) }. */
+const BLOCK_DEFS = new Map();
+for (const file of readdirSync(join(root, "packs/BP/blocks"))) {
+  const { format_version: format, "minecraft:block": def } = JSON.parse(readFileSync(join(root, "packs/BP/blocks", file), "utf8"));
+  const handlers = Object.keys(def.components ?? {}).filter((key) => !key.startsWith("minecraft:"));
+  BLOCK_DEFS.set(def.description.identifier, { def, format, handlers });
+}
+
+// ## A before-event may read the world, not change it: the game throws there (write in system.run).
+let readOnly = false;
+function writable() {
+  if (readOnly) throw new Error("Native function cannot be used in restricted execution: before-events only read");
+}
+
 // --- Events ---------------------------------------------------------------
 
 class Signal {
@@ -66,11 +80,12 @@ const DURABLE = new Map([
   ["minecraft:shears", 238], ["minecraft:iron_sword", 250], ["minecraft:iron_axe", 250],
   ["kaleidoscope_cookery:iron_kitchen_knife", 250],
 ]);
+const ITEM_DEFS = new Map(); // the pack's items: id → components
 const TAGS = new Map([
   ["minecraft:iron_sword", ["minecraft:is_sword"]],
   ["minecraft:iron_axe", ["minecraft:is_axe"]],
   ["kaleidoscope_cookery:iron_kitchen_knife", ["kaleidoscope_cookery:kitchen_knife"]],
-  ...["bread", "apple", "carrot", "potato", "baked_potato", "cooked_beef", "rotten_flesh"].map((id) => [`minecraft:${id}`, ["minecraft:is_food"]]),
+  ...["bread", "apple", "carrot", "potato", "baked_potato", "cooked_beef", "rotten_flesh", "mushroom_stew", "rabbit_stew", "beetroot_soup", "suspicious_stew", "honey_bottle"].map((id) => [`minecraft:${id}`, ["minecraft:is_food"]]),
 ]);
 
 // Stack sizes, durability and tags of the pack's own items come from the
@@ -79,6 +94,7 @@ for (const file of readdirSync(join(root, "packs/BP/items"))) {
   const item = JSON.parse(readFileSync(join(root, "packs/BP/items", file), "utf8"))["minecraft:item"];
   const id = item.description.identifier;
   const c = item.components ?? {};
+  ITEM_DEFS.set(id, c);
   if (c["minecraft:max_stack_size"] !== undefined) MAX_STACK.set(id, c["minecraft:max_stack_size"]);
   if (c["minecraft:durability"]) DURABLE.set(id, c["minecraft:durability"].max_durability);
   if (c["minecraft:food"]?.using_converts_to) CONVERTS_TO.set(id, c["minecraft:food"].using_converts_to);
@@ -107,6 +123,9 @@ export class ItemStack {
     if (id === "minecraft:durability") return this.durability;
     // Potions: tests set `potion` to { potionEffectType: { id } } (a water bottle is "minecraft:water").
     if (id === "minecraft:potion") return this.potion;
+    // ## The game shows scripts no food component on a vanilla item, only its is_food tag (the apple
+    // ## alone has one, checked on 1.26.33).
+    if (id === "minecraft:food" && this.typeId.startsWith("minecraft:") && this.typeId !== "minecraft:apple") return undefined;
     if (id === "minecraft:food") return this.hasTag("minecraft:is_food") ? { canAlwaysEat: false, usingConvertsTo: CONVERTS_TO.get(this.typeId) ?? "" } : undefined;
     return undefined;
   }
@@ -152,9 +171,11 @@ class Container {
     return this.slots[i]?.clone();
   }
   setItem(i, item) {
+    writable();
     this.slots[i] = item ? item.clone() : undefined;
   }
   addItem(item) {
+    writable();
     let left = item.amount;
     for (let i = 0; i < this.size && left > 0; i++) {
       const slot = this.slots[i];
@@ -201,6 +222,10 @@ export class Entity {
     this.groups = new Set();
     this.extraComponents = new Map(); // for vanilla mocks
     this.events = [];
+    // ## Blocks tick further out than entities. Tests set `ticking = false` for an animal out there:
+    // ## its events wait, and __resume() runs them as the game does when it ticks again.
+    this.ticking = true;
+    this.waiting = [];
     const def = ENTITY_DEFS.get(typeId);
     this.def = def;
     this.components = new Map(Object.entries(def?.components ?? {})); // as the events so far left them
@@ -262,6 +287,7 @@ export class Entity {
     return families.every((family) => own.includes(family));
   }
   setProperty(key, value) {
+    writable();
     this.properties.set(key, value);
   }
   getDynamicProperty(key) {
@@ -271,6 +297,7 @@ export class Entity {
     return [...this.dynamic.keys()];
   }
   setDynamicProperty(key, value) {
+    writable();
     if (value === undefined) this.dynamic.delete(key);
     else this.dynamic.set(key, value);
   }
@@ -287,7 +314,13 @@ export class Entity {
   setRotation(rotation) {
     this.rotation = { ...rotation };
   }
+  __resume() {
+    this.ticking = true;
+    for (const name of this.waiting.splice(0)) this.triggerEvent(name);
+  }
   triggerEvent(name) {
+    writable();
+    if (!this.ticking) return void this.waiting.push(name);
     this.events.push(name);
     const response = this.def?.events?.[name];
     if (!response) throw new Error(`${this.typeId} has no event ${name}`);
@@ -394,6 +427,7 @@ export class Player extends Entity {
     return this.gameMode;
   }
   playSound(id) {
+    writable();
     this.sounds.push(id);
   }
   sendMessage(message) {
@@ -402,6 +436,14 @@ export class Player extends Entity {
 }
 
 // --- Blocks ---------------------------------------------------------------
+
+/** The values an add-on's block declares for a state, if it does. */
+function stateValues(typeId, name) {
+  const declared = BLOCK_DEFS.get(typeId)?.def.description?.states?.[name];
+  if (!declared || Array.isArray(declared)) return declared;
+  const { min, max } = declared.values;
+  return Array.from({ length: max - min + 1 }, (_, i) => min + i);
+}
 
 export class BlockPermutation {
   constructor(typeId, states = {}) {
@@ -418,11 +460,24 @@ export class BlockPermutation {
     return { ...this.states };
   }
   withState(name, value) {
+    // The game knows each block's states; here only air is known to have none.
+    if (this.type.id === "minecraft:air") throw new Error(`minecraft:air has no state ${name}`);
+    // ## A value an add-on's block does not have is no error: the state takes its first value.
+    const values = stateValues(this.type.id, name);
+    if (values && !values.includes(value)) value = values[0];
     return new BlockPermutation(this.type.id, { ...this.states, [name]: value });
   }
   matches(typeId) {
     return this.type.id === typeId;
   }
+}
+
+/** Whether the block is a redstone consumer (## from block format 1.26.0 on; an experiment below it). */
+function isConsumer(typeId) {
+  const block = BLOCK_DEFS.get(typeId);
+  if (!block?.def.components?.["minecraft:redstone_consumer"]) return false;
+  const [major, minor] = block.format.split(".").map(Number);
+  return major > 1 || minor >= 26;
 }
 
 export class Block {
@@ -450,9 +505,16 @@ export class Block {
     return true;
   }
   setPermutation(permutation) {
+    writable();
+    // ## When a state of a redstone consumer changes, its power reads undefined in that tick and 0 in
+    // ## the next, whatever the signal (checked on 1.26.33).
+    if (isConsumer(this.typeId) && permutation.type.id === this.typeId && JSON.stringify(permutation.states) !== JSON.stringify(this.permutation.states)) {
+      this.dimension.blanked.set(this.key, tick);
+    }
     this.dimension.blocks.set(this.key, permutation);
   }
   setType(typeId) {
+    writable();
     this.dimension.blocks.set(this.key, new BlockPermutation(typeId));
   }
   offset(delta) {
@@ -485,9 +547,17 @@ export class Block {
     const { x, y, z } = this.location;
     return { x: x + 0.5, y, z: z + 0.5 };
   }
-  /** Redstone power reaching the block: tests set it with dimension.redstone.set("x,y,z", n). */
+  /**
+   * Redstone power reaching the block: tests set it with dimension.redstone.set("x,y,z", n) for a
+   * lever, button or wire beside it. ## { power, from } is a torch, a daylight sensor or a signal
+   * through a solid block: only a block with minecraft:redstone_consumer reads those.
+   */
   getRedstonePower() {
-    return this.dimension.redstone.get(this.key) ?? 0;
+    const since = tick - (this.dimension.blanked.get(this.key) ?? -Infinity);
+    if (since < 2) return since < 1 ? undefined : 0;
+    const signal = this.dimension.redstone.get(this.key) ?? 0;
+    if (typeof signal === "number") return signal;
+    return isConsumer(this.typeId) ? signal.power : 0;
   }
   getComponent(id) {
     const size = { "minecraft:hopper": 5, "minecraft:chest": 27, "minecraft:barrel": 27 }[this.typeId];
@@ -511,6 +581,7 @@ class Dimension {
     this.blocks = new Map();
     this.containers = new Map();
     this.redstone = new Map();
+    this.blanked = new Map(); // block key → the tick in which a state of the block last changed
   }
   /** The highest placed block (not air) in the column, or undefined. */
   getTopmostBlock({ x, z }) {
@@ -549,13 +620,16 @@ class Dimension {
     });
   }
   spawnItem(item, location) {
+    writable();
     this.items.push({ item: item.clone(), location });
     return { item };
   }
   spawnParticle(id, location) {
+    writable();
     this.particles.push({ id, location });
   }
   playSound(id, location, options = {}) {
+    writable();
     this.sounds.push({ id, location, ...options });
   }
   getBlock(location) {
@@ -596,6 +670,7 @@ let seed = 12345;
 export const world = {
   beforeEvents: {
     playerInteractWithEntity: new Signal(),
+    playerInteractWithBlock: new Signal(),
     playerBreakBlock: new Signal(),
   },
   afterEvents: {
@@ -711,10 +786,82 @@ export function __skipTime(ticks) {
   absoluteTime += ticks;
 }
 
+function fireBefore(signal, event) {
+  readOnly = true;
+  try {
+    signal.fire(event);
+  } finally {
+    readOnly = false;
+  }
+}
+
+/** Custom components by id, blocks' and items' alike; run.mjs fills it from the startup event. */
+export const __components = {};
+
+/** Test helper: another add-on's block with a custom component of its own (a Cookery crop, say) and its states. */
+export function __foreignBlock(typeId, component, states = {}) {
+  __components[typeId] = component;
+  BLOCK_DEFS.set(typeId, { def: { description: { states } }, format: "1.21.100", handlers: [typeId] });
+}
+
+/** Vanilla blocks that answer a click themselves (those the tests use, and the common ones). */
+const VANILLA_INTERACTIVE = new Set(["crafting_table", "chest", "trapped_chest", "barrel", "hopper", "dispenser", "dropper", "furnace", "smoker", "blast_furnace", "brewing_stand", "enchanting_table", "anvil", "grindstone", "stonecutter_block", "loom", "cartography_table", "smithing_table", "lever", "stone_button", "wooden_button", "wooden_door", "trapdoor", "fence_gate", "bed", "noteblock"].map((id) => `minecraft:${id}`));
+const SIDES = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
+
+/**
+ * A player clicks a block with what they hold, as the game does it (checked on 1.26.33):
+ *   1. world.beforeEvents.playerInteractWithBlock; cancelled, nothing else happens;
+ *   2. ## a block whose custom component has onPlayerInteract takes the click, whatever it does with
+ *      ## it: the held item's onUseOn is not called and no block is placed. Vanilla's own
+ *      ## interactive blocks do the same;
+ *   3. the held item's onUseOn;
+ *   4. an item that places a block places it on `face`, if there is room.
+ * Returns who got it: "cancelled", "block", "item", "placed" or undefined.
+ * `before` and `after` run in the same tick as the click, before and after the block hears of it:
+ * another player's break or a blast. `held` is the button kept down: not the first event of a press.
+ */
+export function __click(player, block, { face = "Up", held = false, before, after } = {}) {
+  const itemStack = player.getComponent("minecraft:equippable").getEquipmentSlot().getItem();
+  const event = { player, block, itemStack, blockFace: face, isFirstEvent: !held, cancel: false };
+  const { typeId } = block;
+  const permutation = block.permutation;
+  fireBefore(world.beforeEvents.playerInteractWithBlock, event);
+  before?.();
+  const got = event.cancel ? "cancelled" : click();
+  after?.();
+  __advance(1);
+  return got;
+
+  function click() {
+    const dimension = block.dimension;
+    const own = (BLOCK_DEFS.get(typeId)?.handlers ?? []).map((id) => __components[id]).filter((component) => component?.onPlayerInteract);
+    if (own.length) {
+      for (const component of own) component.onPlayerInteract({ block, player, dimension, face });
+      return "block";
+    }
+    if (VANILLA_INTERACTIVE.has(typeId) || (typeId === "minecraft:sweet_berry_bush" && permutation.getState("growth") >= 2)) return "block";
+    const item = ITEM_DEFS.get(itemStack?.typeId) ?? {};
+    const uses = Object.keys(item).map((id) => __components[id]).filter((component) => component?.onUseOn);
+    if (uses.length) {
+      for (const component of uses) component.onUseOn({ source: player, block, itemStack, blockFace: face });
+      return "item";
+    }
+    const placed = item["minecraft:block_placer"]?.block;
+    const [x, y, z] = SIDES[face];
+    const beside = block.offset({ x, y, z });
+    if (!placed || !beside.isAir) return undefined;
+    __place(dimension, beside.location, placed);
+    itemStack.amount -= 1;
+    player.inventory.setItem(player.selectedSlotIndex, itemStack.amount ? itemStack : undefined);
+    for (const id of BLOCK_DEFS.get(placed)?.handlers ?? []) __components[id]?.onPlace?.({ block: beside, dimension, previousBlock: new BlockPermutation("minecraft:air") });
+    return "placed";
+  }
+}
+
 /** Simulates a player using their held item on an entity. Returns true if cancelled. */
 export function __interact(player, entity) {
   const event = { player, target: entity, itemStack: player.getComponent("minecraft:equippable").getEquipmentSlot().getItem(), cancel: false };
-  world.beforeEvents.playerInteractWithEntity.fire(event);
+  fireBefore(world.beforeEvents.playerInteractWithEntity, event);
   // The game's own part of the click, unless a pack cancelled it: a bone may tame a wolf.
   const wolf = !event.cancel && entity.typeId === "minecraft:wolf" && event.itemStack?.typeId === "minecraft:bone" && !entity.tamedTo && entity.tamesWithBone;
   if (wolf) engineWork.push(() => (entity.tamedTo = player.id));

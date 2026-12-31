@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.90",
+  "format_version": "1.21.0",
   "minecraft:entity": {
     "description": {
       "identifier": "kr_example:alpaca",

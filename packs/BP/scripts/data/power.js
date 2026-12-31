@@ -63,14 +63,12 @@ export const TREADMILL_ANIMALS = ["cow", "buffalo", "yak", "alpaca"];
 /** Time of day (ticks) from which a treadmill animal is too tired to walk, until the next morning. */
 export const TREADMILL_DUSK = 12000;
 
-/** Ticks between two steps of the turning parts at full speed; a slowed network steps half as often. */
+/** Ticks between two looks at the clutches and two steps of the turning parts at full speed; a slowed network steps half as often. */
 export const TURN_TICKS = 4;
 /** Turning parts only move within this many blocks of a player, */
 export const TURN_RANGE = 48;
 /** and no deeper than this below one: a factory underground stands still for a player on the surface. */
 export const TURN_BELOW = 16;
-/** Ticks between two looks at the clutches' redstone signals (a stone button is on for 20). */
-export const CLUTCH_TICKS = 10;
 /** Positions of a turning part (bones <part>_0 .. <part>_3). */
 export const TURN_FRAMES = 4;
 

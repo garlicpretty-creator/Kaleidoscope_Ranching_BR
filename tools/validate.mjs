@@ -823,8 +823,8 @@ for (const path of walk(join(bp, "recipes")).filter((p) => p.endsWith(".json")))
 for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
   for (const key of Object.keys(readJson(path)["minecraft:item"].components ?? {})) if (!key.includes(":")) fail(`${relative(root, path)}: "${key}" is not a component (no namespace)`);
 }
-// ## Pistons must not carry a block away from its stored data: every block but the crop and the
-// ## manure pile is immovable. Below block format 1.21.100 that component is still an experiment.
+// ## Pistons must not carry a block away from its stored data: every block is immovable but the crop
+// ## and the manure pile, which break as wheat does. Below block format 1.21.100 that component is still an experiment.
 {
   const before = (version, wanted) => {
     const [a, b] = [version, wanted].map((v) => v.split(".").map(Number));
@@ -836,8 +836,10 @@ for (const path of walk(join(bp, "items")).filter((p) => p.endsWith(".json"))) {
     const { description, components } = data["minecraft:block"];
     const movable = components["minecraft:movable"];
     if (movable && before(data.format_version, "1.21.100")) fail(`${relative(root, path)}: minecraft:movable needs format_version 1.21.100, not ${data.format_version}`);
-    if (["alfalfa_crop", "manure"].includes(local(description.identifier))) continue;
-    if (movable?.movement_type !== "immovable") fail(`${relative(root, path)}: pistons can move it (minecraft:movable immovable is missing)`);
+    const wanted = ["alfalfa_crop", "manure"].includes(local(description.identifier)) ? "popped" : "immovable";
+    if (movable?.movement_type !== wanted) fail(`${relative(root, path)}: pistons can move it (minecraft:movable ${wanted} is missing)`);
+    // ## Below block format 1.26.0 a redstone consumer is still an experiment, and the block reads nothing through it.
+    if (components["minecraft:redstone_consumer"] && before(data.format_version, "1.26.0")) fail(`${relative(root, path)}: minecraft:redstone_consumer needs format_version 1.26.0, not ${data.format_version}`);
   }
 }
 for (const path of walk(join(rp, "render_controllers")).filter((p) => p.endsWith(".json"))) {

@@ -166,6 +166,7 @@ const powerDef = (id, extra = {}) => ({
   mapColor: extra.mapColor,
   permutations: extra.permutations,
   components: extra.components,
+  format: extra.format,
 });
 const POWER_DEFS = {
   // Lying along z (its facing), or standing when placed against a top or bottom face.
@@ -182,8 +183,14 @@ const POWER_DEFS = {
   clutch: powerDef("clutch", {
     states: { [S("engaged")]: [true, false] },
     bones: { ...turnBones("c"), lever_on: state("engaged"), lever_off: `!${state("engaged")}` },
-    // A lever, button or wire beside it powers it like a solid block (block.getRedstonePower()).
-    components: { "minecraft:redstone_conductivity": { redstone_conductor: true, allows_wire_to_step_down: true } },
+    // Conductivity alone reads levers, buttons and wire (block.getRedstonePower()); as a consumer it
+    // also reads torches, daylight sensors and a signal through a solid block. Consumers are out of
+    // their experiment from this block format on.
+    format: "1.26.0",
+    components: {
+      "minecraft:redstone_conductivity": { redstone_conductor: true, allows_wire_to_step_down: true },
+      "minecraft:redstone_consumer": { min_power: 1, propagates_power: false },
+    },
   }),
   water_wheel: powerDef("water_wheel", { bones: turnBones("w"), collision: box(-8, 0, -8, 16, 16, 16) }),
   windmill: powerDef("windmill", { bones: turnBones("s") }),
@@ -527,7 +534,7 @@ function blockJson(id, def) {
   };
   return {
     // minecraft:movable is out of its experiment from this block format on (validate.mjs checks it).
-    format_version: "1.21.100",
+    format_version: def.format ?? "1.21.100",
     "minecraft:block": {
       description: {
         identifier: S(id),

@@ -15,8 +15,8 @@
 // ## kept until the next change. Sources and transmission are clock blocks (core/blockClock.js):
 // ## each pass a source works out its output and each turning part looks up its network's supply.
 // ## Between passes the turning parts step their `turn` state on one interval, and only within
-// ## TURN_RANGE of a player and no more than TURN_BELOW under one. A second interval looks at the
-// ## clutches' redstone signals. What each machine asks for is counted once a pass.
+// ## TURN_RANGE of a player and no more than TURN_BELOW under one. The same interval first looks at
+// ## the clutches' redstone signals. What each machine asks for is counted once a pass.
 //
 // Machines (M17 onwards) join with registerMachine(typeId, { demand, working }): they connect on
 // every face, and machineSpeed(block) is the share of full speed their network gives them.
@@ -37,10 +37,11 @@ import { rid, shortId } from "../core/ids.js";
 import { consumeMainHand, dropItems, isCreative, mainHand } from "../core/inventory.js";
 import { needsMetToday } from "../care/state.js";
 import { emitRanchEvent } from "../core/events.js";
+import { nextTick } from "../core/interact.js";
 import { addFx } from "./blockFx.js";
 import { clearWear, maintenanceFactor, noteWork, startMaintenance } from "./maintenance.js";
 import {
-  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, CLUTCH_TICKS, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION,
+  BELT_REACH, BOILER_CAPACITY, BOILER_FUEL, GAUGE_STEPS, NETWORK_LIMIT, SOURCES, TRANSMISSION,
   TREADMILL_ANIMALS, TREADMILL_DUSK, TURN_BELOW, TURN_FRAMES, TURN_RANGE, TURN_TICKS, WATER_REACH, WINDMILL_BASE,
   WINDMILL_FROM, WINDMILL_MAX, WINDMILL_STEP,
 } from "../data/power.js";
@@ -110,7 +111,7 @@ const stateOf = (block, name) => {
 /** Whether `block` joins its neighbour on face [dx, dy, dz]. */
 function joins(block, [dx, dy, dz]) {
   const id = shortId(block.typeId);
-  if (id === "clutch" && clutchCut(block)) return false;
+  if (id === "clutch" && (clutchSeen.get(blockKeyOf(block)) ?? clutchCut(block))) return false;
   if (TRANSMISSION[id] !== "axis") return true;
   if (stateOf(block, VERTICAL)) return dy !== 0;
   const facing = stateOf(block, CARDINAL) ?? "north";
@@ -119,7 +120,11 @@ function joins(block, [dx, dy, dz]) {
 
 const clutchCut = (block) => {
   try {
-    return (block.getRedstonePower?.() ?? 0) > 0;
+    // ## Right after the block changes a state (`turn`, `engaged`) the game answers undefined, and 0
+    // ## on the tick after that, whatever the signal: only watchClutches() reads it again and again,
+    // ## and always just before the next step, four ticks later. The last answer holds until then.
+    const power = block.getRedstonePower();
+    return power === undefined ? clutchSeen.get(blockKeyOf(block)) === true : power > 0;
   } catch {
     return false;
   }
@@ -495,6 +500,7 @@ function warnTooLong(block) {
 
 /** Moves every turning part near a player one frame on (fast ones every step, slow every other). */
 export function stepTurning() {
+  watchClutches(); // ## before the step, never after: see clutchCut
   step++;
   if (!turning.size || !blockFxEnabled()) return;
   const players = world.getAllPlayers();
@@ -609,6 +615,7 @@ function powerBlockGone(dimension, location) {
   const key = keyOf(dimension.id, location);
   output.delete(key);
   turning.delete(key);
+  clutchSeen.delete(key);
   workedLast.delete(key);
   clearWear(dimension, location);
   networkChanged(dimension, location);
@@ -643,7 +650,7 @@ export const clutchComponent = powerBlockEvents();
 
 export const beltPulleyComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player && mainHand(player)?.getItem()?.typeId === DRIVE_BELT) system.run(() => fitBelt(block, player));
+    if (player && mainHand(player)?.getItem()?.typeId === DRIVE_BELT) nextTick(block, player, fitBelt);
   },
   onPlayerBreak(event) {
     unlinkBelt(dimensionOf(event), event.block.location, brokenType(event));
@@ -661,7 +668,7 @@ function spillFuel(dimension, location, typeId) {
 
 export const boilerComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => fuelBoiler(block, player));
+    if (player) nextTick(block, player, fuelBoiler);
   },
   onPlayerBreak(event) {
     spillFuel(dimensionOf(event), event.block.location, brokenType(event));
@@ -670,7 +677,7 @@ export const boilerComponent = breakAlso(powerBlockEvents({
 
 export const treadmillComponent = breakAlso(powerBlockEvents({
   onPlayerInteract({ block, player }) {
-    if (player) system.run(() => tieToTreadmill(block, player));
+    if (player) nextTick(block, player, tieToTreadmill);
   },
   onPlayerBreak(event) {
     free(dimensionOf(event), event.block.location, brokenType(event));
@@ -688,8 +695,9 @@ export const POWER_COMPONENTS = {
   treadmill: treadmillComponent,
 };
 
-/** A clutch's signal changed since the last pass: the networks are walked again. */
+/** Clutch key → whether a signal cut it when it was last read. */
 const clutchSeen = new Map();
+/** Reads a clutch's signal; a change since the last reading has the networks walked again. */
 export function tickClutch(block) {
   const key = blockKeyOf(block);
   const cut = clutchCut(block);
@@ -698,6 +706,12 @@ export function tickClutch(block) {
   clutchSeen.set(key, cut);
   setStates(block, { [rid("engaged")]: !cut });
   noteTurning(block);
+}
+
+/** The clock's visit: a clutch it has seen before is left to watchClutches (see clutchCut). */
+function visitClutch(block) {
+  if (clutchSeen.has(blockKeyOf(block))) noteTurning(block);
+  else tickClutch(block);
 }
 
 /** Between passes: a clutch whose signal changed cuts or joins its line at once, as a lever or button should. */
@@ -733,12 +747,11 @@ export function startPower() {
   });
   // Sources first, so the transmission sees this pass's supply.
   for (const id of Object.keys(SOURCES)) defineClockBlock(rid(id), `power_${id}`, tickSource);
-  defineClockBlock(rid("clutch"), "power_clutch", tickClutch);
+  defineClockBlock(rid("clutch"), "power_clutch", visitClutch);
   for (const id of ["shaft", "gearbox", "belt_pulley"]) defineClockBlock(rid(id), `power_${id}`, tickTransmission);
   startBlockClock();
   system.runInterval(stepTurning, TURN_TICKS);
-  system.runInterval(watchClutches, CLUTCH_TICKS);
-  startMaintenance(isMachine);
+  startMaintenance((block) => isMachine(block) && !isForeignPowerBlock(block.typeId)); // ## other add-ons' machines do not wear
   // 1.2 M21: other add-ons' power blocks have no Ranching component; watch them come and go.
   const foreignChanged = (typeId, dimension, location) => {
     if (!isForeignPowerBlock(typeId)) return;
