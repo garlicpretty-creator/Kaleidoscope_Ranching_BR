@@ -6084,6 +6084,58 @@ test("1.2.1: shearing an alpaca ends its cowbell call, whose timer the fleece ta
   sound(alpaca, "the call is over");
 });
 
+test("1.2.1: the cowbell's far animals can find their way: a called one looks as far as the bell reaches", () => {
+  for (const { id } of ACTION_ANIMALS) {
+    const animal = ranch(id, 2, "female");
+    animal.triggerEvent(`${NS}:called`);
+    assert(animal.getComponent("minecraft:follow_range")?.max >= animal.getComponent(TEMPT).within_radius, `${id}: follow_range covers the call`);
+  }
+});
+
+test("1.2.1: a bell rung in the tick an animal lies down wakes it", () => {
+  clearWorld();
+  const cow = ranch("cow", 1, "female");
+  system.run(() => {
+    sleep.fallAsleep(cow);
+    sleep.wakeUp(cow, "cowbell");
+  });
+  __advance(3);
+  assert(!asleep(cow), "up");
+  assert(speedOf(cow) > 0, "and walking");
+});
+
+test("1.2.1: a tool used by a player who leaves, or a click at the rim of the loaded area, raises no error", () => {
+  clearWorld();
+  const player = __newPlayer(at(0));
+  hold(player, `${NS}:ranch_notebook`);
+  const itemStack = player.inventory.getItem(player.selectedSlotIndex);
+  player.isValid = false;
+  player.getEntitiesFromViewDirection = () => {
+    throw new Error("InvalidEntityError");
+  };
+  world.afterEvents.itemUse.fire({ source: player, itemStack });
+
+  clearWorld();
+  const other = __newPlayer(at(0));
+  const block = __place(overworld, { x: 1, y: 64, z: 0 }, `${NS}:shaft`, {});
+  overworld.notTicking.add(block.key);
+  const warned = [];
+  const { warn } = console;
+  console.warn = (text) => warned.push(text);
+  try {
+    for (const item of [`${NS}:machine_oil`, `${NS}:fertilizer`]) {
+      hold(other, item);
+      world.beforeEvents.playerInteractWithBlock.fire({ player: other, block, isFirstEvent: true, itemStack: other.inventory.getItem(other.selectedSlotIndex), cancel: false });
+      world.afterEvents.playerInteractWithBlock.fire({ player: other, block });
+    }
+    COMPONENTS[`${NS}:fertilizer`].onUseOn({ source: other, block });
+  } finally {
+    console.warn = warn;
+    overworld.notTicking.delete(block.key);
+  }
+  equal(warned.length, 0, "nothing in the log");
+});
+
 test("1.2.1: leads reach 10 blocks: the near animals are tied or handed back, a far one keeps its lead", () => {
   const holderOf = (animal) => animal.getComponent("minecraft:leashable").leashHolder;
   const led = (type, x, player) => {

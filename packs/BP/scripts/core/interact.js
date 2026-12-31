@@ -106,6 +106,7 @@ export function registerBlockInteraction(handler) {
   if (blocksStarted) return;
   blocksStarted = true;
   world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    if (!event.block.isValid) return; // ## at the rim of the loaded area: reading it throws
     const ctx = { player: event.player, block: event.block, item: event.itemStack };
     const handler = blockHandlers.find(({ id, match }) => {
       try {

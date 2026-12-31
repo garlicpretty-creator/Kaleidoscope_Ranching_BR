@@ -108,6 +108,10 @@
         }
       },
       "kaleidoscope_ranching:called": {
+        "minecraft:follow_range": {
+          "value": 32,
+          "max": 32
+        },
         "minecraft:behavior.tempt": {
           "priority": 3,
           "speed_multiplier": 1.3,

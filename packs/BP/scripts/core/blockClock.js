@@ -87,7 +87,8 @@ export function startBlockClock() {
   // ## A click puts a block that is missing from its registry (it was full when the block was
   // ## placed) back on the clock. Not in the blocks' onPlayerInteract: see clockBlockEvents.
   world.beforeEvents.playerInteractWithBlock.subscribe(({ block, player, isFirstEvent }) => {
-    if (!isFirstEvent || !TYPES.has(block.typeId)) return;
+    // ## Reading a block at the rim of the loaded area throws; `isValid` tells.
+    if (!isFirstEvent || !block.isValid || !TYPES.has(block.typeId)) return;
     system.run(() => {
       if (block.isValid && !trackBlock(block)) refuse(player);
     });

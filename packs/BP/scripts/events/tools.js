@@ -95,7 +95,7 @@ function fertilize(clicked, player) {
 
 export const fertilizerComponent = {
   onUseOn({ source, block }) {
-    if (source && block) fertilize(block, source);
+    if (source && block?.isValid) fertilize(block, source);
   },
 };
 

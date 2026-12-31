@@ -309,6 +309,8 @@ function buildEntity(animal, t) {
     // Rung for by the cowbell (systems/cowbell.js): follow a player holding it
     // from far away for one minute.
     [g("called")]: {
+      // ## Without it an animal finds no path further than 16 blocks: called from beyond, it stood still.
+      "minecraft:follow_range": { value: 32, max: 32 },
       "minecraft:behavior.tempt": {
         priority: 3,
         speed_multiplier: 1.3,

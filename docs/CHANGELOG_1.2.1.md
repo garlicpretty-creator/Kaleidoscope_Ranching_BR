@@ -85,6 +85,7 @@
 - 用原版生成蛋放出的動物、村莊圍欄裡的動物，走遠後不會再消失。
 - 馴服的狼用牧笛可以變成牧羊犬了，原本一直做不到。牠只聽馴服牠的人；更新前馴服的狼，歸第一個拿牧笛點牠的人。
 - 雞、鴨、鵝、鵪鶉、火雞從高處落下不會受傷。
+- 搖牧鈴時，17 到 32 格外的動物也會走過來；原本牠們會站在原地不動。
 - 用套索牽過的動物，走遠後不會再消失。
 - 更新前餵過、摸過、刷過或擠過奶的動物，載入後會留下來，不再自然消失。
 - 牧鈴召集時剪了羊駝的毛，召集會照常結束。
@@ -252,6 +253,7 @@ All of these are in 1.2.0.
 - Animals from vanilla spawn eggs and those in village pens no longer vanish when you go away.
 - A wolf you tamed can become a sheepdog with the Herding Horn; it never worked before. It obeys only its tamer. A wolf tamed before this version goes to the first player who uses the horn on it.
 - Chickens, ducks, geese, quails and turkeys take no fall damage.
+- Animals 17 to 32 blocks away come to the cowbell too; they used to stand still.
 - Animals caught with the Lasso no longer vanish when you go away.
 - Animals you fed, petted, brushed or milked before this update are kept once they load, and no longer vanish.
 - Shearing an alpaca during a cowbell call no longer makes the call go on after its minute.

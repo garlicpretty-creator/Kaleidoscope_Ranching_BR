@@ -520,6 +520,7 @@ export class Block {
     return this.dimension.blocks.get(this.key) ?? new BlockPermutation("minecraft:air");
   }
   get typeId() {
+    if (!this.isValid) throw new Error("LocationInUnloadedChunkError: Trying to access location which is not in a chunk currently loaded and ticking.");
     return this.permutation.type.id;
   }
   get isAir() {
@@ -529,7 +530,7 @@ export class Block {
     return this.typeId === "minecraft:water" || this.typeId === "minecraft:lava";
   }
   get isValid() {
-    return true;
+    return !this.dimension.notTicking.has(this.key);
   }
   setPermutation(permutation) {
     writable();
@@ -608,6 +609,7 @@ class Dimension {
     this.blocks = new Map();
     this.containers = new Map();
     this.redstone = new Map();
+    this.notTicking = new Set(); // blocks a test puts at the rim of the loaded area: reading one throws
     this.blanked = new Map(); // block key → the tick in which a state of the block last changed
   }
   /** The highest placed block (not air) in the column, or undefined. */

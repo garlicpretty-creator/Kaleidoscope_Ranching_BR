@@ -113,7 +113,8 @@ export function registerCareInteractions() {
 
   // Fallback / in-air use.
   world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
-    if (!player || !itemStack || !isTool(itemStack.typeId) || handledThisTick(player)) return;
+    // ## The event comes after the use: the player may have left the game by then.
+    if (!player?.isValid || !itemStack || !isTool(itemStack.typeId) || handledThisTick(player)) return;
     const hit = player
       .getEntitiesFromViewDirection({ maxDistance: 5, families: [FAMILY_LIVESTOCK] })
       .find((h) => SPECIES[h.entity.typeId]);

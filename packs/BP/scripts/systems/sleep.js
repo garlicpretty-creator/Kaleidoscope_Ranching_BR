@@ -167,8 +167,9 @@ export function fallAsleep(animal) {
 }
 
 export function wakeUp(animal, reason = "dawn") {
-  sleepers.delete(animal.id);
-  if (!isAsleep(animal)) return false;
+  // ## An animal that lay down in this very tick does not show it yet, but is in the list.
+  const lying = sleepers.delete(animal.id);
+  if (!lying && !isAsleep(animal)) return false;
   try {
     animal.triggerEvent("kaleidoscope_ranching:wake_up");
   } catch {
