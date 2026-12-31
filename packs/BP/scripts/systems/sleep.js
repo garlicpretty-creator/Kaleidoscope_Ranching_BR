@@ -215,6 +215,7 @@ function canSleepNow(animal) {
 
 /** One clock pass: animals near players lie down at night and get up at dawn. */
 export function settleSleep() {
+  const getUp = (animal) => system.runTimeout(() => animal.isValid && wakeUp(animal), Math.floor(Math.random() * WAKE_SPREAD));
   const night = isNight() && sleepEnabled();
   const seen = new Set();
   for (const player of world.getAllPlayers()) {
@@ -229,9 +230,15 @@ export function settleSleep() {
         if (isAsleep(animal)) sleepers.add(animal.id); // ## asleep since before a reload: watch it again
         else if (canSleepNow(animal)) fallAsleep(animal);
       } else if (isAsleep(animal)) {
-        system.runTimeout(() => animal.isValid && wakeUp(animal), Math.floor(Math.random() * WAKE_SPREAD));
+        getUp(animal);
       }
     }
+  }
+  if (night) return;
+  // ## Those that lay down near a player who has since gone, on land that stays loaded.
+  for (const id of sleepers) {
+    const animal = seen.has(id) ? undefined : world.getEntity(id);
+    if (animal?.isValid) getUp(animal);
   }
 }
 

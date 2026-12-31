@@ -15,6 +15,7 @@
 - 動物睡過第一晚後就再也走不動。現在會正常走動；世界裡已經僵住的動物，載入後也會恢復。
 - 在原有的世界加裝樂牧後，你養的牛、羊、豬、雞、兔走遠再回來就消失。現在加裝時世界裡已有的這些動物都會留下。先前已經消失的找不回來。
 - 野生動物越積越多。現在由遊戲自己生成樂牧的動物，會計入動物數量上限，野外的數量和原版差不多。已經多出來的不會再增加，但不會立刻消失。
+- 水牛和氂牛會永久卡在圍欄角落，不吃、不喝、也不跟著食物走。現在不會了；已經卡住的，更新後會自己走出來。
 - 搖過牧鈴的動物，之後不再跟著食物走。現在會跟；受影響的動物載入後也會恢復。
 - 潤滑油和機器清潔刷點機器沒有反應，現在有用了。
 
@@ -89,6 +90,9 @@
 - 用套索牽過的動物，走遠後不會再消失。
 - 更新前餵過、摸過、刷過或擠過奶的動物，載入後會留下來，不再自然消失。
 - 牧鈴召集時剪了羊駝的毛，召集會照常結束。
+- 你離開兩天以上再回來，照顧得好的動物不會再因此生病。
+- 拿原版桶子點生病的牛和山羊，不再擠得出奶。
+- 你在早上前走遠、但區塊仍載入時，睡著的動物也會醒來。
 - 拴畜樁、擠奶架、多欄擠奶架、踏車上面放木桶或其他完整方塊時，拴著的動物不會再掙脫；被打到或旁邊爆炸也不會。
 - 牽繩最遠 10 格（圖鑑原本寫 12 格）。用拴畜樁時，太遠的動物會繼續由你牽著，不影響其他動物。
 - 氂牛第一次使用馱袋就能裝上，不必點兩次。
@@ -115,6 +119,7 @@
 
 ### 修正：畜欄設施
 
+- 幼獸飲水槽在載入範圍邊緣時，不再白白耗掉奶。
 - 只靠草場界樁養的畜欄也會檢查清潔，動物可以滿足四項需求。
 - 清掉糞便後，當天就算乾淨，不必等到隔天。
 - 打掉飼槽時，會掉出等量的同類飼料（例如蔬菜類掉廚餘，混合飼料多半掉顆粒）。
@@ -183,6 +188,7 @@ All of these are in 1.2.0.
 - After its first night an animal could never walk again. Now they walk, and animals already frozen in your world recover when they load.
 - After adding Ranching to an existing world, the cows, sheep, goats, pigs, chickens and rabbits you kept vanished once you went away. Now all of these already in the world stay. Animals already lost do not come back.
 - Wild animals kept piling up. The game now spawns Ranching's animals itself, so they count toward its animal cap and the wild numbers are about the same as in vanilla. Extra ones already in a world stop growing in number, but do not vanish at once.
+- Buffalo and yaks got stuck in fence corners for good and no longer ate, drank or followed food. They no longer do, and those already stuck walk out by themselves.
 - Animals called with the cowbell no longer followed food afterwards. Now they do, and affected animals recover when they load.
 - Machine Oil and the Machine Brush did nothing on machines. Now they work.
 
@@ -257,6 +263,9 @@ All of these are in 1.2.0.
 - Animals caught with the Lasso no longer vanish when you go away.
 - Animals you fed, petted, brushed or milked before this update are kept once they load, and no longer vanish.
 - Shearing an alpaca during a cowbell call no longer makes the call go on after its minute.
+- Well-kept animals no longer fall ill because you were away for two days or more.
+- A plain bucket no longer milks a sick cow or goat.
+- Animals you left asleep wake up in the morning even if you are far away and their land stays loaded.
 - Animals tied to a Hitching Post, Milking Rack, Milking Stall or Treadmill stay tied with a barrel or another full block on top, and when the post is hit or something explodes beside it.
 - Leads reach 10 blocks (the guidebook said 12). A Hitching Post leaves animals farther away on your lead and still ties the others.
 - A Pack Bag goes on a yak at the first use, not the second.
@@ -283,6 +292,7 @@ All of these are in 1.2.0.
 
 ### Fixed: pens and facilities
 
+- A Nursing Trough at the edge of the loaded area no longer wastes milk.
 - A pen fed only by a Pasture Post is checked for manure too, so its animals can meet all four needs.
 - A pen you clear of manure counts as clean the same day, not the next.
 - A broken Feed Trough drops as much feed of the same class (food scraps for vegetables, mostly pellets for mixed feed).

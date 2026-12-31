@@ -336,6 +336,7 @@ export const GUIDE_TEXT = {
     ["8 格內的樂牧動物從這裡喝水。連續兩天沒喝到水的動物可能生病。", "Ranching animals within 8 blocks drink here. Two days without water can make an animal ill."],
     ["手持豬腸或牛肚點它，用掉 1 格水，洗成洗淨的大腸或洗淨的牛肚。", "Use it holding a Pig Intestine or Beef Tripe to wash it, using one level of water."],
     ["拿一瓶水點它加 1 格水，還回空瓶。旁邊有裝水的鍋釜時，空手點它就從鍋裡舀水，一瓶的水量算 1 格。", "A water bottle adds one level and gives the bottle back. With a cauldron of water beside it, use it with an empty hand to draw from the cauldron: one bottle's worth per level."],
+    ["飼槽、水槽、巢箱等方塊緊貼一格高的圍欄時，動物會踩著它們翻出去：離圍欄空一格，或把圍欄蓋兩格高。", "Animals step onto a trough, nest box or other block set against a one-high fence and get over it: leave a block of space, or build the fence two high."],
   ],
   auto_waterer: [
     ["只要緊貼著一格水源方塊就不會缺水，不用加水。", "Never runs dry while it touches a water source block; no refilling."],
@@ -749,7 +750,7 @@ export const GUIDE_TEXT = {
   ],
   vet_medicine: [
     ["在飼料攪拌桶做。拿它點生病的動物，牠就痊癒。", "Made in the Feed Mixer. Use it on a sick animal to cure it."],
-    ["每天檢查一次：連續兩天沒喝到水，或畜欄昨天、今天都不乾淨，有 20% 機率生病。", "Checked daily: two days without water, or a dirty pen yesterday and today, gives a 20% chance of falling ill."],
+    ["每天檢查一次：連續兩天沒喝到水，或畜欄昨天、今天都不乾淨，有 20% 機率生病。你不在附近的日子不算。", "Checked daily: two days without water, or a dirty pen yesterday and today, gives a 20% chance of falling ill. Days you were away do not count."],
     ["生病的動物不產奶、不下蛋、不能繁殖、好感度不會上升，但不會死。在你附近時會低聲叫，頭上冒黑煙。", "A sick animal gives no milk or eggs, cannot breed and gains no affection, but it does not die. Near you it calls low, with dark puffs over its head."],
   ],
   soap: [

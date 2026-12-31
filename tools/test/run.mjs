@@ -5280,8 +5280,10 @@ test("M11: two days without water can make an animal sick: no milk, no breeding,
   clearWorld();
   world.setDynamicProperty(disease.CFG_DISEASE, true);
   const cow = ranch("cow", 2, "female");
+  cow.setDynamicProperty("kr:care_day", dayNow() - 1); // looked after yesterday
   cow.setDynamicProperty("kr:water_day", dayNow() - 2);
   assert(!disease.checkHealth(cow, 0.99), "a lucky roll stays healthy");
+  care.ensureSettled(cow);
   __skipTime(24000);
   cow.setDynamicProperty("kr:water_day", dayNow() - 2);
   assert(disease.checkHealth(cow, 0), "falls ill");
@@ -5348,6 +5350,7 @@ test("M11: soap keeps the dirt away for the day and counts as grooming; switchin
   clearWorld();
   world.setDynamicProperty(disease.CFG_DISEASE, true);
   const pig = ranch("pig", 2, "female");
+  pig.setDynamicProperty("kr:care_day", dayNow() - 1);
   pig.setDynamicProperty("kr:clean_day", dayNow() - 3);
   equal(disease.riskOf(pig), "dirt", "a dirty pen is a risk");
   const player = __newPlayer(at(0, -3));
@@ -6090,6 +6093,55 @@ test("1.2.1: the cowbell's far animals can find their way: a called one looks as
     animal.triggerEvent(`${NS}:called`);
     assert(animal.getComponent("minecraft:follow_range")?.max >= animal.getComponent(TEMPT).within_radius, `${id}: follow_range covers the call`);
   }
+});
+
+test("1.2.1: no animal is as wide as a block: a wider one never finds its way out of a fence corner", () => {
+  for (const { id } of ACTION_ANIMALS) {
+    const { width } = JSON.parse(readJson(`packs/BP/entities/${id}.json`, "utf8"))["minecraft:entity"].components["minecraft:collision_box"];
+    assert(width <= 0.9, `${id}: ${width}`);
+  }
+});
+
+test("1.2.1: days away from the players make no animal ill; two days at home without water do", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  const cow = ranch("cow", 2, "female");
+  for (const need of ["water", "clean"]) care.mark(cow, need);
+  __skipTime(3 * 24000);
+  equal(disease.riskOf(cow), null, "back after three days: before the day is settled");
+  care.ensureSettled(cow);
+  equal(disease.riskOf(cow), null, "and after it");
+  __skipTime(24000);
+  equal(disease.riskOf(cow), "thirst", "a day at home with nothing to drink: before the day is settled");
+  care.ensureSettled(cow);
+  equal(disease.riskOf(cow), "thirst", "and after it");
+});
+
+test("1.2.1: a plain bucket gets no milk from a sick cow, and is not stopped at a healthy one", () => {
+  clearWorld();
+  world.setDynamicProperty(disease.CFG_DISEASE, true);
+  const player = __newPlayer(at(0));
+  hold(player, "minecraft:bucket");
+  const cow = ranch("cow", 2, "female");
+  assert(!__interact(player, cow), "healthy: the game's own milking");
+  cow.setDynamicProperty(disease.SICK, true);
+  assert(__interact(player, cow), "sick: refused");
+});
+
+test("1.2.1: animals left asleep on land that stays loaded get up in the morning, however far the player is", () => {
+  clearWorld();
+  const player = __newPlayer(at(0, -10));
+  const cow = ranch("cow", 2, "female");
+  toTimeOfDay(14000);
+  sleep.settleSleep();
+  assert(asleep(cow), "asleep");
+  player.location = { x: 500, y: 64, z: 500 };
+  sleep.settleSleep();
+  assert(asleep(cow), "still, at night");
+  toTimeOfDay(23100);
+  sleep.settleSleep();
+  __advance(sleep.WAKE_SPREAD + 1);
+  assert(!asleep(cow), "up in the morning");
 });
 
 test("1.2.1: a bell rung in the tick an animal lies down wakes it", () => {
@@ -6909,6 +6961,22 @@ test("nursing trough: babies in reach drink a portion each pass; three drinks gr
   equal(adult.getDynamicProperty(`${NS}:nursing_feeds`), undefined, "adults do not drink");
   equal(state(trough, "fill"), 0, "an empty trough shows empty");
   noText(player, "babies drinking");
+});
+
+test("1.2.1: a baby at the rim of the loaded area that has had its three drinks takes no more milk", () => {
+  clearWorld();
+  const trough = place("nursing_trough", at(0), { fill: 3 });
+  blockStore.setBlockData(trough, { portions: 12 });
+  const calf = ranch("cow", 2, "female");
+  calf.triggerEvent(`${NS}:become_baby`);
+  const { triggerEvent } = calf;
+  calf.triggerEvent = () => {}; // it does not tick: the event waits
+  for (let pass = 0; pass < 6; pass++) FAC.tickNursingTrough(trough);
+  equal(blockData(trough, {}).portions, 9, "three portions, no more");
+  calf.triggerEvent = triggerEvent;
+  FAC.tickNursingTrough(trough);
+  assert(!isBaby(calf), "grown once it ticks again");
+  equal(blockData(trough, {}).portions, 9, "without another drink");
 });
 
 test("golden dandelion: pauses a Ranching baby like vanilla; paused babies skip the bottle and trough", () => {

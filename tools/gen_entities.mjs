@@ -32,8 +32,10 @@ const TUNING = {
   // M4. No vanilla counterpart, so they also get spawn rules (SPAWN below).
   duck: { family: "duck", health: 4, speed: 0.25, box: [0.6, 0.8], mass: 0.5, noFallDamage: true, swims: true },
   goose: { family: "goose", health: 8, speed: 0.25, box: [0.7, 1.0], mass: 0.6, noFallDamage: true, swims: true, guard: true },
-  buffalo: { family: "buffalo", health: 14, speed: 0.2, box: [1.1, 1.4], mass: 1.2 },
-  yak: { family: "yak", health: 12, speed: 0.22, box: [1.0, 1.4], mass: 1.1, packBag: true },
+  // ## No wider than 0.9: at 1.0 or 1.1 the game finds no path out of a fence corner, and the animal
+  // ## stands there for good (seen on the server: 8 of 16 buffalo within 8 minutes; none at 0.9).
+  buffalo: { family: "buffalo", health: 14, speed: 0.2, box: [0.9, 1.4], mass: 1.2 },
+  yak: { family: "yak", health: 12, speed: 0.22, box: [0.9, 1.4], mass: 1.1, packBag: true },
   // 1.1 追加 新動物 (docs/1.1_追加企劃書.md 二)
   quail: { family: "quail", health: 3, speed: 0.25, box: [0.4, 0.5], mass: 0.3, noFallDamage: true },
   turkey: { family: "turkey", health: 10, speed: 0.22, box: [0.8, 1.1], mass: 0.7, noFallDamage: true },

@@ -157,18 +157,21 @@ export function tickNursingTrough(block) {
   for (const baby of animalsNear(block, NURSING_RADIUS)) {
     if (portions <= 0) break;
     if (!nursing(baby)) continue;
+    // ## At the rim of the loaded area an animal carries out its event only once it ticks again: one
+    // ## that has had its fill stays a baby till then. It is told again and drinks no more.
+    if ((baby.getDynamicProperty(NURSING_FEEDS) ?? 0) >= NURSING_FEEDS_TO_GROW) {
+      baby.triggerEvent("kaleidoscope_ranching:grow_up");
+      continue;
+    }
     portions--;
     drank++;
     playAction(baby, "drink");
     const feeds = (baby.getDynamicProperty(NURSING_FEEDS) ?? 0) + 1;
+    baby.setDynamicProperty(NURSING_FEEDS, feeds);
     if (feeds >= NURSING_FEEDS_TO_GROW) {
-      baby.setDynamicProperty(NURSING_FEEDS, undefined);
       baby.triggerEvent("kaleidoscope_ranching:grow_up");
       cue(baby, undefined, { particle: "minecraft:villager_happy", y: topOf(baby, false) });
-    } else {
-      baby.setDynamicProperty(NURSING_FEEDS, feeds);
-      cue(baby, undefined, { particle: "minecraft:heart_particle", y: 0.6 });
-    }
+    } else cue(baby, undefined, { particle: "minecraft:heart_particle", y: 0.6 });
     notifyCared(baby, undefined, "nursing_trough");
   }
   if (drank) {
