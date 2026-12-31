@@ -547,7 +547,8 @@ function buildEntity(animal, t) {
   if (t.shearable) {
     // ## An animal has one timer: the fleece's takes the place of a cowbell call's, so the call ends here.
     events[g("shear")] = { sequence: [{ remove: { component_groups: [g("called")] } }, { add: { component_groups: [g("follow_food"), g("sheared")] } }] };
-    events[g("regrow_wool")] = { remove: { component_groups: [g("sheared")] } };
+    // ## Regrown while it is called: taking the fleece's timer off takes the call's too, so it ends here as well.
+    events[g("regrow_wool")] = { sequence: [{ remove: { component_groups: [g("called"), g("sheared")] } }, { add: { component_groups: [g("follow_food")] } }] };
   }
   if (t.variants) {
     const all = range(t.variants).map((i) => g(`variant_${i}`));

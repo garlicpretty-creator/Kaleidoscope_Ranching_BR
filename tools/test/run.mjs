@@ -6187,6 +6187,14 @@ test("1.2.1: leads reach 10 blocks: the near animals are tied or handed back, a 
   }
 });
 
+test("1.2.1: an alpaca whose fleece grows back during a cowbell call stops following the bell", () => {
+  const alpaca = ranch("alpaca", 2, "female");
+  for (const event of ["shear", "called", "regrow_wool"]) alpaca.triggerEvent(`${NS}:${event}`);
+  const items = JSON.stringify(alpaca.getComponent(TEMPT)?.items ?? []);
+  assert(items.includes("minecraft:wheat"), "follows food");
+  assert(!items.includes(`${NS}:cowbell`), "the call is over");
+});
+
 test("1.2.1: sneaking shears that just took a blanket off do not shear on a quick second click", () => {
   clearWorld();
   const player = __newPlayer(at(0));
